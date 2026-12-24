@@ -82,8 +82,14 @@ class HealthView extends WatchUi.View {
         Dial.band(dc, 0, angle, 0.30, 0.50);
 
         Dial.color(dc, Graphics.COLOR_LT_GRAY);
-        for (var i = 0; i < 12; i++) {
-            Dial.bar(dc, i * 30, i % 3 == 0 ? 0.40 : 0.46, 0.50, i % 3 == 0 ? 0.035 : 0.02);
+        for (var i = 0; i < 60; i++) {
+            if (i % 15 == 0) {
+                Dial.bar(dc, i * 6, 0.40, 0.50, 0.035);
+            } else if (i % 5 == 0) {
+                Dial.bar(dc, i * 6, 0.445, 0.50, 0.03);
+            } else {
+                Dial.bar(dc, i * 6, 0.478, 0.50, 0.014);
+            }
         }
 
         // Full-length second hand, reaching the marks.

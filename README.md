@@ -11,9 +11,12 @@ plus a small companion app, Calm Tools, that it opens for you.
 
 - White number = hour, orange number = minutes. Each stands where that hand of
   an analog watch would point; the marks on the edge show the exact position.
-- Middle circle, arrow and edge ring = heart rate. **Green** up to 60, **red** above.
-  The ring glows where the hands point and stays dim elsewhere.
-  Arrow straight up = the limit, left = calmer, right = faster.
+- The pointed jewel in the middle and the edge marks = heart rate. **Green** up to 60,
+  **red** above. Edge marks: long every 5 minutes, short every minute. They glow where
+  the hands point and stay dim elsewhere.
+- A **blue** long mark = rain or snow forecast at that hour (at the 3: around 3 o'clock).
+  Magenta = storm.
+  Jewel pointing straight up = the limit, left = calmer, right = faster.
 - Temperature and date, in quiet grey, travel to whichever side is empty.
 - When pressure changes by 3 hPa or more in 3 hours, an arrow takes their place:
   blue down = falling, yellow up = rising.

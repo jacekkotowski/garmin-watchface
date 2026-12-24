@@ -8,8 +8,8 @@ import Toybox.Time;
 import Toybox.WatchUi;
 
 // Home screen: the hour and minute stand as big numbers where the hands of an
-// analog watch would point. Heart rate is the third arrow, in the middle; its
-// color is repeated by the ring of marks around the edge.
+// analog watch would point. Heart rate is the pointed jewel in
+// the middle; its color is repeated by the marks around the edge.
 class CalmFaceView extends WatchUi.WatchFace {
     private const HOUR_COLOR = 0xFFFFFF;
     private const MINUTE_COLOR = 0xFFAA00;
@@ -17,7 +17,7 @@ class CalmFaceView extends WatchUi.WatchFace {
     private const HIGH_COLOR = 0xFF0000;
 
     // Closest the two numbers may get before they are pushed apart, in degrees.
-    private const MIN_GAP = 52.0;
+    private const MIN_GAP = 62.0;
     private const WEATHER_MS = 60000;
     private const MESSAGE_MS = 5000;
 
@@ -47,7 +47,7 @@ class CalmFaceView extends WatchUi.WatchFace {
     }
 
     function onLayout(dc as Dc) as Void {
-        _numberFont = Dial.fitNumber(dc, "00", 0.26, 0.19);
+        _numberFont = Dial.fitNumber(dc, "00", 0.28, 0.20);
     }
 
     function isWeatherOpen() as Boolean {
@@ -122,32 +122,37 @@ class CalmFaceView extends WatchUi.WatchFace {
             hour = hour % 12 == 0 ? 12 : hour % 12;
         }
 
-        // In always-on mode, wander slightly so no pixel stays lit for long.
-        var radius = dim ? 0.24 + 0.03 * (clock.min % 4) : 0.31;
         var hourColor = dim ? Graphics.COLOR_LT_GRAY : HOUR_COLOR;
         var minuteColor = dim ? 0xAA5500 : MINUTE_COLOR;
 
         if (!dim) {
             Dial.color(dc, hourColor);
-            Dial.bar(dc, hourAngle, 0.44, 0.5, 0.055);
+            Dial.bar(dc, hourAngle, 0.435, 0.5, 0.055);
             Dial.color(dc, minuteColor);
-            Dial.bar(dc, minuteAngle, 0.44, 0.5, 0.035);
+            Dial.bar(dc, minuteAngle, 0.435, 0.5, 0.035);
         }
-        drawNumber(dc, hourAngle + push, radius, hourColor, hour.toString());
-        drawNumber(dc, minuteAngle - push, radius, minuteColor, clock.min.format("%02d"));
+        drawNumber(dc, hourAngle + push, dim, hourColor, hour.toString());
+        drawNumber(dc, minuteAngle - push, dim, minuteColor, clock.min.format("%02d"));
 
         if (!dim) {
             drawTraveler(dc, minuteAngle + gap / 2 + 180);
         }
     }
 
-    private function drawNumber(dc as Dc, angle as Float, radius as Float, color as Number, value as String) as Void {
-        var p = Dial.point(dc, angle, radius);
+    private function drawNumber(dc as Dc, angle as Float, dim as Boolean, color as Number, value as String) as Void {
+        var p = Dial.point(dc, angle, 0.27);
+        if (dim) {
+            // Always-on mode: wander so that no pixel stays lit for long.
+            var minute = System.getClockTime().min;
+            var step = dc.getWidth() * 0.025;
+            p[0] += (minute % 3 - 1) * step;
+            p[1] += (minute / 3 % 3 - 1) * step;
+        }
         Dial.color(dc, color);
         dc.drawText(p[0], p[1], _numberFont, value, Dial.CENTERED);
     }
 
-    // Green disc up to the limit, red above it. The pointer is the third hand:
+    // Green jewel up to the limit, red above it. The pointer is the third hand:
     // straight up is the limit, leaning left is calmer, leaning right is faster.
     private function drawHeart(dc as Dc) as Void {
         var rate = currentHeartRate();
@@ -164,17 +169,19 @@ class CalmFaceView extends WatchUi.WatchFace {
             angle = -135.0;
         }
         Dial.color(dc, high ? HIGH_COLOR : CALM_COLOR);
-        dc.fillCircle(dc.getWidth() / 2, dc.getHeight() / 2, dc.getWidth() * 0.14);
-        Dial.wedge(dc, angle, 0.195, 0.13, 22);
-        drawRing(dc, high);
+        dc.fillCircle(dc.getWidth() / 2, dc.getHeight() / 2, dc.getWidth() * 0.085);
+        Dial.wedge(dc, angle, 0.15, 0.08, 38);
+        drawRim(dc, high);
 
         var value = rate.toString();
         Dial.color(dc, high ? Graphics.COLOR_WHITE : Graphics.COLOR_BLACK);
-        Dial.text(dc, 0.5, 0.5, Dial.fitNumber(dc, value, 0.245, 0.158), value);
+        Dial.text(dc, 0.5, 0.5, Dial.fitNumber(dc, value, 0.145, 0.092), value);
     }
 
-    // The ring glows where the hands point and stays quiet elsewhere.
-    private function drawRing(dc as Dc, high as Boolean) as Void {
+    // Long marks every five minutes, short ones every minute. They glow where
+    // the hands point and stay quiet elsewhere. A long mark turns blue when
+    // rain or snow is forecast for that hour, magenta for a storm.
+    private function drawRim(dc as Dc, high as Boolean) as Void {
         var clock = System.getClockTime();
         var minuteAngle = clock.min * 6.0;
         var hourAngle = (clock.hour % 12) * 30.0 + clock.min * 0.5;
@@ -182,14 +189,20 @@ class CalmFaceView extends WatchUi.WatchFace {
             var a = distance(i * 6.0, minuteAngle);
             var b = distance(i * 6.0, hourAngle);
             var near = a < b ? a : b;
+            var color = high ? 0x550000 : 0x005500;
             if (near <= 18) {
-                Dial.color(dc, high ? HIGH_COLOR : CALM_COLOR);
+                color = high ? HIGH_COLOR : CALM_COLOR;
             } else if (near <= 36) {
-                Dial.color(dc, high ? 0xAA0000 : 0x00AA55);
-            } else {
-                Dial.color(dc, high ? 0x550000 : 0x005500);
+                color = high ? 0xAA0000 : 0x00AA55;
             }
-            Dial.bar(dc, i * 6, 0.47, 0.5, 0.022);
+            if (i % 5 == 0) {
+                var warning = _weather.warningColor(i / 5);
+                Dial.color(dc, warning != null ? warning : color);
+                Dial.bar(dc, i * 6, 0.445, 0.5, 0.035);
+            } else {
+                Dial.color(dc, color);
+                Dial.bar(dc, i * 6, 0.478, 0.5, 0.014);
+            }
         }
     }
 
@@ -202,7 +215,7 @@ class CalmFaceView extends WatchUi.WatchFace {
     // Temperature and date travel to the empty half of the dial. When the
     // weather is turning, the pressure arrow takes their place.
     private function drawTraveler(dc as Dc, angle as Float) as Void {
-        var p = Dial.point(dc, angle, 0.31);
+        var p = Dial.point(dc, angle, 0.285);
         if (_pressure.isChanging()) {
             _pressure.drawArrow(dc, p[0], p[1], dc.getWidth() * 0.075);
             return;

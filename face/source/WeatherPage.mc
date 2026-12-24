@@ -10,6 +10,8 @@ class WeatherPage {
     private enum Sky { CLEAR, CLOUD, RAIN, SNOW, STORM, FOG }
 
     private var _pressure as PressureTrend;
+    private var _skies as Array<Sky?> = [] as Array<Sky?>;
+    private var _skiesAt as Number = 0;
 
     function initialize(pressure as PressureTrend) {
         _pressure = pressure;
@@ -77,6 +79,42 @@ class WeatherPage {
         }
     }
 
+    // Color for an hour mark on the time screen, null when that hour is dry.
+    function warningColor(position as Number) as Number? {
+        var sky = hourSkies()[position];
+        if (sky == null) {
+            return null;
+        }
+        switch (sky) {
+            case RAIN:
+            case SNOW: return 0x00AAFF;
+            case STORM: return 0xFF00AA;
+            default: return null;
+        }
+    }
+
+    // Forecast for each clock position (0 = 12 o'clock) over exactly 12 hours,
+    // so that no position is used twice. Kept for a minute.
+    private function hourSkies() as Array<Sky?> {
+        var now = Time.now().value();
+        if (_skies.size() == 12 && now - _skiesAt < 60) {
+            return _skies;
+        }
+        var skies = new Array<Sky?>[12];
+        var hours = Weather.getHourlyForecast();
+        if (hours != null) {
+            for (var i = 0; i < hours.size(); i++) {
+                var at = hours[i].forecastTime;
+                if (at != null && at.value() > now - 3600 && at.value() <= now + 11 * 3600) {
+                    skies[Time.Gregorian.info(at, Time.FORMAT_SHORT).hour % 12] = skyOf(hours[i].condition);
+                }
+            }
+        }
+        _skies = skies;
+        _skiesAt = now;
+        return skies;
+    }
+
     // Temperature for text fonts, or null when there is no weather data.
     function temperatureLabel() as String? {
         var now = Weather.getCurrentConditions();
@@ -94,21 +132,13 @@ class WeatherPage {
     }
 
     private function drawHours(dc as Dc) as Void {
-        var hours = Weather.getHourlyForecast();
-        if (hours == null) {
-            return;
-        }
-        var now = Time.now().value();
-        for (var i = 0; i < hours.size(); i++) {
-            var at = hours[i].forecastTime;
-            // Exactly 12 hours, so that no clock position is used twice.
-            if (at == null || at.value() <= now - 3600 || at.value() > now + 11 * 3600) {
-                continue;
+        var skies = hourSkies();
+        for (var i = 0; i < 12; i++) {
+            var sky = skies[i];
+            if (sky != null) {
+                Dial.color(dc, colorOf(sky));
+                Dial.band(dc, i * 30 - 13, i * 30 + 13, 0.43, 0.50);
             }
-            var hour = Time.Gregorian.info(at, Time.FORMAT_SHORT).hour;
-            var angle = (hour % 12) * 30;
-            Dial.color(dc, colorOf(skyOf(hours[i].condition)));
-            Dial.band(dc, angle - 13, angle + 13, 0.43, 0.50);
         }
         // White pointer: the hour it is now.
         var clock = System.getClockTime();
