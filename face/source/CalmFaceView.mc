@@ -178,9 +178,10 @@ class CalmFaceView extends WatchUi.WatchFace {
         Dial.text(dc, 0.5, 0.5, Dial.fitNumber(dc, value, 0.145, 0.092), value);
     }
 
-    // Long marks every five minutes, short ones every minute. They glow where
-    // the hands point and stay quiet elsewhere. A long mark turns blue when
-    // rain or snow is forecast for that hour, magenta for a storm.
+    // Long marks every five minutes, short ones every minute. They glow
+    // only where the hands point; the rest of the edge is dark. The exception is
+    // a long mark whose hour has rain or snow (blue) or a storm (magenta) in the
+    // forecast. Far from the hands it is dim.
     private function drawRim(dc as Dc, high as Boolean) as Void {
         var clock = System.getClockTime();
         var minuteAngle = clock.min * 6.0;
@@ -189,17 +190,22 @@ class CalmFaceView extends WatchUi.WatchFace {
             var a = distance(i * 6.0, minuteAngle);
             var b = distance(i * 6.0, hourAngle);
             var near = a < b ? a : b;
-            var color = high ? 0x550000 : 0x005500;
+            var color = null as Number?;
             if (near <= 18) {
                 color = high ? HIGH_COLOR : CALM_COLOR;
             } else if (near <= 36) {
                 color = high ? 0xAA0000 : 0x00AA55;
             }
             if (i % 5 == 0) {
-                var warning = _weather.warningColor(i / 5);
-                Dial.color(dc, warning != null ? warning : color);
-                Dial.bar(dc, i * 6, 0.445, 0.5, 0.035);
-            } else {
+                var warning = _weather.warningColor(i / 5, near > 36);
+                if (warning != null) {
+                    color = warning;
+                }
+                if (color != null) {
+                    Dial.color(dc, color);
+                    Dial.bar(dc, i * 6, 0.445, 0.5, 0.035);
+                }
+            } else if (color != null) {
                 Dial.color(dc, color);
                 Dial.bar(dc, i * 6, 0.478, 0.5, 0.014);
             }

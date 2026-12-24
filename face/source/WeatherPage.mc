@@ -80,15 +80,15 @@ class WeatherPage {
     }
 
     // Color for an hour mark on the time screen, null when that hour is dry.
-    function warningColor(position as Number) as Number? {
+    function warningColor(position as Number, dim as Boolean) as Number? {
         var sky = hourSkies()[position];
         if (sky == null) {
             return null;
         }
         switch (sky) {
             case RAIN:
-            case SNOW: return 0x00AAFF;
-            case STORM: return 0xFF00AA;
+            case SNOW: return dim ? 0x0055AA : 0x00AAFF;
+            case STORM: return dim ? 0xAA0055 : 0xFF00AA;
             default: return null;
         }
     }
