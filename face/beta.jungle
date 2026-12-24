@@ -1,0 +1,3 @@
+# Private beta: own app id, one watch. See docs/BETA_UPLOAD.md.
+project.manifest = manifest-beta.xml
+base.sourcePath = source;../shared

@@ -1,0 +1,139 @@
+# Put Calm Dial on your watch as a private beta
+
+Only you can see a beta. For the standard **fēnix 7** (47 mm).
+
+You need: a computer, your phone with the **Connect IQ** app, and your Garmin login.
+Use the **same Garmin account** everywhere.
+
+There are **two** uploads: **Calm Dial** (the watch face) and **Calm Tools**
+(Tactical and the pulse timer). The face needs both.
+
+---
+
+## Part 1. Prepare the computer (once)
+
+**1.** Install **Java 11 or newer**: https://adoptium.net
+
+**2.** Install **Visual Studio Code**: https://code.visualstudio.com
+
+**3.** Install Garmin's **SDK Manager**: https://developer.garmin.com/connect-iq/sdk
+
+- Open it and log in with your Garmin account.
+- Tab **SDK**: download the newest one, then choose **Use as SDK**.
+- Tab **Devices**: download **fēnix 7**.
+
+**4.** In Visual Studio Code open **View > Extensions**. Search **Monkey C**.
+Install the one from **Garmin**, then restart Visual Studio Code.
+
+**5.** Make your key. Press **Ctrl+Shift+P** (Mac: **Cmd+Shift+P**), type
+**Generate a Developer Key**, press Enter, and choose a folder.
+
+> **Keep this key.** Without it you can never update your app. Save a copy
+> somewhere safe. Do not put it in the project folder and do not send it to anyone.
+
+**6.** Download the project and unzip it:
+https://github.com/jacekkotowski/garmin-watchface/archive/refs/heads/claude/intelligent-ride-h5rt3n.zip
+
+---
+
+## Part 2. Make the two upload files
+
+**1.** In Visual Studio Code: **File > Open Folder**. Open the folder **face**
+(not the whole project).
+
+**2.** Open **source > CalmFaceApp.mc**, so that Monkey C starts.
+
+**3.** Press **Ctrl+Shift+P**, type **Export Project**, choose
+**Monkey C: Export Project**, and pick a folder. You get a file ending in **.iq**.
+
+**4.** Do the same with the folder **app** (open **source > CalmToolsApp.mc**).
+
+Now you have two .iq files. The beta settings are already in the project.
+
+---
+
+## Part 3. Upload
+
+**1.** Open https://apps.garmin.com/developer/dashboard and log in. The first time,
+Garmin may ask you to accept its developer agreement.
+
+**2.** Choose to upload or submit an app, and pick the .iq file made from **face**.
+
+**3.** **Tick "Beta App".** This is what keeps it private. If you cannot find the
+box, stop and do not submit.
+
+**4.** Fill in the form with the text below. Pictures are in the project's **store**
+folder. If Garmin wants another picture size, tell Claude which.
+
+**5.** Submit. Then do it all again with the .iq file made from **app**.
+
+### Text for Calm Dial
+
+Title: **Calm Dial (beta)** · Icon: `icon-calm-dial.png` · Pictures: `screen-time.png`, `screen-weather.png`
+
+> A calm, large-print watch face. The hour and minutes stand where the hands would
+> point. The centre shows heart rate: green up to your limit, red above. Hold the
+> bottom for weather. Hold the top for Tactical or the centre for the pulse timer
+> (both need Calm Tools).
+
+### Text for Calm Tools
+
+Title: **Calm Tools (beta)** · Icon: `icon-calm-tools.png` · Pictures: `screen-pulse.png`, `screen-tactical.png`
+
+> Companion to Calm Dial. A 60-second pulse timer with very large seconds, and a
+> compass with wind, temperature and station pressure. A timer only, not a medical
+> device. Wind and temperature are area forecasts, not measurements.
+
+If the form asks about personal data: both apps show data on the watch only. They
+send nothing and store nothing.
+
+---
+
+## Part 4. Install
+
+**1.** If you copied test files by USB before, connect the watch and delete
+**CalmDial.prg** and **CalmTools.prg** from **GARMIN / Apps**. Otherwise you will
+have two of each. The names may have changed on the watch; if you do not see them,
+remove the two apps on the watch itself.
+
+**2.** On your **phone**, open https://apps.garmin.com/developer/dashboard and log in.
+
+**3.** Open **Calm Tools**. If there is a **Download** button, use it. If not, open the
+app's own page; the phone should pass you to the Connect IQ app. Press **Install**.
+
+**4.** Do the same with **Calm Dial**.
+
+**5.** Sync the watch and choose Calm Dial as your watch face.
+
+A beta says **pending** forever. That is normal.
+
+---
+
+## Part 5. Check it
+
+| Hold | You should see |
+| --- | --- |
+| Top | Tactical |
+| Middle | Pulse seconds, already counting |
+| Bottom | Weather |
+
+To change the heart limit: Connect IQ app on the phone > Calm Dial > **Settings**.
+
+---
+
+## If something goes wrong
+
+| Problem | Try this |
+| --- | --- |
+| No **Install** button | The phone's Connect IQ app must use the same Garmin account as the upload. |
+| The link does not open the Connect IQ app | Email the link to yourself and open it from the email. If it starts with `apps-developer.garmin.com`, change that to `apps.garmin.com`. |
+| Top and middle do not open | Install Calm Tools. Both files must be made with the **same key**. |
+| The export says a device is missing | SDK Manager > Devices > download fēnix 7. |
+| **IQ!** on the watch | The app crashed. Tell Claude which area you held. |
+
+---
+
+## Later: a new version
+
+Download the project again, repeat Part 2 with the **same key**, then open each app in
+the dashboard and choose **Upload new version**. Do not make a new app.

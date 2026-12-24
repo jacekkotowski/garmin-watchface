@@ -82,6 +82,11 @@ copy both files to `GARMIN/Apps/`.
 The heart limit is a phone setting. If a copied-over face does not show its
 settings, change `HeartLimit` in `face/resources/settings/properties.xml` and rebuild.
 
+To install from the phone without a cable, as a private beta, follow
+[docs/BETA_UPLOAD.md](docs/BETA_UPLOAD.md). `beta.jungle` and `manifest-beta.xml` in both
+projects are for that: separate app ids, fēnix 7 only. VS Code uses them by default
+(`.vscode/settings.json`).
+
 ## Layout of the code
 
 - `face/` – watch face: time, heart rate, Weather
