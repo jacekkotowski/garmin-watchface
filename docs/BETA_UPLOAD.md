@@ -81,7 +81,7 @@ Title: **Calm Dial (beta)** · Icon: `icon-calm-dial.png` · Pictures: `screen-t
 Title: **Calm Tools (beta)** · Icon: `icon-calm-tools.png` · Pictures: `screen-pulse.png`, `screen-tactical.png`
 
 > Companion to Calm Dial. A 60-second pulse timer with very large seconds, and a
-> compass with wind, temperature and station pressure. A timer only, not a medical
+> compass with bearing, wind, temperature, station pressure and GPS position. A timer only, not a medical
 > device. Wind and temperature are area forecasts, not measurements.
 
 If the form asks about personal data: both apps show data on the watch only. They

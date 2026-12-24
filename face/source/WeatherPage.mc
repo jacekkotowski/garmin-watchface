@@ -33,6 +33,32 @@ class WeatherPage {
         drawPressure(dc);
     }
 
+    // Rain, snow or a storm that starts within three hours, as text and color
+    // for the time screen. Null when there is nothing to warn about.
+    function warning() as [String, Number]? {
+        var conditions = Weather.getCurrentConditions();
+        var hours = Weather.getHourlyForecast();
+        if (conditions == null || hours == null) {
+            return null;
+        }
+        var current = skyOf(conditions.condition);
+        var wet = current == RAIN || current == SNOW || current == STORM;
+        var now = Time.now().value();
+        for (var i = 0; i < hours.size(); i++) {
+            var at = hours[i].forecastTime;
+            if (at == null || at.value() <= now || at.value() > now + 3 * 3600) {
+                continue;
+            }
+            var sky = skyOf(hours[i].condition);
+            // Already wet: only a coming storm is news.
+            if ((sky == STORM && current != STORM) || (!wet && (sky == RAIN || sky == SNOW))) {
+                var hour = Time.Gregorian.info(at, Time.FORMAT_SHORT).hour;
+                return [nameOf(sky) + " " + hourLabel(hour), colorOf(sky)] as [String, Number];
+            }
+        }
+        return null;
+    }
+
     // For example "Rain 13h": the first hour that differs from now.
     private function drawNextChange(dc as Dc, current as Sky) as Void {
         var label = "No change";

@@ -16,23 +16,23 @@ plus a small companion app, Calm Tools, that it opens for you.
   120 through 150 (bottom) to 180 (top). The numbers always stay in front of it.
 - Edge marks: long every 5 minutes, short every minute. They glow only
   where the hands point; the rest of the edge is dark.
-- The date, in quiet grey, travels to whichever side is empty.
-- When pressure changes by 3 hPa or more in 3 hours, an arrow takes its place:
-  blue down = falling, yellow up = rising.
+- The free space says one thing at a time: **rain, snow or a storm** starting within 3 hours
+  ("Rain 15h"), else an arrow when **pressure** changes by 3 hPa or more in 3 hours (blue
+  down = falling, yellow up = rising), else the date in quiet grey.
 
 One rule: **hold to go, hold to return.** From the time, hold the part of the screen
 you want. From anywhere else, hold anywhere (or press BACK) to return to the time.
 
 | Where | Role | What you get |
 | --- | --- | --- |
-| Top | Tactical | Wind relative to your aim, heading, temperature, air pressure |
+| Top | Tactical | Bearing, and wind relative to your aim. START: temperature, air pressure, position |
 | Middle | Health | 60-second pulse timer, starts at once |
 | Bottom | Weather | Next 12 hours as color blocks, next change, pressure trend. Closes itself after a minute. |
 
 ### Tactical
 
-Hold the watch flat with the white mark (12 o'clock) towards the target. The number at the top is
-your heading. The blue arrow points outward, to where the wind comes from **relative to the
+Hold the watch flat with the white mark (12 o'clock) towards the target. The large number is
+your bearing. The blue arrow points outward, to where the wind comes from **relative to the
 target** (at 3 o'clock: full wind from the right). The red mark is north.
 
 - Pressure is measured by the watch and is the real pressure where you stand
@@ -44,9 +44,10 @@ target** (at 3 o'clock: full wind from the right). The red mark is north.
 - Heading is relative to true north. Calibrate the compass and keep the watch away from
   the rifle and other steel.
 
-Press **START** for your GPS position in large digits. GPS runs until the first usable
-fix, then switches off; the position stays with the time it was measured. START
-measures again, BACK returns to Tactical. Under open sky it can take a minute or so.
+Press **START** for what you look up once: temperature, pressure and GPS position, in
+large print. GPS runs until the first usable fix, then switches off; under open sky it
+can take a minute or so. START measures again, and so does opening the page when the
+position is over 2 minutes old. BACK returns to Tactical.
 
 ### Health timer
 

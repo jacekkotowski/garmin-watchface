@@ -39,7 +39,12 @@ class CalmFaceView extends WatchUi.WatchFace {
     private var _layoutKey as Number = -1;
     private var _hourAt as [Float, Float] = [0.5, 0.5] as [Float, Float];
     private var _minuteAt as [Float, Float] = [0.5, 0.5] as [Float, Float];
-    private var _dateAt as [Float, Float]? = null;
+    // One quiet message in the free space: coming rain, else the pressure arrow,
+    // else the date.
+    private var _noteAt as [Float, Float]? = null;
+    private var _note as String? = null;
+    private var _noteColor as Number = Graphics.COLOR_LT_GRAY;
+    private var _noteFont as Graphics.FontType = Graphics.FONT_SMALL;
     private var _pressure as PressureTrend = new PressureTrend();
     private var _weather as WeatherPage = new WeatherPage(_pressure);
 
@@ -121,12 +126,7 @@ class CalmFaceView extends WatchUi.WatchFace {
         var hourText = hour.toString();
         var minuteText = clock.min.format("%02d");
 
-        var date = Time.Gregorian.info(Time.now(), Time.FORMAT_MEDIUM);
-        var day = date.day_of_week.toString() + " " + date.day;
-        var dateFont = Dial.fitText(dc, day, 0.29, DATE_HEIGHT);
-        var changing = _pressure.isChanging();
-
-        var key = (hour * 60 + clock.min) * 2 + (changing ? 1 : 0);
+        var key = clock.hour * 60 + clock.min;
         if (key != _layoutKey) {
             _layoutKey = key;
             var height = hour < 10 ? ONE_DIGIT_HOUR : TWO_DIGIT_HOUR;
@@ -134,8 +134,7 @@ class CalmFaceView extends WatchUi.WatchFace {
             arrange(hourAngle, minuteAngle,
                 [widthOf(dc, hourText, _hourFont), height] as [Float, Float],
                 [widthOf(dc, minuteText, _minuteFont), MINUTE_HEIGHT] as [Float, Float],
-                changing ? [0.17, 0.14] as [Float, Float]
-                    : [widthOf(dc, day, dateFont), DATE_HEIGHT] as [Float, Float]);
+                chooseNote(dc));
         }
 
         if (dim) {
@@ -155,17 +154,39 @@ class CalmFaceView extends WatchUi.WatchFace {
             drawHeartHand(dc, rate);
         }
 
-        var dateAt = _dateAt;
-        if (dateAt != null) {
-            if (changing) {
-                _pressure.drawArrow(dc, dateAt[0] * dc.getWidth(), dateAt[1] * dc.getHeight(),
-                    dc.getWidth() * 0.075);
+        var noteAt = _noteAt;
+        if (noteAt != null) {
+            var note = _note;
+            if (note != null) {
+                drawNumber(dc, noteAt, false, _noteColor, _noteFont, note);
             } else {
-                drawNumber(dc, dateAt, false, Graphics.COLOR_LT_GRAY, dateFont, day);
+                _pressure.drawArrow(dc, noteAt[0] * dc.getWidth(), noteAt[1] * dc.getHeight(),
+                    dc.getWidth() * 0.075);
             }
         }
         drawNumber(dc, _minuteAt, false, MINUTE_COLOR, _minuteFont, minuteText);
         drawNumber(dc, _hourAt, false, HOUR_COLOR, _hourFont, hourText);
+    }
+
+    // Decides what the free space says and returns its size.
+    private function chooseNote(dc as Dc) as [Float, Float] {
+        var warning = _weather.warning();
+        if (warning != null) {
+            _note = warning[0];
+            _noteColor = warning[1];
+            _noteFont = Dial.fitText(dc, warning[0], 0.36, 0.10);
+            return [widthOf(dc, warning[0], _noteFont), 0.10] as [Float, Float];
+        }
+        if (_pressure.isChanging()) {
+            _note = null;
+            return [0.17, 0.14] as [Float, Float];
+        }
+        var date = Time.Gregorian.info(Time.now(), Time.FORMAT_MEDIUM);
+        var day = date.day_of_week.toString() + " " + date.day;
+        _note = day;
+        _noteColor = Graphics.COLOR_LT_GRAY;
+        _noteFont = Dial.fitText(dc, day, 0.29, DATE_HEIGHT);
+        return [widthOf(dc, day, _noteFont), DATE_HEIGHT] as [Float, Float];
     }
 
     private function widthOf(dc as Dc, value as String, font as Graphics.FontType) as Float {
@@ -173,11 +194,11 @@ class CalmFaceView extends WatchUi.WatchFace {
     }
 
     // Puts each number as far out along its hand as it fits. When they would
-    // overlap, both slide around the dial until they do not. The date (or the
-    // pressure arrow) takes the free place farthest from both.
+    // overlap, both slide around the dial until they do not. The note takes the
+    // free place farthest from both.
     // Sizes are [width, height].
     private function arrange(hourAngle as Float, minuteAngle as Float, hourSize as [Float, Float],
-            minuteSize as [Float, Float], dateSize as [Float, Float]) as Void {
+            minuteSize as [Float, Float], noteSize as [Float, Float]) as Void {
         var gap = minuteAngle - hourAngle;
         if (gap > 180) {
             gap -= 360;
@@ -193,11 +214,11 @@ class CalmFaceView extends WatchUi.WatchFace {
             }
         }
 
-        _dateAt = null;
+        _noteAt = null;
         var best = 0.0;
         for (var angle = 0; angle < 360; angle += 10) {
-            var at = place(angle, dateSize, 0.42);
-            if (overlap(at, dateSize, _hourAt, hourSize) || overlap(at, dateSize, _minuteAt, minuteSize)) {
+            var at = place(angle, noteSize, 0.42);
+            if (overlap(at, noteSize, _hourAt, hourSize) || overlap(at, noteSize, _minuteAt, minuteSize)) {
                 continue;
             }
             var toHour = squaredDistance(at, _hourAt);
@@ -205,7 +226,7 @@ class CalmFaceView extends WatchUi.WatchFace {
             var nearest = toHour < toMinute ? toHour : toMinute;
             if (nearest > best) {
                 best = nearest;
-                _dateAt = at;
+                _noteAt = at;
             }
         }
     }
