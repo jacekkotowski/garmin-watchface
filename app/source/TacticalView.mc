@@ -9,8 +9,8 @@ import Toybox.Weather;
 import Toybox.WatchUi;
 
 // Conditions for shooting. The top of the watch is the direction you aim at.
-// The blue arrow stands where the wind comes from relative to that aim, and
-// points the way it blows. The red mark is north.
+// and has a fixed white mark. The blue arrow points outward, to where the wind
+// comes from relative to that aim. The red mark is north.
 class TacticalView extends WatchUi.View {
     private const WIND_COLOR = 0x00AAFF;
 
@@ -46,20 +46,30 @@ class TacticalView extends WatchUi.View {
                 heading += 360;
             }
             Dial.text(dc, 0.5, 0.26, Dial.fitText(dc, "360°", 0.34, 0.09), heading + "°");
-            drawRim(dc, heading, now == null ? null : now.windBearing);
+            drawMarks(dc, heading, now == null ? null : now.windBearing);
         }
 
         drawWindSpeed(dc, now == null ? null : now.windSpeed);
         drawAir(dc, now == null ? null : now.temperature);
     }
 
-    private function drawRim(dc as Dc, heading as Number, windFrom as Number?) as Void {
+    // The white mark is narrower than the red one, so both show when aiming north.
+    private function drawMarks(dc as Dc, heading as Number, windFrom as Number?) as Void {
         Dial.color(dc, Graphics.COLOR_RED);
         Dial.wedge(dc, -heading, 0.50, 0.435, 12);
         if (windFrom != null) {
             Dial.color(dc, WIND_COLOR);
-            Dial.wedge(dc, windFrom - heading, 0.30, 0.435, 17);
+            // Arrowhead with a notched back, so that it reads in one direction only.
+            var angle = windFrom - heading;
+            dc.fillPolygon([
+                Dial.point(dc, angle, 0.49),
+                Dial.point(dc, angle + 13, 0.335),
+                Dial.point(dc, angle, 0.375),
+                Dial.point(dc, angle - 13, 0.335)
+            ] as Array<Graphics.Point2D>);
         }
+        Dial.color(dc, Graphics.COLOR_WHITE);
+        Dial.wedge(dc, 0, 0.50, 0.435, 6);
     }
 
     private function drawWindSpeed(dc as Dc, speed as Float?) as Void {
@@ -119,8 +129,20 @@ class TacticalView extends WatchUi.View {
 }
 
 class TacticalDelegate extends ToolDelegate {
+    // Kept, so that a position measured once is still there next time.
+    private var _position as PositionView = new PositionView();
+
     function initialize() {
         ToolDelegate.initialize();
+    }
+
+    // START shows the GPS position.
+    function onKey(keyEvent as KeyEvent) as Boolean {
+        if (keyEvent.getKey() == WatchUi.KEY_ENTER) {
+            WatchUi.pushView(_position, new PositionDelegate(_position), WatchUi.SLIDE_IMMEDIATE);
+            return true;
+        }
+        return ToolDelegate.onKey(keyEvent);
     }
 
     function switchTool() as Void {

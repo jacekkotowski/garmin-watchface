@@ -31,8 +31,8 @@ you want. From anywhere else, hold anywhere (or press BACK) to return to the tim
 
 ### Tactical
 
-Hold the watch flat with 12 o'clock towards the target. The number at the top is
-your heading. The blue arrow stands where the wind comes from **relative to the
+Hold the watch flat with the white mark (12 o'clock) towards the target. The number at the top is
+your heading. The blue arrow points outward, to where the wind comes from **relative to the
 target** (at 3 o'clock: full wind from the right). The red mark is north.
 
 - Pressure is measured by the watch and is the real pressure where you stand
@@ -43,6 +43,10 @@ target** (at 3 o'clock: full wind from the right). The red mark is north.
   Garmin does not document it, so check it outdoors once.
 - Heading is relative to true north. Calibrate the compass and keep the watch away from
   the rifle and other steel.
+
+Press **START** for your GPS position in large digits. GPS runs until the first usable
+fix, then switches off; the position stays with the time it was measured. START
+measures again, BACK returns to Tactical. Under open sky it can take a minute or so.
 
 ### Health timer
 

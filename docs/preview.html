@@ -48,7 +48,7 @@ function home(d,s){d.clear();const m=s.min%60,H=Math.floor(s.min/60)%24,ma=m*6,h
  for(let i=0;i<60;i++){const n=Math.min(D(i*6,ma),D(i*6,ha));if(n>36)continue;d.col((hi?['#f00','#a00']:['#0a0','#050'])[n<=18?0:1]);i%5?d.bar(i*6,.478,.5,.014):d.bar(i*6,.455,.5,.035)}
  d.col('#fff');d.bar(ha,.45,.5,.06);d.col('#fa0');d.bar(ma,.45,.5,.04);
  const a=Math.max(-360,Math.min(360,(s.hr-LIMIT)*6)),shape=(o,g)=>{const t=a*Math.PI/180,L=[],R=[];o.forEach(([r,h])=>{const p=d.pt(a,r),x=(h+g)*d.w*Math.cos(t),y=(h+g)*d.w*Math.sin(t);L.push([p[0]-x,p[1]-y]);R.unshift([p[0]+x,p[1]+y])});d.poly(L.concat(R))},stem=[[0,.026],[.16,.032]],blade=[[.15,.032],[.31,.056],[.49,0]];
- d.col('#000');shape(stem,.012);shape(blade,.012);d.col('#555');shape(stem,0);d.disc(.5,.5,.045);d.col(hi?'#f00':'#0a0');shape(blade,0);d.col('#000');d.disc(.5,.5,.02);
+ d.col('#000');shape(stem,.012);shape(blade,.012);d.col('#555');shape(stem,0);d.disc(.5,.5,.045);d.col(hi?'#f00':'#0a0');shape(blade,0);if(!hi){d.col('#050');shape([[.165,.018],[.31,.04],[.45,0]],0)}d.col('#000');d.disc(.5,.5,.02);
  const num=(p,e,c,v)=>{d.col('#000');for(let i=0;i<8;i++)d.text(p[0]+.016*Math.cos(i*Math.PI/4),p[1]+.016*Math.sin(i*Math.PI/4),e,v);d.col(c);d.text(p[0],p[1],e,v)};
  if(o.t)ch?arrow(d,o.t[0],o.t[1],.075,s.hpa):num(o.t,de,'#aaa',dt);num(o.m,me,'#fa0',mt);num(o.h,he,'#fff',ht)}
 const SKY={sun:'#fa0',cloud:'#aaa',rain:'#0af'},FC=['rain','rain','rain','rain','cloud','cloud','cloud','cloud','sun','sun','sun','cloud'];
@@ -58,20 +58,22 @@ function weather(d,s){d.clear();const H=Math.floor(s.min/60);FC.forEach((k,i)=>{
  const c=FC.findIndex((k,i)=>i&&k!='rain'),k=FC[c];d.col(SKY[k]);const nl=(k=='sun'?'Clear':'Cloud')+' '+(H+c)%24+'h',pf=d.fit('10 hPa',.42,.095);d.text(.5,.615,d.fit(nl,.7,.11),nl);
  d.col('#fff');if(Math.abs(s.hpa)<1)d.text(.5,.77,pf,'Steady');else{d.text(.56,.77,pf,Math.abs(s.hpa)+' hPa');arrow(d,.34,.77,.05,s.hpa)}}
 function compass(d,s){d.clear();const T=(x,y,e,t)=>d.text(x,y,e,t);d.col('#fff');T(.5,.26,d.fit('360°',.34,.09),s.head+'°');
- d.col('#f00');d.wedge(-s.head,.5,.435,12);d.col('#0af');d.wedge(270-s.head,.3,.435,17);
+ d.col('#f00');d.wedge(-s.head,.5,.435,12);d.col('#0af');const w=270-s.head;d.poly([d.pt(w,.49),d.pt(w+13,.335),d.pt(w,.375),d.pt(w-13,.335)]);d.col('#fff');d.wedge(0,.5,.435,6);d.col('#0af');
  const v=d.fit('5',.32,.19),u=d.fit('mph',.18,.075),vw=d.width('5',v),uw=d.width('m/s',u),l=(1-vw-.02-uw)/2;T(l+vw/2,.45,v,'5');T(l+vw+.02+uw/2,.49,u,'m/s');
  const f=d.fit('1000 hPa',.4,.095);d.col('#fff');T(.5,.62,f,'4°C');T(.5,.74,f,'994 hPa')}
 function pulse(d,s){d.clear();const M=[15,30,60],ms=s.ms||0,sec=Math.floor(ms/1000),a=ms*.006;d.col('#05a');d.band(0,a,.3,.5);d.col('#aaa');
  for(let i=0;i<12;i++)d.bar(i*30,i%3?.445:.4,.5,i%3?.03:.04);d.col('#ff0');d.bar(a,.28,.5,.05);
  const hit=M.find(m=>sec>=m&&sec<m+2),next=M.find(m=>sec<m);d.col('#fff');if(hit){d.col('#ff0');d.disc(.5,.5,.29);d.col('#000')}
  d.text(.5,.44,d.fit('00',.42,.25),''+sec);const l=hit?'x'+60/hit:s.run?'to '+next:'START';d.text(.5,.68,d.fit(l,.3,.1),l)}
-const VIEWS={home,weather,compass,pulse};window.render=(cv,v,s)=>VIEWS[v](dial(cv),s);
+function position(d){d.clear();const f=d.fit('100.0000° W',.86,.16),g='GPS 10:08';d.col('#fff');d.text(.5,.38,f,'50.0000° N');d.text(.5,.58,f,'20.0000° E');d.col('#aaa');d.text(.5,.78,d.fit(g,.45,.09),g)}
+const VIEWS={home,weather,compass,position,pulse};window.render=(cv,v,s)=>VIEWS[v](dial(cv),s);
 const $=i=>document.getElementById(i),n=new Date(),st={v:'home',hr:72,min:n.getHours()*60+n.getMinutes(),head:30,hpa:0,ms:0,run:0};
 const T={home:['Time and heart','Hold the top for Tactical, the middle for the pulse seconds, the bottom for Weather.'],
  weather:['Weather','Each block is one hour. Blue: rain. Orange: clear. Grey: cloud. Below: next change, then pressure over 3 hours. Hold anywhere to return.'],
- compass:['Tactical','Top of the watch is your aim. The blue arrow shows where the wind comes from. Red is north. Hold to return.'],
+ compass:['Tactical','White is your aim. The blue arrow points to where the wind comes from. Red is north. START shows your position. Hold to return.'],
+ position:['Position','Press START in Tactical. GPS measures once, then switches off. START measures again, BACK returns to Tactical.'],
  pulse:['Health','Count beats. At the yellow flash, multiply. When it has stopped: tap to start again, hold to return.']};
-$('t').value=st.min;Object.keys(VIEWS).forEach(v=>{const b=document.createElement('button');b.textContent={home:'Time',weather:'Weather',compass:'Tactical',pulse:'Health'}[v];b.onclick=()=>go(v);b.id='b-'+v;$('nav').append(b)});
+$('t').value=st.min;Object.keys(VIEWS).forEach(v=>{const b=document.createElement('button');b.textContent={home:'Time',weather:'Weather',compass:'Tactical',position:'Position',pulse:'Health'}[v];b.onclick=()=>go(v);b.id='b-'+v;$('nav').append(b)});
 function go(v){st.v=v;st.run=0;st.ms=0;draw()}
 function draw(){if(st.run){st.ms=performance.now()-st.run;if(st.ms>=60000){st.ms=60000;st.run=0}}
  render($('c'),st.v,st);$('title').textContent=T[st.v][0];$('help').textContent=T[st.v][1];$('hrv').textContent=st.hr;$('pv').textContent=st.hpa;

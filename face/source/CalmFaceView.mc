@@ -280,6 +280,12 @@ class CalmFaceView extends WatchUi.WatchFace {
         dc.fillCircle(w / 2, w / 2, w * 0.045);
         Dial.color(dc, rate > _limit ? HIGH_COLOR : CALM_COLOR);
         drawShape(dc, angle, blade, 0.0);
+        if (rate <= _limit) {
+            // The screen has no green between these two: a very dark blade with
+            // a lighter edge looks darker but stays visible.
+            Dial.color(dc, 0x005500);
+            drawShape(dc, angle, [[0.165, 0.018], [0.31, 0.040], [0.45, 0.0]] as Array<Array<Float> >, 0.0);
+        }
         Dial.color(dc, Graphics.COLOR_BLACK);
         dc.fillCircle(w / 2, w / 2, w * 0.02);
     }
