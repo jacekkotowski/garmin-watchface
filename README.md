@@ -12,7 +12,7 @@ plus a small companion app, Calm Tools, that it opens for you.
 - White number = hour, orange number = minutes. Each stands where that hand of
   an analog watch would point; the marks on the edge show the exact position.
 - The third hand = heart rate. It makes two laps, one beat per minute mark: a
-  **green** lap from 60 (top) through 90 (bottom) to 120 (top), then a **red** lap from
+  **dark green** lap from 60 (top) through 90 (bottom) to 120 (top), then a **red** lap from
   120 through 150 (bottom) to 180 (top). The numbers always stay in front of it.
 - Edge marks: long every 5 minutes, short every minute. They glow only
   where the hands point; the rest of the edge is dark.

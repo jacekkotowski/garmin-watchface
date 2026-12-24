@@ -14,8 +14,9 @@ import Toybox.WatchUi;
 class CalmFaceView extends WatchUi.WatchFace {
     private const HOUR_COLOR = 0xFFFFFF;
     private const MINUTE_COLOR = 0xFFAA00;
-    private const CALM_COLOR = 0x00FF55;
+    private const CALM_COLOR = 0x00AA00;
     private const HIGH_COLOR = 0xFF0000;
+    private const STEM_COLOR = 0x555555;
 
     // Sizes and distances are fractions of the screen.
     private const ONE_DIGIT_HOUR = 0.34;
@@ -257,7 +258,7 @@ class CalmFaceView extends WatchUi.WatchFace {
     }
 
     // Heart rate is the third hand. It makes two laps, 60 bpm each, so one minute
-    // mark is one beat: with the default limit a green lap from 60 to 120 and a
+    // mark is one beat: with the default limit a dark green lap from 60 to 120 and a
     // red lap from 120 to 180. Slower or faster than that, it waits at the top.
     private function drawHeartHand(dc as Dc, rate as Number) as Void {
         var angle = (rate - _limit) * 6.0;
@@ -266,23 +267,37 @@ class CalmFaceView extends WatchUi.WatchFace {
         } else if (angle < -360) {
             angle = -360.0;
         }
+        // Sport watch hand: gray stem, colored blade with a shoulder and a sharp
+        // point, and a ring at the hub. Each pair is [radius, half width].
+        var stem = [[0.0, 0.026], [0.16, 0.032]] as Array<Array<Float> >;
+        var blade = [[0.15, 0.032], [0.31, 0.056], [0.49, 0.0]] as Array<Array<Float> >;
+        var w = dc.getWidth();
         Dial.color(dc, Graphics.COLOR_BLACK);
-        drawKite(dc, angle, 0.012);
+        drawShape(dc, angle, stem, 0.012);
+        drawShape(dc, angle, blade, 0.012);
+        Dial.color(dc, STEM_COLOR);
+        drawShape(dc, angle, stem, 0.0);
+        dc.fillCircle(w / 2, w / 2, w * 0.045);
         Dial.color(dc, rate > _limit ? HIGH_COLOR : CALM_COLOR);
-        drawKite(dc, angle, 0.0);
+        drawShape(dc, angle, blade, 0.0);
         Dial.color(dc, Graphics.COLOR_BLACK);
-        dc.fillCircle(dc.getWidth() / 2, dc.getHeight() / 2, dc.getWidth() * 0.02);
+        dc.fillCircle(w / 2, w / 2, w * 0.02);
     }
 
-    // Long pointed hand with a short tail, wide towards the tip.
-    private function drawKite(dc as Dc, angle as Float, grow as Float) as Void {
-        var half = 9.5 + grow * 200;
-        dc.fillPolygon([
-            Dial.point(dc, angle, 0.49),
-            Dial.point(dc, angle + half, 0.30),
-            Dial.point(dc, angle + 180, 0.13 + grow),
-            Dial.point(dc, angle - half, 0.30)
-        ] as Array<Graphics.Point2D>);
+    // Shape mirrored along a clock angle, optionally wider by a margin.
+    private function drawShape(dc as Dc, angle as Float, outline as Array<Array<Float> >, margin as Float) as Void {
+        var a = Math.toRadians(angle);
+        var n = outline.size();
+        var points = new Array<Graphics.Point2D>[n * 2];
+        for (var i = 0; i < n; i++) {
+            var p = Dial.point(dc, angle, outline[i][0]);
+            var half = (outline[i][1] + margin) * dc.getWidth();
+            var x = half * Math.cos(a);
+            var y = half * Math.sin(a);
+            points[i] = [p[0] - x, p[1] - y];
+            points[n * 2 - 1 - i] = [p[0] + x, p[1] + y];
+        }
+        dc.fillPolygon(points);
     }
 
     // Long marks every five minutes, short ones every minute. They glow only
@@ -292,7 +307,7 @@ class CalmFaceView extends WatchUi.WatchFace {
         var soft = Graphics.COLOR_DK_GRAY as Number;
         if (rate != null) {
             bright = rate > _limit ? HIGH_COLOR : CALM_COLOR;
-            soft = rate > _limit ? 0xAA0000 : 0x00AA55;
+            soft = rate > _limit ? 0xAA0000 : 0x005500;
         }
         for (var i = 0; i < 60; i++) {
             var a = distance(i * 6.0, minuteAngle);

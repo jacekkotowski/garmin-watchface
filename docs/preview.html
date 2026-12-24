@@ -45,10 +45,10 @@ function arrange(ha,ma,hb,mb,db){let g=ma-ha,h,m,t=null,best=0;if(g>180)g-=360;i
 function home(d,s){d.clear();const m=s.min%60,H=Math.floor(s.min/60)%24,ma=m*6,ha=H%12*30+m/2,ht=''+H,mt=String(m).padStart(2,'0'),dt='Thu 24',ch=Math.abs(s.hpa)>=3,
  hh=H<10?.34:.28,he=d.fit(H<10?'0':'00',.42,hh),me=d.fit('00',.3,.2),de=d.fit(dt,.29,.085),
  o=arrange(ha,ma,[d.width(ht,he),hh],[d.width(mt,me),.2],ch?[.17,.14]:[d.width(dt,de),.085]),hi=s.hr>LIMIT,D=(a,b)=>{a=Math.abs(a-b);return a>180?360-a:a};
- for(let i=0;i<60;i++){const n=Math.min(D(i*6,ma),D(i*6,ha));if(n>36)continue;d.col((hi?['#f00','#a00']:['#0f5','#0a5'])[n<=18?0:1]);i%5?d.bar(i*6,.478,.5,.014):d.bar(i*6,.455,.5,.035)}
+ for(let i=0;i<60;i++){const n=Math.min(D(i*6,ma),D(i*6,ha));if(n>36)continue;d.col((hi?['#f00','#a00']:['#0a0','#050'])[n<=18?0:1]);i%5?d.bar(i*6,.478,.5,.014):d.bar(i*6,.455,.5,.035)}
  d.col('#fff');d.bar(ha,.45,.5,.06);d.col('#fa0');d.bar(ma,.45,.5,.04);
- const a=Math.max(-360,Math.min(360,(s.hr-LIMIT)*6)),kite=g=>d.poly([d.pt(a,.49),d.pt(a+9.5+g*200,.3),d.pt(a+180,.13+g),d.pt(a-9.5-g*200,.3)]);
- d.col('#000');kite(.012);d.col(hi?'#f00':'#0f5');kite(0);d.col('#000');d.disc(.5,.5,.02);
+ const a=Math.max(-360,Math.min(360,(s.hr-LIMIT)*6)),shape=(o,g)=>{const t=a*Math.PI/180,L=[],R=[];o.forEach(([r,h])=>{const p=d.pt(a,r),x=(h+g)*d.w*Math.cos(t),y=(h+g)*d.w*Math.sin(t);L.push([p[0]-x,p[1]-y]);R.unshift([p[0]+x,p[1]+y])});d.poly(L.concat(R))},stem=[[0,.026],[.16,.032]],blade=[[.15,.032],[.31,.056],[.49,0]];
+ d.col('#000');shape(stem,.012);shape(blade,.012);d.col('#555');shape(stem,0);d.disc(.5,.5,.045);d.col(hi?'#f00':'#0a0');shape(blade,0);d.col('#000');d.disc(.5,.5,.02);
  const num=(p,e,c,v)=>{d.col('#000');for(let i=0;i<8;i++)d.text(p[0]+.016*Math.cos(i*Math.PI/4),p[1]+.016*Math.sin(i*Math.PI/4),e,v);d.col(c);d.text(p[0],p[1],e,v)};
  if(o.t)ch?arrow(d,o.t[0],o.t[1],.075,s.hpa):num(o.t,de,'#aaa',dt);num(o.m,me,'#fa0',mt);num(o.h,he,'#fff',ht)}
 const SKY={sun:'#fa0',cloud:'#aaa',rain:'#0af'},FC=['rain','rain','rain','rain','cloud','cloud','cloud','cloud','sun','sun','sun','cloud'];
