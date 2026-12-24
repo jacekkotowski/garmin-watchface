@@ -1,0 +1,3 @@
+<properties>
+    <property id="HeartLimit" type="number">60</property>
+</properties>

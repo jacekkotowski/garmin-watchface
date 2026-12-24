@@ -1,0 +1,7 @@
+<strings>
+    <string id="AppName">Calm Tools</string>
+    <!-- The watch face finds the tools by these two names. Keep in step with
+         face/source/CalmFaceDelegate.mc. -->
+    <string id="TacticalLabel">Calm Tactical</string>
+    <string id="HealthLabel">Calm Health</string>
+</strings>

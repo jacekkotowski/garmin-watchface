@@ -1,5 +1,0 @@
-<properties>
-    <!-- 0xRRGGBB as decimal; 43775 = 0x00AAFF -->
-    <property id="AccentColor" type="number">43775</property>
-    <property id="ShowSeconds" type="boolean">true</property>
-</properties>

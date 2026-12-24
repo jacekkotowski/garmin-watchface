@@ -1,36 +1,73 @@
-# Arc Face – a Garmin Connect IQ watch face
+# Calm Dial
 
-Digital watch face for round Garmin watches: large time, date, heart rate,
-steps, seconds, and two side arcs (battery on the left, step goal on the right).
-On AMOLED watches, always-on mode shows only a dim time that moves each minute.
+A Garmin watch face for people who want to relax and need everything **big**,
+plus a small companion app, Calm Tools, that it opens for you.
 
-![Layout mock-up](docs/preview.png)
+![Preview](docs/preview.png)
 
-*Layout mock-up, not a simulator screenshot. Garmin's own fonts will look different.*
+*Drawn preview, not simulator screenshots. Garmin's own fonts will look a little
+different. Open `docs/preview.html` in a browser to try it.*
 
-Supported: epix 2, fēnix 7/7S/7X, Forerunner 255/255S/265/265S/955/965,
-Venu 2/2S/3/3S, vívoactive 5. Add others in `manifest.xml`.
+## Time (home)
 
-## Build and run
+- White number = hour, orange number = minutes. Each stands where that hand of
+  an analog watch would point; the marks on the edge show the exact position.
+- Middle circle, arrow and edge ring = heart rate. **Green** up to 60, **red** above.
+  The ring glows where the hands point and stays dim elsewhere.
+  Arrow straight up = the limit, left = calmer, right = faster.
+- Temperature and date, in quiet grey, travel to whichever side is empty.
+- When pressure changes by 3 hPa or more in 3 hours, an arrow takes their place:
+  blue down = falling, yellow up = rising.
 
-1. Install the [Connect IQ SDK Manager](https://developer.garmin.com/connect-iq/sdk/),
-   then use it to download an SDK and the device files for your watch.
-2. In VS Code, install Garmin's **Monkey C** extension, open this folder, and run
-   *Monkey C: Generate a Developer Key*. Keep the key out of git.
-3. Press **F5** to run it in the simulator.
+**Press and hold** the watch face (Garmin does not pass on short taps):
 
-From the command line:
+| Where | Role | What you get |
+| --- | --- | --- |
+| Top third | Weather | Next 12 hours as color blocks, next change, pressure trend. Hold again to close; closes itself after a minute. |
+| Lower left | Tactical | Live compass, wind direction and speed |
+| Lower right | Health | 60-second timer for counting someone's pulse or breaths |
+
+### Health timer
+
+Touch or press START, then count beats. The watch vibrates and the middle turns
+yellow at 15 s (**x4**), 30 s (**x2**) and 60 s (**x1**): multiply your count by the
+number shown. While counting, touch is ignored so a sleeve or wet screen
+cannot spoil it; the START button restarts.
+
+This is only a timer, not a medical device. You do the counting.
+
+### Limits to know about
+
+- **The compass cannot be on the watch face itself.** Garmin switches the sensor
+  off there and the last reading freezes, so it lives in the app.
+- **Pressure also changes with height**, about 1 hPa per 8 m. After climbing or
+  descending, the arrow may be about the hill and not the weather.
+- Weather and wind come from the phone. Wind is a forecast for the area, not a
+  measurement where you stand.
+- Forerunner 255/255S have no touch screen: open Calm Tools from the app list.
+  vívoactive 5 reports no pressure history.
+
+## Build and install
+
+Install the [Connect IQ SDK Manager](https://developer.garmin.com/connect-iq/sdk/), and with
+it an SDK and the files for your watch. Make a developer key (VS Code, Monkey C
+extension: *Generate a Developer Key*) and keep it out of git.
+
+Build **both** projects with the **same key**, or the face cannot open the tools:
 
 ```sh
-monkeyc -f monkey.jungle -d fenix7 -y /path/to/developer_key -o bin/ArcFace.prg
-connectiq && monkeydo bin/ArcFace.prg fenix7
+(cd face && monkeyc -f monkey.jungle -d fr965 -y /path/to/developer_key -o ../bin/CalmDial.prg)
+(cd app  && monkeyc -f monkey.jungle -d fr965 -y /path/to/developer_key -o ../bin/CalmTools.prg)
 ```
 
-To install on a watch, build for its exact device ID, connect it by USB and copy
-the `.prg` to `GARMIN/Apps/`.
+Replace `fr965` with your watch (IDs are in `face/manifest.xml`), connect it by USB and
+copy both files to `GARMIN/Apps/`.
 
-## Settings
+The heart limit is a phone setting. If a copied-over face does not show its
+settings, change `HeartLimit` in `face/resources/settings/properties.xml` and rebuild.
 
-Accent color and show seconds. Defaults are in `resources/settings/properties.xml`.
-A sideloaded face may not show its settings in the phone app; in that case change the defaults
-and rebuild.
+## Layout of the code
+
+- `face/` – watch face: time, heart rate, Weather
+- `app/` – Calm Tools: Tactical, Health
+- `shared/` – drawing helpers used by both

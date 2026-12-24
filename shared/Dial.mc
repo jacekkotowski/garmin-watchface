@@ -1,0 +1,104 @@
+import Toybox.Graphics;
+import Toybox.Lang;
+import Toybox.Math;
+
+// Drawing helpers shared by the watch face and the tools app.
+// Angles are clock angles: degrees clockwise from 12 o'clock.
+// Radii are fractions of the screen width.
+module Dial {
+    const CENTERED = Graphics.TEXT_JUSTIFY_CENTER | Graphics.TEXT_JUSTIFY_VCENTER;
+
+    function point(dc as Dc, angle as Numeric, radius as Float) as [Float, Float] {
+        var a = Math.toRadians(angle);
+        var w = dc.getWidth();
+        return [
+            (w * (0.5 + radius * Math.sin(a))).toFloat(),
+            (dc.getHeight() * 0.5 - w * radius * Math.cos(a)).toFloat()
+        ];
+    }
+
+    // Band from inner to outer radius, clockwise between two clock angles.
+    function band(dc as Dc, from as Numeric, to as Numeric, inner as Float, outer as Float) as Void {
+        // Equal start and end angles would draw a full circle.
+        if (to - from < 1) {
+            return;
+        }
+        var w = dc.getWidth();
+        dc.setPenWidth((w * (outer - inner)).toNumber());
+        var r = w * (inner + outer) / 2;
+        // A full turn gives equal angles, which draws the full circle we want.
+        dc.drawArc(w / 2, dc.getHeight() / 2, r, Graphics.ARC_CLOCKWISE,
+            garminAngle(from), garminAngle(to));
+        dc.setPenWidth(1);
+    }
+
+    // Straight radial bar, used for ticks and hands.
+    function bar(dc as Dc, angle as Numeric, inner as Float, outer as Float, width as Float) as Void {
+        var a = Math.toRadians(angle);
+        var half = dc.getWidth() * width / 2;
+        var ox = half * Math.cos(a);
+        var oy = half * Math.sin(a);
+        var p = point(dc, angle, inner);
+        var q = point(dc, angle, outer);
+        dc.fillPolygon([
+            [p[0] - ox, p[1] - oy], [q[0] - ox, q[1] - oy],
+            [q[0] + ox, q[1] + oy], [p[0] + ox, p[1] + oy]
+        ] as Array<Graphics.Point2D>);
+    }
+
+    // Triangle with its tip at one radius and its base at another.
+    function wedge(dc as Dc, angle as Numeric, tip as Float, base as Float, halfAngle as Numeric) as Void {
+        dc.fillPolygon([
+            point(dc, angle, tip),
+            point(dc, angle - halfAngle, base),
+            point(dc, angle + halfAngle, base)
+        ] as Array<Graphics.Point2D>);
+    }
+
+    // First (largest) font whose sample text fits the given fraction of the screen.
+    function fitFont(dc as Dc, fonts as Array<Graphics.FontDefinition>, sample as String,
+            width as Float, height as Float) as Graphics.FontDefinition {
+        for (var i = 0; i < fonts.size(); i++) {
+            var size = dc.getTextDimensions(sample, fonts[i]);
+            if (size[0] <= dc.getWidth() * width && size[1] <= dc.getHeight() * height) {
+                return fonts[i];
+            }
+        }
+        return fonts[fonts.size() - 1];
+    }
+
+    function numberFonts() as Array<Graphics.FontDefinition> {
+        return [
+            Graphics.FONT_NUMBER_THAI_HOT, Graphics.FONT_NUMBER_HOT,
+            Graphics.FONT_NUMBER_MEDIUM, Graphics.FONT_NUMBER_MILD,
+            Graphics.FONT_LARGE, Graphics.FONT_MEDIUM
+        ] as Array<Graphics.FontDefinition>;
+    }
+
+    function textFonts() as Array<Graphics.FontDefinition> {
+        return [
+            Graphics.FONT_LARGE, Graphics.FONT_MEDIUM, Graphics.FONT_SMALL, Graphics.FONT_TINY
+        ] as Array<Graphics.FontDefinition>;
+    }
+
+    function text(dc as Dc, x as Float, y as Float, font as Graphics.FontDefinition, value as String) as Void {
+        dc.drawText(dc.getWidth() * x, dc.getHeight() * y, font, value, CENTERED);
+    }
+
+    function color(dc as Dc, value as Number) as Void {
+        dc.setColor(value, Graphics.COLOR_TRANSPARENT);
+    }
+
+    function clear(dc as Dc) as Void {
+        dc.setColor(Graphics.COLOR_WHITE, Graphics.COLOR_BLACK);
+        dc.clear();
+        if (dc has :setAntiAlias) {
+            dc.setAntiAlias(true);
+        }
+    }
+
+    function garminAngle(clockAngle as Numeric) as Number {
+        var a = (90 - clockAngle).toNumber() % 360;
+        return a < 0 ? a + 360 : a;
+    }
+}

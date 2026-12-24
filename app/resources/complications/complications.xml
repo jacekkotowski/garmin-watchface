@@ -1,0 +1,5 @@
+<complications>
+    <!-- private: visible only to apps signed with the same developer key -->
+    <complication id="0" access="private" longLabel="@Strings.TacticalLabel" icon="@Drawables.ToolIcon"/>
+    <complication id="1" access="private" longLabel="@Strings.HealthLabel" icon="@Drawables.ToolIcon"/>
+</complications>

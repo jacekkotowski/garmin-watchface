@@ -1,0 +1,81 @@
+<!DOCTYPE html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Calm Dial preview</title>
+<style>
+body{margin:0;background:#15171a;color:#fff;font:700 24px/1.35 Arial,sans-serif;text-align:center}
+main{max-width:620px;margin:auto;padding:16px}
+canvas{width:min(94vw,560px);aspect-ratio:1;border-radius:50%;box-shadow:0 0 0 12px #33373d;margin:18px 0;touch-action:manipulation;cursor:pointer}
+h1{font-size:34px;margin:8px}p{margin:10px 0}
+button{font:700 24px Arial;padding:16px 20px;margin:6px;border:0;border-radius:14px;background:#fff;color:#000}
+button[aria-pressed=true]{background:#fa0}
+label{display:block;margin:16px 0}input{width:100%;height:44px;accent-color:#fa0}
+</style><main><h1 id="title"></h1>
+<canvas id="c" width="908" height="908" role="img" aria-label="Watch preview"></canvas>
+<p id="help"></p>
+<div id="nav"></div>
+<label>Heart rate <span id="hrv"></span><input id="hr" type="range" min="40" max="150" value="56"></label>
+<label>Time <span id="tv"></span><input id="t" type="range" min="0" max="1439"></label>
+<label>Pressure change, 3 hours: <span id="pv"></span> hPa<input id="hp" type="range" min="-8" max="8" value="0"></label>
+<label>Turn your wrist (compass)<input id="hd" type="range" min="0" max="359" value="30"></label>
+<p>Preview only: weather and wind are sample values.</p></main>
+<script>
+// Mirrors the geometry in face/, app/ and shared/. Font sizes approximate a Forerunner 965.
+const NUM=[.332,.286,.24,.194,.13,.11],TXT={L:.13,M:.11};
+const LIMIT=60;
+function dial(cv){const g=cv.getContext('2d'),w=cv.width,h=w/2,R=a=>(a-90)*Math.PI/180;
+ const pt=(a,r)=>[h+w*r*Math.cos(R(a)),h+w*r*Math.sin(R(a))];
+ const font=e=>g.font=`700 ${e*w}px Roboto,Arial,sans-serif`;
+ const o={g,w,pt,col:c=>g.fillStyle=g.strokeStyle=c,
+ clear(){g.fillStyle='#000';g.fillRect(0,0,w,w)},
+ poly(p){g.beginPath();p.forEach((q,i)=>i?g.lineTo(...q):g.moveTo(...q));g.fill()},
+ disc(x,y,r){g.beginPath();g.arc(x*w,y*w,r*w,0,7);g.fill()},
+ rect(x,y,a,b){g.fillRect(x*w,y*w,a*w,b*w)},
+ band(a,b,i,u){if(b-a<1)return;g.lineWidth=(u-i)*w;g.beginPath();g.arc(h,h,w*(i+u)/2,R(a),R(b));g.stroke()},
+ bar(a,i,u,t){const p=pt(a,i),q=pt(a,u),x=w*t/2*Math.cos(a*Math.PI/180),y=w*t/2*Math.sin(a*Math.PI/180);
+  o.poly([[p[0]-x,p[1]-y],[q[0]-x,q[1]-y],[q[0]+x,q[1]+y],[p[0]+x,p[1]+y]])},
+ wedge(a,t,b,s){o.poly([pt(a,t),pt(a-s,b),pt(a+s,b)])},
+ width(s,e){font(e);return g.measureText(s).width/w},
+ fit(s,W,H){return NUM.find(e=>o.width(s,e)<=W&&e*1.17<=H)||NUM[5]},
+ text(x,y,e,s){font(e);g.textAlign='center';g.textBaseline='alphabetic';g.fillText(s,x*w,y*w+e*w*.36)}};return o}
+function heart(d,s){const hi=s.hr>LIMIT;d.col(hi?'#f00':'#0f5');d.disc(.5,.5,.14);d.wedge(Math.max(-135,Math.min(135,(s.hr-LIMIT)*1.5)),.195,.13,22);
+ const ma=s.min%60*6,ha=Math.floor(s.min/60)%12*30+s.min%60/2,D=(a,b)=>{a=Math.abs(a-b);return a>180?360-a:a};
+ for(let i=0;i<60;i++){const n=Math.min(D(i*6,ma),D(i*6,ha));d.col((hi?['#f00','#a00','#500']:['#0f5','#0a5','#050'])[n<=18?0:n<=36?1:2]);d.bar(i*6,.47,.5,.022)}d.col(hi?'#fff':'#000');d.text(.5,.5,d.fit(''+s.hr,.225,.24),''+s.hr)}
+function arrow(d,x,y,z,hpa){const w=d.w,s=z*(hpa<0?1:-1);d.col(hpa<0?'#0af':'#ff0');d.poly([[(x-z)*w,(y-s*.8)*w],[(x+z)*w,(y-s*.8)*w],[x*w,(y+s)*w]])}
+function home(d,s){d.clear();if(!s.aod)heart(d,s);const m=s.min%60,H=Math.floor(s.min/60),ma=m*6,ha=H%12*30+m/2;let gap=ha-ma;
+ if(gap>180)gap-=360;if(gap<-180)gap+=360;const push=Math.abs(gap)<52?(52-Math.abs(gap))/2*(gap<0?-1:1):0;
+ const hc=s.aod?'#aaa':'#fff',mc=s.aod?'#a50':'#fa0',r=s.aod?.24+.03*(m%4):.315,e=d.fit('00',.28,.34);
+ if(!s.aod){d.col(hc);d.bar(ha,.44,.5,.055);d.col(mc);d.bar(ma,.44,.5,.035)}
+ const n=(a,c,t)=>{const p=d.pt(a,r);d.col(c);d.text(p[0]/d.w,p[1]/d.w,e,t)};
+ n(ha+push,hc,''+H);n(ma-push,mc,String(m).padStart(2,'0'));
+ if(!s.aod){const p=d.pt(ma+gap/2+180,.31),x=p[0]/d.w,y=p[1]/d.w;if(Math.abs(s.hpa)>=3)arrow(d,x,y,.075,s.hpa);
+ else{const F=(t,h)=>[.13,.11,.09,.08].find(e=>d.width(t,e)<=.28&&e*1.17<=h)||.08;d.col('#aaa');d.text(x,y-.055,F('4°',.2),'4°');d.text(x,y+.055,F('Thu 24',.12),'Thu 24')}}}
+const SKY={sun:'#fa0',cloud:'#aaa',rain:'#0af'},FC=['rain','rain','rain','rain','cloud','cloud','cloud','cloud','sun','sun','sun','cloud'];
+function weather(d,s){d.clear();const H=Math.floor(s.min/60);FC.forEach((k,i)=>{const a=(H+i)%12*30;d.col(SKY[k]);d.band(a-13,a+13,.43,.5)});
+ d.col('#fff');d.wedge(H%12*30+s.min%60/2,.42,.36,6);
+ const x=.5,y=.22;d.col('#aaa');d.disc(x-.055,y-.01,.045);d.disc(x+.015,y-.035,.06);d.disc(x+.075,y,.035);d.rect(x-.055,y-.01,.13,.045);
+ d.col('#0af');[-1,0,1].forEach(i=>d.rect(x+i*.055-.01,y+.05,.02,.055));
+ const t='4',e=d.fit(t,.44,.34),q=d.width(t,e)/2;d.col('#fff');d.text(.5,.46,e,t);d.g.lineWidth=d.w/60;d.g.beginPath();d.g.arc((.545+q)*d.w,.39*d.w,.025*d.w,0,7);d.g.stroke();
+ const c=FC.findIndex((k,i)=>i&&k!='rain'),k=FC[c];d.col(SKY[k]);d.text(.5,.64,TXT.L,(k=='sun'?'Clear':'Cloud')+' '+(H+c)%24+'h');
+ d.col('#fff');if(Math.abs(s.hpa)<1)d.text(.5,.78,TXT.M,'Steady');else{d.text(.56,.78,TXT.M,Math.abs(s.hpa)+' hPa');arrow(d,.34,.78,.05,s.hpa)}}
+function compass(d,s){d.clear();const N=['N','NE','E','SE','S','SW','W','NW'];N.forEach((n,i)=>{const a=i*45-s.head;
+ if(i%2==0){d.col(i?'#fff':'#f00');const p=d.pt(a,.43);d.text(p[0]/d.w,p[1]/d.w,TXT.L,n)}else{d.col('#aaa');d.bar(a,.43,.5,.03)}});
+ d.col('#fff');d.text(.5,.33,TXT.L,N[Math.floor((s.head+22.5)/45)%8]);d.col('#0af');d.wedge(270-s.head,.24,.345,14);
+ d.text(.5,.505,d.fit('18',.36,.26),'18');d.text(.5,.67,TXT.M,'km/h')}
+function pulse(d,s){d.clear();const M=[15,30,60],ms=s.ms||0,sec=Math.floor(ms/1000),a=ms*.006;d.col('#05a');d.band(0,a,.3,.5);d.col('#aaa');
+ for(let i=0;i<12;i++)d.bar(i*30,i%3?.46:.4,.5,i%3?.02:.035);d.col('#ff0');d.bar(a,.28,.5,.05);
+ const hit=M.find(m=>sec>=m&&sec<m+2),next=M.find(m=>sec<m);d.col('#fff');if(hit){d.col('#ff0');d.disc(.5,.5,.29);d.col('#000')}
+ d.text(.5,.45,d.fit('00',.42,.4),''+sec);d.text(.5,.67,TXT.L,hit?'x'+60/hit:s.run?'to '+next:'START')}
+const VIEWS={home,weather,compass,pulse};window.render=(cv,v,s)=>VIEWS[v](dial(cv),s);
+const $=i=>document.getElementById(i),n=new Date(),st={v:'home',hr:56,min:n.getHours()*60+n.getMinutes(),head:30,hpa:0,ms:0,run:0};
+const T={home:['Time and heart','Top: Weather. Lower left: Tactical. Lower right: Health. On the watch, press and hold. Temperature and date travel to the empty side. If pressure changes fast, an arrow replaces them.'],
+ weather:['Weather','Each block is one hour. Blue: rain. Orange: clear. Grey: cloud. Below: next change, then pressure over 3 hours.'],
+ compass:['Tactical','The blue arrow shows where the wind comes from.'],
+ pulse:['Health','Press the watch to start. Count beats. At the yellow flash, multiply.']};
+$('t').value=st.min;Object.keys(VIEWS).forEach(v=>{const b=document.createElement('button');b.textContent={home:'Time',weather:'Weather',compass:'Tactical',pulse:'Health'}[v];b.onclick=()=>go(v);b.id='b-'+v;$('nav').append(b)});
+function go(v){st.v=v;st.run=0;st.ms=0;draw()}
+function draw(){if(st.run){st.ms=performance.now()-st.run;if(st.ms>=60000){st.ms=60000;st.run=0}}
+ render($('c'),st.v,st);$('title').textContent=T[st.v][0];$('help').textContent=T[st.v][1];$('hrv').textContent=st.hr;$('pv').textContent=st.hpa;
+ $('tv').textContent=Math.floor(st.min/60)+':'+String(st.min%60).padStart(2,'0');Object.keys(VIEWS).forEach(v=>$('b-'+v).setAttribute('aria-pressed',v==st.v));if(st.run)requestAnimationFrame(draw)}
+$('c').onclick=e=>{const r=$('c').getBoundingClientRect(),x=(e.clientX-r.left)/r.width,y=(e.clientY-r.top)/r.height;
+ if(st.v=='pulse'){if(!st.run){st.run=performance.now();draw()}}else if(st.v=='home')go(y<1/3?'weather':x<.5?'compass':'pulse');else go('home')};
+$('hr').oninput=e=>{st.hr=+e.target.value;st.v='home';draw()};$('t').oninput=e=>{st.min=+e.target.value;st.v='home';draw()};$('hp').oninput=e=>{st.hpa=+e.target.value;if(st.v!='weather')st.v='home';draw()};$('hd').oninput=e=>{st.head=+e.target.value;st.v='compass';draw()};draw();
+</script></html>
