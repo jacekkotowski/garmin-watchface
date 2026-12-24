@@ -21,7 +21,7 @@ class CalmFaceView extends WatchUi.WatchFace {
     private const WEATHER_MS = 60000;
     private const MESSAGE_MS = 5000;
 
-    private var _limit as Number = 60;
+    private var _limit as Number = 120;
     private var _asleep as Boolean = false;
     private var _burnInProtection as Boolean = false;
     private var _weatherSince as Number?;
@@ -152,8 +152,10 @@ class CalmFaceView extends WatchUi.WatchFace {
         dc.drawText(p[0], p[1], _numberFont, value, Dial.CENTERED);
     }
 
-    // Green jewel up to the limit, red above it. The pointer is the third hand:
-    // straight up is the limit, leaning left is calmer, leaning right is faster.
+    // Green jewel up to the limit, red above it. The pointer is the third hand.
+    // It makes two laps, 60 bpm each, so one minute mark is one beat: with the
+    // default limit a green lap from 60 to 120 and a red lap from 120 to 180.
+    // It waits at the top when the heart is slower or faster than that.
     private function drawHeart(dc as Dc) as Void {
         var rate = currentHeartRate();
         if (rate == null) {
@@ -162,11 +164,11 @@ class CalmFaceView extends WatchUi.WatchFace {
             return;
         }
         var high = rate > _limit;
-        var angle = (rate - _limit) * 1.5;
-        if (angle > 135) {
-            angle = 135.0;
-        } else if (angle < -135) {
-            angle = -135.0;
+        var angle = (rate - _limit) * 6.0;
+        if (angle > 360) {
+            angle = 360.0;
+        } else if (angle < -360) {
+            angle = -360.0;
         }
         Dial.color(dc, high ? HIGH_COLOR : CALM_COLOR);
         dc.fillCircle(dc.getWidth() / 2, dc.getHeight() / 2, dc.getWidth() * 0.085);

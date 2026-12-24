@@ -11,8 +11,11 @@ plus a small companion app, Calm Tools, that it opens for you.
 
 - White number = hour, orange number = minutes. Each stands where that hand of
   an analog watch would point; the marks on the edge show the exact position.
-- The pointed jewel in the middle and the edge marks = heart rate. **Green** up to 60,
-  **red** above. Edge marks: long every 5 minutes, short every minute. They glow only
+- The pointed jewel in the middle and the edge marks = heart rate. **Green** up to 120,
+  **red** above. The jewel's tip is a hand that makes two laps, one beat per minute mark:
+  a green lap from 60 (top) through 90 (bottom) to 120 (top), then a red lap from 120
+  through 150 (bottom) to 180 (top).
+- Edge marks: long every 5 minutes, short every minute. They glow only
   where the hands point; the rest of the edge is dark.
 - The date, in quiet grey, travels to whichever side is empty.
 - When pressure changes by 3 hPa or more in 3 hours, an arrow takes its place:
