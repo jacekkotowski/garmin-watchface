@@ -22,8 +22,8 @@ class WeatherPage {
         var temperature = now == null ? null : now.temperature;
         if (now == null || temperature == null) {
             Dial.color(dc, Graphics.COLOR_WHITE);
-            Dial.text(dc, 0.5, 0.42, Graphics.FONT_LARGE, "No weather");
-            Dial.text(dc, 0.5, 0.58, Graphics.FONT_MEDIUM, "Open phone app");
+            Dial.text(dc, 0.5, 0.42, Dial.fitText(dc, "No weather", 0.70, 0.10), "No weather");
+            Dial.text(dc, 0.5, 0.58, Dial.fitText(dc, "Open phone app", 0.70, 0.10), "Open phone app");
             return;
         }
 
@@ -53,7 +53,7 @@ class WeatherPage {
             }
         }
         Dial.color(dc, color);
-        Dial.text(dc, 0.5, 0.64, Dial.fitFont(dc, Dial.textFonts(), label, 0.70, 0.18), label);
+        Dial.text(dc, 0.5, 0.64, Dial.fitText(dc, label, 0.66, 0.095), label);
     }
 
     private function hourLabel(hour as Number) as String {
@@ -65,13 +65,14 @@ class WeatherPage {
 
     private function drawPressure(dc as Dc) as Void {
         var change = _pressure.delta();
+        var font = Dial.fitText(dc, "10 hPa", 0.40, 0.085);
         Dial.color(dc, Graphics.COLOR_WHITE);
         if (change == null) {
-            Dial.text(dc, 0.5, 0.78, Graphics.FONT_MEDIUM, "-- hPa");
+            Dial.text(dc, 0.5, 0.78, font, "-- hPa");
         } else if (change.abs() < _pressure.STEADY_HPA) {
-            Dial.text(dc, 0.5, 0.78, Graphics.FONT_MEDIUM, "Steady");
+            Dial.text(dc, 0.5, 0.78, font, "Steady");
         } else {
-            Dial.text(dc, 0.56, 0.78, Graphics.FONT_MEDIUM, change.abs().format("%.0f") + " hPa");
+            Dial.text(dc, 0.56, 0.78, font, change.abs().format("%.0f") + " hPa");
             _pressure.drawArrow(dc, dc.getWidth() * 0.34, dc.getHeight() * 0.78, dc.getWidth() * 0.05);
         }
     }
@@ -120,7 +121,7 @@ class WeatherPage {
     private function drawTemperature(dc as Dc, celsius as Numeric) as Void {
         var degrees = localDegrees(celsius);
         var label = degrees.abs().toString();
-        var font = Dial.fitFont(dc, Dial.numberFonts(), label, 0.44, 0.34);
+        var font = Dial.fitNumber(dc, label, 0.44, 0.20);
         var w = dc.getWidth();
         var half = dc.getTextWidthInPixels(label, font) / 2;
         var y = dc.getHeight() * 0.46;

@@ -18,14 +18,14 @@ class PulseView extends WatchUi.View {
     private var _elapsed as Number = 0; // milliseconds
     private var _nextMark as Number = 0;
     private var _lastSecond as Number = -1;
-    private var _digitFont as Graphics.FontDefinition = Graphics.FONT_NUMBER_MILD;
+    private var _digitFont as Graphics.FontType = Graphics.FONT_NUMBER_MILD;
 
     function initialize() {
         View.initialize();
     }
 
     function onLayout(dc as Dc) as Void {
-        _digitFont = Dial.fitFont(dc, Dial.numberFonts(), "00", 0.42, 0.40);
+        _digitFont = Dial.fitNumber(dc, "00", 0.42, 0.25);
     }
 
     function onHide() as Void {
@@ -100,8 +100,8 @@ class PulseView extends WatchUi.View {
         } else {
             Dial.color(dc, Graphics.COLOR_WHITE);
         }
-        Dial.text(dc, 0.5, 0.45, _digitFont, seconds.toString());
-        Dial.text(dc, 0.5, 0.67, Graphics.FONT_LARGE, label);
+        Dial.text(dc, 0.5, 0.44, _digitFont, seconds.toString());
+        Dial.text(dc, 0.5, 0.68, Dial.fitText(dc, label, 0.30, 0.10), label);
     }
 
     // Only shown right at the mark; afterwards the multiplier would be wrong.

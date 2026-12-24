@@ -55,33 +55,71 @@ module Dial {
         ] as Array<Graphics.Point2D>);
     }
 
-    // First (largest) font whose sample text fits the given fraction of the screen.
-    function fitFont(dc as Dc, fonts as Array<Graphics.FontDefinition>, sample as String,
-            width as Float, height as Float) as Graphics.FontDefinition {
-        for (var i = 0; i < fonts.size(); i++) {
-            var size = dc.getTextDimensions(sample, fonts[i]);
-            if (size[0] <= dc.getWidth() * width && size[1] <= dc.getHeight() * height) {
-                return fonts[i];
-            }
-        }
-        return fonts[fonts.size() - 1];
+    // Largest font in which the sample fits: width and capital height are
+    // fractions of the screen. Watches with scalable fonts get the exact size,
+    // others the nearest smaller built-in font.
+    function fitText(dc as Dc, sample as String, width as Float, capHeight as Float) as Graphics.FontType {
+        var font = scaled(dc, sample, width, capHeight);
+        return font != null ? font : builtIn(dc, [
+            Graphics.FONT_LARGE, Graphics.FONT_MEDIUM, Graphics.FONT_SMALL, Graphics.FONT_TINY
+        ] as Array<Graphics.FontDefinition>, sample, width, capHeight);
     }
 
-    function numberFonts() as Array<Graphics.FontDefinition> {
-        return [
+    // Same, for digits only: the built-in number fonts have no letters.
+    function fitNumber(dc as Dc, sample as String, width as Float, capHeight as Float) as Graphics.FontType {
+        var font = scaled(dc, sample, width, capHeight);
+        return font != null ? font : builtIn(dc, [
             Graphics.FONT_NUMBER_THAI_HOT, Graphics.FONT_NUMBER_HOT,
             Graphics.FONT_NUMBER_MEDIUM, Graphics.FONT_NUMBER_MILD,
             Graphics.FONT_LARGE, Graphics.FONT_MEDIUM
-        ] as Array<Graphics.FontDefinition>;
+        ] as Array<Graphics.FontDefinition>, sample, width, capHeight);
     }
 
-    function textFonts() as Array<Graphics.FontDefinition> {
-        return [
-            Graphics.FONT_LARGE, Graphics.FONT_MEDIUM, Graphics.FONT_SMALL, Graphics.FONT_TINY
-        ] as Array<Graphics.FontDefinition>;
+    const FACE = "RobotoCondensedBold";
+    const REFERENCE_SIZE = 100;
+    const CAP_RATIO = 0.71; // Capital height of the face relative to its size.
+
+    // Loading a font is slow, so every size is loaded once.
+    var fonts as Dictionary<Number, Graphics.VectorFont> = {} as Dictionary<Number, Graphics.VectorFont>;
+
+    function scaled(dc as Dc, sample as String, width as Float, capHeight as Float) as Graphics.VectorFont? {
+        var reference = load(REFERENCE_SIZE);
+        if (reference == null) {
+            return null;
+        }
+        var byWidth = dc.getWidth() * width * REFERENCE_SIZE / dc.getTextWidthInPixels(sample, reference);
+        var byHeight = dc.getHeight() * capHeight / CAP_RATIO;
+        var size = (byWidth < byHeight ? byWidth : byHeight).toNumber();
+        return load(size - size % 2);
     }
 
-    function text(dc as Dc, x as Float, y as Float, font as Graphics.FontDefinition, value as String) as Void {
+    function load(size as Number) as Graphics.VectorFont? {
+        if (!(Graphics has :getVectorFont)) {
+            return null;
+        }
+        var font = fonts[size];
+        if (font == null) {
+            font = Graphics.getVectorFont({ :face => FACE, :size => size });
+            if (font != null) {
+                fonts[size] = font;
+            }
+        }
+        return font;
+    }
+
+    function builtIn(dc as Dc, candidates as Array<Graphics.FontDefinition>, sample as String,
+            width as Float, capHeight as Float) as Graphics.FontDefinition {
+        for (var i = 0; i < candidates.size(); i++) {
+            var size = dc.getTextDimensions(sample, candidates[i]);
+            // Built-in fonts carry padding: capitals fill about 60% of the height.
+            if (size[0] <= dc.getWidth() * width && size[1] * 0.6 <= dc.getHeight() * capHeight) {
+                return candidates[i];
+            }
+        }
+        return candidates[candidates.size() - 1];
+    }
+
+    function text(dc as Dc, x as Float, y as Float, font as Graphics.FontType, value as String) as Void {
         dc.drawText(dc.getWidth() * x, dc.getHeight() * y, font, value, CENTERED);
     }
 

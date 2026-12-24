@@ -26,7 +26,7 @@ class CalmFaceView extends WatchUi.WatchFace {
     private var _burnInProtection as Boolean = false;
     private var _weatherSince as Number?;
     private var _missingSince as Number?;
-    private var _numberFont as Graphics.FontDefinition = Graphics.FONT_NUMBER_MILD;
+    private var _numberFont as Graphics.FontType = Graphics.FONT_NUMBER_MILD;
     private var _pressure as PressureTrend = new PressureTrend();
     private var _weather as WeatherPage = new WeatherPage(_pressure);
 
@@ -47,7 +47,7 @@ class CalmFaceView extends WatchUi.WatchFace {
     }
 
     function onLayout(dc as Dc) as Void {
-        _numberFont = Dial.fitFont(dc, Dial.numberFonts(), "00", 0.28, 0.34);
+        _numberFont = Dial.fitNumber(dc, "00", 0.26, 0.19);
     }
 
     function toggleWeather() as Void {
@@ -119,7 +119,7 @@ class CalmFaceView extends WatchUi.WatchFace {
         }
 
         // In always-on mode, wander slightly so no pixel stays lit for long.
-        var radius = dim ? 0.24 + 0.03 * (clock.min % 4) : 0.315;
+        var radius = dim ? 0.24 + 0.03 * (clock.min % 4) : 0.31;
         var hourColor = dim ? Graphics.COLOR_LT_GRAY : HOUR_COLOR;
         var minuteColor = dim ? 0xAA5500 : MINUTE_COLOR;
 
@@ -166,7 +166,7 @@ class CalmFaceView extends WatchUi.WatchFace {
 
         var value = rate.toString();
         Dial.color(dc, high ? Graphics.COLOR_WHITE : Graphics.COLOR_BLACK);
-        Dial.text(dc, 0.5, 0.5, Dial.fitFont(dc, Dial.numberFonts(), value, 0.225, 0.24), value);
+        Dial.text(dc, 0.5, 0.5, Dial.fitNumber(dc, value, 0.245, 0.158), value);
     }
 
     // The ring glows where the hands point and stays quiet elsewhere.
@@ -210,15 +210,15 @@ class CalmFaceView extends WatchUi.WatchFace {
         var temperature = _weather.temperatureLabel();
         Dial.color(dc, Graphics.COLOR_LT_GRAY);
         if (temperature == null) {
-            Dial.text(dc, x, y, Dial.fitFont(dc, Dial.textFonts(), day, 0.28, 0.2), day);
+            Dial.text(dc, x, y, Dial.fitText(dc, day, 0.29, 0.10), day);
             return;
         }
-        Dial.text(dc, x, y - 0.055, Dial.fitFont(dc, Dial.textFonts(), temperature, 0.28, 0.2), temperature);
-        Dial.text(dc, x, y + 0.055, Dial.fitFont(dc, Dial.textFonts(), day, 0.28, 0.12), day);
+        Dial.text(dc, x, y - 0.06, Dial.fitText(dc, temperature, 0.29, 0.10), temperature);
+        Dial.text(dc, x, y + 0.055, Dial.fitText(dc, day, 0.29, 0.08), day);
     }
 
     private function drawToolsMissing(dc as Dc) as Void {
-        var font = Dial.fitFont(dc, Dial.textFonts(), "Calm Tools", 0.8, 0.2);
+        var font = Dial.fitText(dc, "Calm Tools", 0.75, 0.12);
         Dial.color(dc, MINUTE_COLOR);
         Dial.text(dc, 0.5, 0.40, font, "Install");
         Dial.text(dc, 0.5, 0.58, font, "Calm Tools");

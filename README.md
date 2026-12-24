@@ -5,8 +5,7 @@ plus a small companion app, Calm Tools, that it opens for you.
 
 ![Preview](docs/preview.png)
 
-*Drawn preview, not simulator screenshots. Garmin's own fonts will look a little
-different. Open `docs/preview.html` in a browser to try it.*
+*Drawn preview, not simulator screenshots, in the font a fēnix 7 uses. Open `docs/preview.html` in a browser to try it.*
 
 ## Time (home)
 
@@ -56,11 +55,12 @@ extension: *Generate a Developer Key*) and keep it out of git.
 Build **both** projects with the **same key**, or the face cannot open the tools:
 
 ```sh
-(cd face && monkeyc -f monkey.jungle -d fr965 -y /path/to/developer_key -o ../bin/CalmDial.prg)
-(cd app  && monkeyc -f monkey.jungle -d fr965 -y /path/to/developer_key -o ../bin/CalmTools.prg)
+(cd face && monkeyc -f monkey.jungle -d fenix7 -y /path/to/developer_key -o ../bin/CalmDial.prg)
+(cd app  && monkeyc -f monkey.jungle -d fenix7 -y /path/to/developer_key -o ../bin/CalmTools.prg)
 ```
 
-Replace `fr965` with your watch (IDs are in `face/manifest.xml`), connect it by USB and
+For another watch replace `fenix7` (IDs are in `face/manifest.xml`; the 7S, 7X and Pro
+models have their own). Connect it by USB and
 copy both files to `GARMIN/Apps/`.
 
 The heart limit is a phone setting. If a copied-over face does not show its
