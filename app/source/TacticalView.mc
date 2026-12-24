@@ -101,13 +101,24 @@ class TacticalView extends WatchUi.View {
             }
             temperature = Math.round(value).toNumber() + (fahrenheit ? "°F" : "°C");
         }
-        var activity = Activity.getActivityInfo();
-        var pascals = activity == null ? null : activity.ambientPressure;
-        var pressure = pascals == null ? "-- hPa" : Math.round(pascals / 100).toNumber() + " hPa";
+        var pascals = stationPressure();
+        var pressure = "-- hPa";
+        if (pascals != null) {
+            pressure = (pascals / 100).format("%.0f") + " hPa";
+        }
 
         Dial.color(dc, Graphics.COLOR_WHITE);
         Dial.text(dc, 0.5, 0.63, font, temperature);
         Dial.text(dc, 0.5, 0.745, font, pressure);
+    }
+
+    // Pascals, null without a barometer.
+    private function stationPressure() as Float? {
+        var activity = Activity.getActivityInfo();
+        if (activity == null) {
+            return null;
+        }
+        return activity.ambientPressure;
     }
 }
 
