@@ -14,11 +14,8 @@ plus a small companion app, Calm Tools, that it opens for you.
 - The pointed jewel in the middle and the edge marks = heart rate. **Green** up to 60,
   **red** above. Edge marks: long every 5 minutes, short every minute. They glow only
   where the hands point; the rest of the edge is dark.
-- A **blue** long mark = rain or snow forecast at that hour (at the 3: around 3 o'clock).
-  Magenta = storm. These are the only marks shown away from the hands, and dimmer there.
-  Jewel pointing straight up = the limit, left = calmer, right = faster.
-- Temperature and date, in quiet grey, travel to whichever side is empty.
-- When pressure changes by 3 hPa or more in 3 hours, an arrow takes their place:
+- The date, in quiet grey, travels to whichever side is empty.
+- When pressure changes by 3 hPa or more in 3 hours, an arrow takes its place:
   blue down = falling, yellow up = rising.
 
 One rule: **hold to go, hold to return.** From the time, hold the part of the screen
@@ -26,9 +23,9 @@ you want. From anywhere else, hold anywhere (or press BACK) to return to the tim
 
 | Where | Role | What you get |
 | --- | --- | --- |
-| Top third | Weather | Next 12 hours as color blocks, next change, pressure trend. Closes itself after a minute. |
-| Lower left | Tactical | Wind relative to your aim, heading, temperature, air pressure |
-| Lower right | Health | 60-second timer for counting someone's pulse or breaths |
+| Top | Tactical | Wind relative to your aim, heading, temperature, air pressure |
+| Middle (the heart) | Health | 60-second pulse timer, starts at once |
+| Bottom | Weather | Next 12 hours as color blocks, next change, pressure trend. Closes itself after a minute. |
 
 ### Tactical
 
@@ -47,7 +44,8 @@ target** (at 3 o'clock: full wind from the right). The red mark is north.
 
 ### Health timer
 
-Touch or press START, then count beats. The watch vibrates and the middle turns
+Get your fingers on the pulse, hold the middle of the screen, and count beats from
+the first vibration (START begins again). The watch vibrates and the middle turns
 yellow at 15 s (**x4**), 30 s (**x2**) and 60 s (**x1**): multiply your count by the
 number shown. While counting, touch is ignored so a sleeve or wet screen
 cannot spoil it. START restarts, BACK leaves. UP or DOWN switches between Health

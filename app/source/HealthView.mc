@@ -20,8 +20,19 @@ class HealthView extends WatchUi.View {
     private var _lastSecond as Number = -1;
     private var _digitFont as Graphics.FontType = Graphics.FONT_NUMBER_MILD;
 
-    function initialize() {
+    private var _autoStart as Boolean;
+
+    // autoStart: begin counting as soon as the screen appears.
+    function initialize(autoStart as Boolean) {
         View.initialize();
+        _autoStart = autoStart;
+    }
+
+    function onShow() as Void {
+        if (_autoStart) {
+            _autoStart = false;
+            start();
+        }
     }
 
     function onLayout(dc as Dc) as Void {
@@ -82,14 +93,8 @@ class HealthView extends WatchUi.View {
         Dial.band(dc, 0, angle, 0.30, 0.50);
 
         Dial.color(dc, Graphics.COLOR_LT_GRAY);
-        for (var i = 0; i < 60; i++) {
-            if (i % 15 == 0) {
-                Dial.bar(dc, i * 6, 0.40, 0.50, 0.035);
-            } else if (i % 5 == 0) {
-                Dial.bar(dc, i * 6, 0.445, 0.50, 0.03);
-            } else {
-                Dial.bar(dc, i * 6, 0.478, 0.50, 0.014);
-            }
+        for (var i = 0; i < 12; i++) {
+            Dial.bar(dc, i * 30, i % 3 == 0 ? 0.40 : 0.445, 0.50, i % 3 == 0 ? 0.04 : 0.03);
         }
 
         // Full-length second hand, reaching the marks.

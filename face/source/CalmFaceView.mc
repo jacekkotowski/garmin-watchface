@@ -178,10 +178,8 @@ class CalmFaceView extends WatchUi.WatchFace {
         Dial.text(dc, 0.5, 0.5, Dial.fitNumber(dc, value, 0.145, 0.092), value);
     }
 
-    // Long marks every five minutes, short ones every minute. They glow
-    // only where the hands point; the rest of the edge is dark. The exception is
-    // a long mark whose hour has rain or snow (blue) or a storm (magenta) in the
-    // forecast. Far from the hands it is dim.
+    // Long marks every five minutes, short ones every minute. They glow only
+    // where the hands point; the rest of the edge is dark.
     private function drawRim(dc as Dc, high as Boolean) as Void {
         var clock = System.getClockTime();
         var minuteAngle = clock.min * 6.0;
@@ -190,23 +188,17 @@ class CalmFaceView extends WatchUi.WatchFace {
             var a = distance(i * 6.0, minuteAngle);
             var b = distance(i * 6.0, hourAngle);
             var near = a < b ? a : b;
-            var color = null as Number?;
+            if (near > 36) {
+                continue;
+            }
             if (near <= 18) {
-                color = high ? HIGH_COLOR : CALM_COLOR;
-            } else if (near <= 36) {
-                color = high ? 0xAA0000 : 0x00AA55;
+                Dial.color(dc, high ? HIGH_COLOR : CALM_COLOR);
+            } else {
+                Dial.color(dc, high ? 0xAA0000 : 0x00AA55);
             }
             if (i % 5 == 0) {
-                var warning = _weather.warningColor(i / 5, near > 36);
-                if (warning != null) {
-                    color = warning;
-                }
-                if (color != null) {
-                    Dial.color(dc, color);
-                    Dial.bar(dc, i * 6, 0.445, 0.5, 0.035);
-                }
-            } else if (color != null) {
-                Dial.color(dc, color);
+                Dial.bar(dc, i * 6, 0.445, 0.5, 0.035);
+            } else {
                 Dial.bar(dc, i * 6, 0.478, 0.5, 0.014);
             }
         }
@@ -218,8 +210,8 @@ class CalmFaceView extends WatchUi.WatchFace {
         return d > 180 ? 360 - d : d;
     }
 
-    // Temperature and date travel to the empty half of the dial. When the
-    // weather is turning, the pressure arrow takes their place.
+    // The date travels to the empty half of the dial. When the weather is
+    // turning, the pressure arrow takes its place.
     private function drawTraveler(dc as Dc, angle as Float) as Void {
         var p = Dial.point(dc, angle, 0.285);
         if (_pressure.isChanging()) {
@@ -230,14 +222,8 @@ class CalmFaceView extends WatchUi.WatchFace {
         var y = p[1] / dc.getHeight();
         var date = Time.Gregorian.info(Time.now(), Time.FORMAT_MEDIUM);
         var day = date.day_of_week.toString() + " " + date.day;
-        var temperature = _weather.temperatureLabel();
         Dial.color(dc, Graphics.COLOR_LT_GRAY);
-        if (temperature == null) {
-            Dial.text(dc, x, y, Dial.fitText(dc, day, 0.29, 0.10), day);
-            return;
-        }
-        Dial.text(dc, x, y - 0.06, Dial.fitText(dc, temperature, 0.29, 0.10), temperature);
-        Dial.text(dc, x, y + 0.055, Dial.fitText(dc, day, 0.29, 0.08), day);
+        Dial.text(dc, x, y, Dial.fitText(dc, day, 0.29, 0.10), day);
     }
 
     private function drawToolsMissing(dc as Dc) as Void {

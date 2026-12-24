@@ -4,10 +4,11 @@ import Toybox.System;
 import Toybox.WatchUi;
 
 // Watch faces only receive touch-and-hold. One rule: hold to go, hold to return.
-// While Weather is open, a hold anywhere returns to the time. Otherwise:
-//   top third    -> Weather
-//   lower left   -> Tactical: compass and wind (Calm Tools app)
-//   lower right  -> Health: pulse timer (Calm Tools app)
+// While Weather is open, a hold anywhere returns to the time. Otherwise the
+// screen is three full-width bands:
+//   top    -> Tactical (Calm Tools app)
+//   middle -> the heart: pulse timer, starts at once (Calm Tools app)
+//   bottom -> Weather
 class CalmFaceDelegate extends WatchUi.WatchFaceDelegate {
     // Must match the longLabel strings of the Calm Tools complications.
     private const TACTICAL = "Calm Tactical";
@@ -21,11 +22,11 @@ class CalmFaceDelegate extends WatchUi.WatchFaceDelegate {
     }
 
     function onPress(clickEvent as ClickEvent) as Boolean {
-        var at = clickEvent.getCoordinates();
-        var screen = System.getDeviceSettings();
-        if (_view.isWeatherOpen() || at[1] < screen.screenHeight / 3) {
+        var y = clickEvent.getCoordinates()[1];
+        var height = System.getDeviceSettings().screenHeight;
+        if (_view.isWeatherOpen() || y > height * 0.65) {
             _view.toggleWeather();
-        } else if (!openTool(at[0] < screen.screenWidth / 2 ? TACTICAL : HEALTH)) {
+        } else if (!openTool(y < height * 0.35 ? TACTICAL : HEALTH)) {
             _view.showToolsMissing();
         }
         return true;

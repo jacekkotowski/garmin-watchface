@@ -10,8 +10,6 @@ class WeatherPage {
     private enum Sky { CLEAR, CLOUD, RAIN, SNOW, STORM, FOG }
 
     private var _pressure as PressureTrend;
-    private var _skies as Array<Sky?> = [] as Array<Sky?>;
-    private var _skiesAt as Number = 0;
 
     function initialize(pressure as PressureTrend) {
         _pressure = pressure;
@@ -30,7 +28,6 @@ class WeatherPage {
         }
 
         var sky = skyOf(now.condition);
-        drawIcon(dc, sky);
         drawTemperature(dc, temperature);
         drawNextChange(dc, sky);
         drawPressure(dc);
@@ -55,7 +52,7 @@ class WeatherPage {
             }
         }
         Dial.color(dc, color);
-        Dial.text(dc, 0.5, 0.64, Dial.fitText(dc, label, 0.66, 0.095), label);
+        Dial.text(dc, 0.5, 0.615, Dial.fitText(dc, label, 0.70, 0.11), label);
     }
 
     private function hourLabel(hour as Number) as String {
@@ -67,39 +64,22 @@ class WeatherPage {
 
     private function drawPressure(dc as Dc) as Void {
         var change = _pressure.delta();
-        var font = Dial.fitText(dc, "10 hPa", 0.40, 0.085);
+        var font = Dial.fitText(dc, "10 hPa", 0.42, 0.095);
         Dial.color(dc, Graphics.COLOR_WHITE);
         if (change == null) {
-            Dial.text(dc, 0.5, 0.78, font, "-- hPa");
+            Dial.text(dc, 0.5, 0.77, font, "-- hPa");
         } else if (change.abs() < _pressure.STEADY_HPA) {
-            Dial.text(dc, 0.5, 0.78, font, "Steady");
+            Dial.text(dc, 0.5, 0.77, font, "Steady");
         } else {
-            Dial.text(dc, 0.56, 0.78, font, change.abs().format("%.0f") + " hPa");
-            _pressure.drawArrow(dc, dc.getWidth() * 0.34, dc.getHeight() * 0.78, dc.getWidth() * 0.05);
-        }
-    }
-
-    // Color for an hour mark on the time screen, null when that hour is dry.
-    function warningColor(position as Number, dim as Boolean) as Number? {
-        var sky = hourSkies()[position];
-        if (sky == null) {
-            return null;
-        }
-        switch (sky) {
-            case RAIN:
-            case SNOW: return dim ? 0x0055AA : 0x00AAFF;
-            case STORM: return dim ? 0xAA0055 : 0xFF00AA;
-            default: return null;
+            Dial.text(dc, 0.56, 0.77, font, change.abs().format("%.0f") + " hPa");
+            _pressure.drawArrow(dc, dc.getWidth() * 0.34, dc.getHeight() * 0.77, dc.getWidth() * 0.05);
         }
     }
 
     // Forecast for each clock position (0 = 12 o'clock) over exactly 12 hours,
-    // so that no position is used twice. Kept for a minute.
+    // so that no position is used twice.
     private function hourSkies() as Array<Sky?> {
         var now = Time.now().value();
-        if (_skies.size() == 12 && now - _skiesAt < 60) {
-            return _skies;
-        }
         var skies = new Array<Sky?>[12];
         var hours = Weather.getHourlyForecast();
         if (hours != null) {
@@ -110,16 +90,7 @@ class WeatherPage {
                 }
             }
         }
-        _skies = skies;
-        _skiesAt = now;
         return skies;
-    }
-
-    // Temperature for text fonts, or null when there is no weather data.
-    function temperatureLabel() as String? {
-        var now = Weather.getCurrentConditions();
-        var celsius = now == null ? null : now.temperature;
-        return celsius == null ? null : localDegrees(celsius) + "°";
     }
 
     // Rounded, in the unit set on the watch.
@@ -151,56 +122,18 @@ class WeatherPage {
     private function drawTemperature(dc as Dc, celsius as Numeric) as Void {
         var degrees = localDegrees(celsius);
         var label = degrees.abs().toString();
-        var font = Dial.fitNumber(dc, label, 0.44, 0.20);
+        var font = Dial.fitNumber(dc, label, 0.54, 0.26);
         var w = dc.getWidth();
         var half = dc.getTextWidthInPixels(label, font) / 2;
-        var y = dc.getHeight() * 0.46;
+        var y = dc.getHeight() * 0.36;
 
         Dial.color(dc, Graphics.COLOR_WHITE);
         dc.drawText(w / 2, y, font, label, Dial.CENTERED);
         dc.setPenWidth(w / 60);
-        dc.drawCircle(w / 2 + half + w * 0.045, y - w * 0.07, w * 0.025);
+        dc.drawCircle(w / 2 + half + w * 0.045, y - w * 0.10, w * 0.028);
         dc.setPenWidth(1);
         if (degrees < 0) {
             dc.fillRectangle(w / 2 - half - w * 0.10, y - w * 0.015, w * 0.08, w * 0.03);
-        }
-    }
-
-    private function drawIcon(dc as Dc, sky as Sky) as Void {
-        var w = dc.getWidth();
-        var x = w * 0.5;
-        var y = dc.getHeight() * 0.22;
-        Dial.color(dc, colorOf(sky));
-        if (sky == CLEAR) {
-            dc.fillCircle(x, y, w * 0.065);
-            return;
-        }
-        if (sky == FOG) {
-            for (var i = -1; i <= 1; i++) {
-                dc.fillRectangle(x - w * 0.10, y + i * w * 0.05 - w * 0.012, w * 0.20, w * 0.025);
-            }
-            return;
-        }
-        // Cloud, plus whatever falls out of it.
-        Dial.color(dc, 0xAAAAAA);
-        dc.fillCircle(x - w * 0.055, y - w * 0.01, w * 0.045);
-        dc.fillCircle(x + w * 0.015, y - w * 0.035, w * 0.06);
-        dc.fillCircle(x + w * 0.075, y, w * 0.035);
-        dc.fillRectangle(x - w * 0.055, y - w * 0.01, w * 0.13, w * 0.045);
-        Dial.color(dc, colorOf(sky));
-        if (sky == STORM) {
-            dc.fillPolygon([
-                [x + w * 0.02, y + w * 0.01], [x - w * 0.035, y + w * 0.075], [x, y + w * 0.07],
-                [x - w * 0.02, y + w * 0.12], [x + w * 0.045, y + w * 0.05], [x + w * 0.01, y + w * 0.055]
-            ] as Array<Graphics.Point2D>);
-        } else if (sky != CLOUD) {
-            for (var i = -1; i <= 1; i++) {
-                if (sky == SNOW) {
-                    dc.fillCircle(x + i * w * 0.055, y + w * 0.075, w * 0.016);
-                } else {
-                    dc.fillRectangle(x + i * w * 0.055 - w * 0.01, y + w * 0.05, w * 0.02, w * 0.055);
-                }
-            }
         }
     }
 

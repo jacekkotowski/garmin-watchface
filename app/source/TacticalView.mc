@@ -45,7 +45,7 @@ class TacticalView extends WatchUi.View {
             if (heading < 0) {
                 heading += 360;
             }
-            Dial.text(dc, 0.5, 0.27, Dial.fitText(dc, "360°", 0.34, 0.09), heading + "°");
+            Dial.text(dc, 0.5, 0.26, Dial.fitText(dc, "360°", 0.34, 0.09), heading + "°");
             drawRim(dc, heading, now == null ? null : now.windBearing);
         }
 
@@ -54,10 +54,6 @@ class TacticalView extends WatchUi.View {
     }
 
     private function drawRim(dc as Dc, heading as Number, windFrom as Number?) as Void {
-        Dial.color(dc, Graphics.COLOR_DK_GRAY);
-        for (var i = 1; i < 4; i++) {
-            Dial.bar(dc, i * 90 - heading, 0.45, 0.50, 0.03);
-        }
         Dial.color(dc, Graphics.COLOR_RED);
         Dial.wedge(dc, -heading, 0.50, 0.435, 12);
         if (windFrom != null) {
@@ -75,7 +71,7 @@ class TacticalView extends WatchUi.View {
         var metric = System.getDeviceSettings().distanceUnits == System.UNIT_METRIC;
         var value = Math.round(metric ? speed : speed * 2.237).toNumber().toString();
         var unit = metric ? "m/s" : "mph";
-        var valueFont = Dial.fitNumber(dc, value, 0.30, 0.17);
+        var valueFont = Dial.fitNumber(dc, value, 0.32, 0.19);
         var unitFont = Dial.fitText(dc, "mph", 0.18, 0.075);
 
         // Number and unit side by side, centered as one.
@@ -91,7 +87,7 @@ class TacticalView extends WatchUi.View {
     // is warmed by the wrist. Pressure is the real pressure at this spot, as
     // needed for ballistics, not the value corrected to sea level.
     private function drawAir(dc as Dc, celsius as Numeric?) as Void {
-        var font = Dial.fitText(dc, "1000 hPa", 0.38, 0.09);
+        var font = Dial.fitText(dc, "1000 hPa", 0.40, 0.095);
         var temperature = "--";
         if (celsius != null) {
             var fahrenheit = System.getDeviceSettings().temperatureUnits == System.UNIT_STATUTE;
@@ -108,8 +104,8 @@ class TacticalView extends WatchUi.View {
         }
 
         Dial.color(dc, Graphics.COLOR_WHITE);
-        Dial.text(dc, 0.5, 0.63, font, temperature);
-        Dial.text(dc, 0.5, 0.745, font, pressure);
+        Dial.text(dc, 0.5, 0.62, font, temperature);
+        Dial.text(dc, 0.5, 0.74, font, pressure);
     }
 
     // Pascals, null without a barometer.
@@ -128,7 +124,7 @@ class TacticalDelegate extends ToolDelegate {
     }
 
     function switchTool() as Void {
-        var health = new HealthView();
+        var health = new HealthView(false);
         WatchUi.switchToView(health, new HealthDelegate(health), WatchUi.SLIDE_IMMEDIATE);
     }
 }
