@@ -4,9 +4,9 @@ import Toybox.WatchUi;
 
 class CalmToolsApp extends Application.AppBase {
     // Complication ids from resources/complications/complications.xml.
-    private const COMPASS_ID = 0;
+    private const TACTICAL_ID = 0;
 
-    private var _openCompass as Boolean = false;
+    private var _openTactical as Boolean = false;
 
     function initialize() {
         AppBase.initialize();
@@ -15,18 +15,18 @@ class CalmToolsApp extends Application.AppBase {
     function onStart(state as Dictionary?) as Void {
         if (state != null) {
             var id = state[:launchedFromComplication];
-            if (id instanceof Number && id == COMPASS_ID) {
-                _openCompass = true;
+            if (id instanceof Number && id == TACTICAL_ID) {
+                _openTactical = true;
             }
         }
     }
 
-    // Opened from the app list, the pulse timer comes first: it is the urgent one.
+    // Opened from the app list, Health comes first: it is the urgent one.
     function getInitialView() as [Views] or [Views, InputDelegates] {
-        if (_openCompass) {
-            return [new CompassView(), new CompassDelegate()];
+        if (_openTactical) {
+            return [new TacticalView(), new TacticalDelegate()];
         }
-        var pulse = new PulseView();
-        return [pulse, new PulseDelegate(pulse)];
+        var health = new HealthView();
+        return [health, new HealthDelegate(health)];
     }
 }

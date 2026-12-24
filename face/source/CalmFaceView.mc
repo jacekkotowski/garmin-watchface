@@ -50,6 +50,10 @@ class CalmFaceView extends WatchUi.WatchFace {
         _numberFont = Dial.fitNumber(dc, "00", 0.26, 0.19);
     }
 
+    function isWeatherOpen() as Boolean {
+        return _weatherSince != null;
+    }
+
     function toggleWeather() as Void {
         _weatherSince = _weatherSince == null ? System.getTimer() : null;
         WatchUi.requestUpdate();

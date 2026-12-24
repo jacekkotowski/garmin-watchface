@@ -18,20 +18,37 @@ plus a small companion app, Calm Tools, that it opens for you.
 - When pressure changes by 3 hPa or more in 3 hours, an arrow takes their place:
   blue down = falling, yellow up = rising.
 
-**Press and hold** the watch face (Garmin does not pass on short taps):
+One rule: **hold to go, hold to return.** From the time, hold the part of the screen
+you want. From anywhere else, hold anywhere (or press BACK) to return to the time.
 
 | Where | Role | What you get |
 | --- | --- | --- |
-| Top third | Weather | Next 12 hours as color blocks, next change, pressure trend. Hold again to close; closes itself after a minute. |
-| Lower left | Tactical | Live compass, wind direction and speed |
+| Top third | Weather | Next 12 hours as color blocks, next change, pressure trend. Closes itself after a minute. |
+| Lower left | Tactical | Wind relative to your aim, heading, temperature, air pressure |
 | Lower right | Health | 60-second timer for counting someone's pulse or breaths |
+
+### Tactical
+
+Hold the watch flat with 12 o'clock towards the target. The number at the top is
+your heading. The blue arrow stands where the wind comes from **relative to the
+target** (at 3 o'clock: full wind from the right). The red mark is north.
+
+- Pressure is measured by the watch and is the real pressure where you stand
+  (station pressure), not the sea-level value from weather reports. Tell your
+  ballistic app so.
+- **Wind and temperature are an area forecast from the phone, not measurements.** For a
+  real shot use a wind meter. Weather services give the direction wind comes *from*;
+  Garmin does not document it, so check it outdoors once.
+- Heading is relative to true north. Calibrate the compass and keep the watch away from
+  the rifle and other steel.
 
 ### Health timer
 
 Touch or press START, then count beats. The watch vibrates and the middle turns
 yellow at 15 s (**x4**), 30 s (**x2**) and 60 s (**x1**): multiply your count by the
 number shown. While counting, touch is ignored so a sleeve or wet screen
-cannot spoil it; the START button restarts.
+cannot spoil it. START restarts, BACK leaves. UP or DOWN switches between Health
+and Tactical.
 
 This is only a timer, not a medical device. You do the counting.
 
@@ -41,8 +58,6 @@ This is only a timer, not a medical device. You do the counting.
   off there and the last reading freezes, so it lives in the app.
 - **Pressure also changes with height**, about 1 hPa per 8 m. After climbing or
   descending, the arrow may be about the hill and not the weather.
-- Weather and wind come from the phone. Wind is a forecast for the area, not a
-  measurement where you stand.
 - Forerunner 255/255S have no touch screen: open Calm Tools from the app list.
   vívoactive 5 reports no pressure history.
 

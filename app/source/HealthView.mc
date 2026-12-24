@@ -8,7 +8,7 @@ import Toybox.WatchUi;
 // 60-second timer for counting another person's pulse or breaths by hand.
 // It vibrates at 15, 30 and 60 seconds and shows the multiplier for each.
 // It does not measure anything itself.
-class PulseView extends WatchUi.View {
+class HealthView extends WatchUi.View {
     private const YELLOW = 0xFFFF00;
     private const CUE_SECONDS = 2;
     private const MARKS = [15, 30, 60] as Array<Number>;
@@ -130,16 +130,16 @@ class PulseView extends WatchUi.View {
     }
 }
 
-class PulseDelegate extends WatchUi.BehaviorDelegate {
-    private var _view as PulseView;
+class HealthDelegate extends ToolDelegate {
+    private var _view as HealthView;
 
-    function initialize(view as PulseView) {
-        BehaviorDelegate.initialize();
+    function initialize(view as HealthView) {
+        ToolDelegate.initialize();
         _view = view;
     }
 
-    // A touch starts the count but never restarts it, so a sleeve or wet
-    // screen cannot spoil a running count. The START button always restarts.
+    // A touch starts the count but never restarts or closes it, so a sleeve or
+    // wet screen cannot spoil a running count. The START button restarts.
     function onTap(clickEvent as ClickEvent) as Boolean {
         if (!_view.isRunning()) {
             _view.start();
@@ -147,26 +147,23 @@ class PulseDelegate extends WatchUi.BehaviorDelegate {
         return true;
     }
 
+    function onHold(clickEvent as ClickEvent) as Boolean {
+        return _view.isRunning() ? true : ToolDelegate.onHold(clickEvent);
+    }
+
+    function onSwipe(swipeEvent as SwipeEvent) as Boolean {
+        return _view.isRunning() ? true : ToolDelegate.onSwipe(swipeEvent);
+    }
+
     function onKey(keyEvent as KeyEvent) as Boolean {
         if (keyEvent.getKey() == WatchUi.KEY_ENTER) {
             _view.start();
             return true;
         }
-        return false;
+        return _view.isRunning() && keyEvent.getKey() != WatchUi.KEY_ESC ? true : ToolDelegate.onKey(keyEvent);
     }
 
-    function onNextPage() as Boolean {
-        return openCompass();
-    }
-
-    function onPreviousPage() as Boolean {
-        return openCompass();
-    }
-
-    private function openCompass() as Boolean {
-        if (!_view.isRunning()) {
-            WatchUi.switchToView(new CompassView(), new CompassDelegate(), WatchUi.SLIDE_IMMEDIATE);
-        }
-        return true;
+    function switchTool() as Void {
+        WatchUi.switchToView(new TacticalView(), new TacticalDelegate(), WatchUi.SLIDE_IMMEDIATE);
     }
 }
