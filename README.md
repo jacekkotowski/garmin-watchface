@@ -11,10 +11,9 @@ plus a small companion app, Calm Tools, that it opens for you.
 
 - White number = hour, orange number = minutes. Each stands where that hand of
   an analog watch would point; the marks on the edge show the exact position.
-- The pointed jewel in the middle and the edge marks = heart rate. **Green** up to 120,
-  **red** above. The jewel's tip is a hand that makes two laps, one beat per minute mark:
-  a green lap from 60 (top) through 90 (bottom) to 120 (top), then a red lap from 120
-  through 150 (bottom) to 180 (top).
+- The third hand = heart rate. It makes two laps, one beat per minute mark: a
+  **green** lap from 60 (top) through 90 (bottom) to 120 (top), then a **red** lap from
+  120 through 150 (bottom) to 180 (top). The numbers always stay in front of it.
 - Edge marks: long every 5 minutes, short every minute. They glow only
   where the hands point; the rest of the edge is dark.
 - The date, in quiet grey, travels to whichever side is empty.
@@ -27,7 +26,7 @@ you want. From anywhere else, hold anywhere (or press BACK) to return to the tim
 | Where | Role | What you get |
 | --- | --- | --- |
 | Top | Tactical | Wind relative to your aim, heading, temperature, air pressure |
-| Middle (the heart) | Health | 60-second pulse timer, starts at once |
+| Middle | Health | 60-second pulse timer, starts at once |
 | Bottom | Weather | Next 12 hours as color blocks, next change, pressure trend. Closes itself after a minute. |
 
 ### Tactical

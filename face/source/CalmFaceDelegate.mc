@@ -7,7 +7,7 @@ import Toybox.WatchUi;
 // While Weather is open, a hold anywhere returns to the time. Otherwise the
 // screen is three full-width bands:
 //   top    -> Tactical (Calm Tools app)
-//   middle -> the heart: pulse timer, starts at once (Calm Tools app)
+//   middle -> pulse timer, starts at once (Calm Tools app)
 //   bottom -> Weather
 class CalmFaceDelegate extends WatchUi.WatchFaceDelegate {
     // Must match the longLabel strings of the Calm Tools complications.

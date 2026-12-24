@@ -72,7 +72,7 @@ folder. If Garmin wants another picture size, tell Claude which.
 Title: **Calm Dial (beta)** · Icon: `icon-calm-dial.png` · Pictures: `screen-time.png`, `screen-weather.png`
 
 > A calm, large-print watch face. The hour and minutes stand where the hands would
-> point. The centre shows heart rate: green up to your limit, red above. Hold the
+> point. The third hand shows heart rate: green up to your limit, red above. Hold the
 > bottom for weather. Hold the top for Tactical or the centre for the pulse timer
 > (both need Calm Tools).
 
