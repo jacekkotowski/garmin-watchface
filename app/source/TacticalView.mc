@@ -5,30 +5,27 @@ import Toybox.Sensor;
 import Toybox.System;
 import Toybox.WatchUi;
 
-// Bearing and wind. The top of the watch is the direction you aim at, and has a
-// fixed white pointer. The blue arrow points outward, to where the wind comes from
-// relative to that aim; the blue number is its speed. No wind, no arrow. The red
-// pointer is north. Only the compass marks near the aim are lit.
-// START marks the present direction in green. When you face it again, the whole
-// edge turns green and the watch vibrates.
+// Bearing and wind. The numbers stand in the ring: where you aim, and below it the speed
+// of the wind in blue. The hands stand outside it: the white one is your aim and always
+// at the top, the red one is north, and the blue one shows where the wind comes from. No
+// wind, no blue hand. Each hand lights up the marks near it; the rest stays black.
+// START marks the present direction in green. When you face it again, all marks and the
+// ring turn green and the watch vibrates.
 class TacticalView extends ToolView {
     private const WIND_COLOR = 0x00AAFF;
     private const MARK_COLOR = 0x00AA00;
     // On course within 3 degrees, lost again beyond 6, so that it does not flicker.
     private const ON_COURSE = 3;
     private const OFF_COURSE = 6;
-    // The number and the arrows move only when the direction has changed by this many
+    // The number and the hands move only when the direction has changed by this many
     // degrees, so they stand still when you do. They are never more than 1 off.
     private const STILL = 2;
     private const CALM = 0.5; // Meters per second, shown as 0.
-    private const LIT = 33; // Degrees to both sides of the aim with compass marks.
+    // How far the hands light up the marks, in degrees.
+    private const AIM_REACH = 30;
+    private const REACH = 14;
     private const WARM_UP_MS = 3000; // The compass may need a moment.
     private const READ_WIND_MS = 60000;
-    // Pointers from the inside out, as pairs [radius, half width]. The red one is the
-    // longest, so that it still shows below the white one when you aim north.
-    private const NORTH = [[0.33, 0.025], [0.395, 0.045], [0.50, 0.0]] as Array<Array<Float> >;
-    // With a notched back, so that it reads in one direction only.
-    private const WIND = [[0.375, 0.0], [0.326, 0.075], [0.49, 0.0]] as Array<Array<Float> >;
 
     private var _shownAt as Number = 0;
     private var _heading as Number?;
@@ -115,71 +112,91 @@ class TacticalView extends ToolView {
     function onUpdate(dc as Dc) as Void {
         Dial.clear(dc);
         var heading = _shown;
+        var windFrom = _windFrom;
         if (heading != null) {
-            drawRose(dc, heading);
-            drawMark(dc);
-            // Three digits, as bearings are spoken.
-            Dial.color(dc, Graphics.COLOR_WHITE);
-            Dial.text(dc, 0.5, 0.46, Dial.fitNumber(dc, "000", 0.56, 0.25, Dial.REGULAR), heading.format("%03d"));
-            Dial.pointer(dc, -heading, NORTH, Graphics.COLOR_RED);
-            var windFrom = _windFrom;
-            if (windFrom != null) {
-                Dial.pointer(dc, windFrom - heading, WIND, WIND_COLOR);
+            drawMarks(dc, heading, windFrom);
+            drawTarget(dc);
+            if (isSeen(0, heading) && (windFrom == null || isSeen(0, windFrom))) {
+                Dial.outerHand(dc, -heading, Graphics.COLOR_RED);
             }
-            Dial.pointer(dc, 0, Dial.HERE, Graphics.COLOR_WHITE);
+            if (windFrom != null && isSeen(windFrom, heading)) {
+                Dial.outerHand(dc, windFrom - heading, WIND_COLOR);
+            }
+            Dial.outerHand(dc, 0, Graphics.COLOR_WHITE);
+        }
+        var isOnCourse = Tools.mark != null && _onCourse;
+        Dial.ring(dc, isOnCourse ? MARK_COLOR : Graphics.COLOR_DK_GRAY as Number,
+            isOnCourse ? Dial.THICK : Dial.THIN);
+        drawNumbers(dc, heading);
+    }
+
+    // A hand under another one would only leave a sliver. The marks above still say it.
+    private function isSeen(below as Number, above as Number) as Boolean {
+        return Dial.apart(below, above) > 3;
+    }
+
+    // Three digits, as bearings are spoken. Three dashes: the compass gives nothing.
+    private function drawNumbers(dc as Dc, heading as Number?) as Void {
+        var speed = _windSpeed;
+        var y = speed == null ? 0.5 : Dial.UPPER;
+        if (heading != null) {
+            Dial.color(dc, Graphics.COLOR_WHITE);
+            Dial.text(dc, 0.5, y, Dial.fitNumber(dc, "000", 0.42, Dial.UPPER_HEIGHT, Dial.REGULAR),
+                heading.format("%03d"));
         } else if (System.getTimer() - _shownAt > WARM_UP_MS) {
             Dial.color(dc, Graphics.COLOR_LT_GRAY);
-            Dial.text(dc, 0.5, 0.46, Dial.fitText(dc, "No compass", 0.80, 0.16, Dial.REGULAR), "No compass");
+            Dial.text(dc, 0.5, y, Dial.fitText(dc, "---", 0.42, Dial.UPPER_HEIGHT, Dial.REGULAR), "---");
         }
-        drawWindSpeed(dc);
+        if (speed != null) {
+            // In m/s, or mph on a watch set to miles. No unit: it never changes.
+            var metric = System.getDeviceSettings().distanceUnits == System.UNIT_METRIC;
+            var value = Math.round(metric ? speed : speed * 2.237).toNumber().toString();
+            Dial.color(dc, WIND_COLOR);
+            Dial.text(dc, 0.5, Dial.LOWER, Dial.fitNumber(dc, "00", 0.26, Dial.LOWER_HEIGHT, Dial.REGULAR), value);
+        }
     }
 
-    // Thin marks every 5 degrees, thick ones every 30, brighter the nearer to the aim.
-    // On course the green edge says it all.
-    private function drawRose(dc as Dc, heading as Number) as Void {
-        if (Tools.mark != null && _onCourse) {
-            return;
-        }
-        var rest = heading % 5;
-        for (var i = -30; i <= 35; i += 5) {
-            var turn = i - rest;
-            var away = turn.abs();
-            if (away > LIT) {
+    // A mark every 5 degrees, a long one every 30. They turn with you, and take the color
+    // of the hand beside them. Above the white hand red still wins: that is how you see
+    // north when you aim at it. On course all of them are green.
+    private function drawMarks(dc as Dc, heading as Number, windFrom as Number?) as Void {
+        var turn = turnToMark();
+        for (var i = 0; i < 360; i += 5) {
+            var angle = i - heading;
+            if (turn != null && _onCourse) {
+                Dial.color(dc, MARK_COLOR);
+                Dial.bar(dc, angle, 0.44, 0.50, 0.020);
                 continue;
             }
-            Dial.color(dc, away <= 15 ? Graphics.COLOR_WHITE
-                : (away <= 30 ? Graphics.COLOR_LT_GRAY : Graphics.COLOR_DK_GRAY));
-            if ((heading + turn) % 30 == 0) {
-                Dial.bar(dc, turn, 0.44, 0.50, 0.022);
-            } else {
-                Dial.bar(dc, turn, 0.47, 0.50, 0.010);
+            if (turn != null && Dial.apart(angle, turn) < 12) {
+                continue; // The marked direction stands here.
             }
+            var toNorth = Dial.apart(i, 0);
+            var toWind = windFrom == null ? 360 : Dial.apart(i, windFrom);
+            var toAim = Dial.apart(i, heading);
+            if (toNorth <= REACH && toNorth <= toWind) {
+                Dial.light(dc, Dial.RED, toNorth, REACH);
+            } else if (toWind <= REACH) {
+                Dial.light(dc, Dial.BLUE, toWind, REACH);
+            } else if (toAim <= AIM_REACH) {
+                Dial.light(dc, Dial.WHITE, toAim, AIM_REACH);
+            } else {
+                continue;
+            }
+            Dial.mark(dc, angle, i % 30 == 0);
         }
     }
 
-    private function drawMark(dc as Dc) as Void {
+    // Five green marks where the marked direction is. Turn until the white hand is there.
+    private function drawTarget(dc as Dc) as Void {
         var turn = turnToMark();
-        if (turn == null) {
+        if (turn == null || _onCourse) {
             return;
         }
         Dial.color(dc, MARK_COLOR);
-        if (_onCourse) {
-            Dial.band(dc, 0, 360, 0.45, 0.50);
-        } else {
-            Dial.band(dc, turn - 9, turn + 9, 0.42, 0.50);
+        for (var i = -8; i <= 8; i += 4) {
+            Dial.bar(dc, turn + i, 0.43, 0.50, 0.018);
         }
-    }
-
-    // In m/s, or mph on a watch set to miles. No unit: it never changes.
-    private function drawWindSpeed(dc as Dc) as Void {
-        var speed = _windSpeed;
-        if (speed == null) {
-            return;
-        }
-        var metric = System.getDeviceSettings().distanceUnits == System.UNIT_METRIC;
-        var value = Math.round(metric ? speed : speed * 2.237).toNumber().toString();
-        Dial.color(dc, WIND_COLOR);
-        Dial.text(dc, 0.5, 0.73, Dial.fitNumber(dc, "00", 0.26, 0.17, Dial.REGULAR), value);
     }
 }
 

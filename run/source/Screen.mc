@@ -1,13 +1,13 @@
 import Toybox.Graphics;
 import Toybox.Lang;
 
-// What the screens of this app have in common: a ring, one number, and a word or a
-// sign only where the number could be something else.
+// What the screens of this app have in common: a ring of marks, one number, and a word
+// or a sign only where the number could be something else.
 module Screen {
     const RUN = 0x00FF00;
     const WALK = 0xFFAA00;
     const GRAY = 0xAAAAAA;
-    const RING_INNER = 0.44;
+    const RED = 0xFF0000;
 
     function partColor(walk as Boolean) as Number {
         return walk ? WALK : RUN;
@@ -17,23 +17,30 @@ module Screen {
         return walk ? "Walk" : "Run";
     }
 
-    // The part of the ring between two clock angles.
+    // The marks at the edge between two clock angles, sixty all the way round. Every
+    // fifth one is longer.
     function ring(dc as Dc, from as Number, to as Number, color as Number) as Void {
         Dial.color(dc, color);
-        Dial.band(dc, from, to, RING_INNER, 0.50);
+        for (var i = (from + 5) / 6; i * 6 < to; i++) {
+            if (i % 5 == 0) {
+                Dial.bar(dc, i * 6, 0.43, 0.50, 0.022);
+            } else {
+                Dial.bar(dc, i * 6, 0.455, 0.50, 0.014);
+            }
+        }
     }
 
     function word(dc as Dc, value as String, color as Number) as Void {
         Dial.color(dc, color);
-        Dial.text(dc, 0.5, 0.77, Dial.fitText(dc, "Walk", 0.42, 0.14, Dial.REGULAR), value);
+        Dial.text(dc, 0.5, 0.745, Dial.fitText(dc, "Walk", 0.36, 0.12, Dial.REGULAR), value);
     }
 
     // Your own heart, in the place of the word.
     function heart(dc as Dc, color as Number) as Void {
         var w = dc.getWidth();
         var x = w * 0.5;
-        var y = dc.getHeight() * 0.77;
-        var s = w * 0.17;
+        var y = dc.getHeight() * 0.745;
+        var s = w * 0.15;
         Dial.color(dc, color);
         dc.fillCircle(x - 0.235 * s, y - 0.17 * s, 0.27 * s);
         dc.fillCircle(x + 0.235 * s, y - 0.17 * s, 0.27 * s);
@@ -43,16 +50,11 @@ module Screen {
     }
 
     // The whole screen in one color with one black word: too big to miss.
-    function shout(dc as Dc, value as String, sample as String, x as Float, width as Float, color as Number) as Void {
-        fill(dc, color);
-        Dial.text(dc, x, 0.5, Dial.fitText(dc, sample, width, 0.42, Dial.BOLD), value);
-    }
-
-    // Leaves black as the color to draw with.
-    function fill(dc as Dc, color as Number) as Void {
+    function shout(dc as Dc, value as String, sample as String, color as Number) as Void {
         Dial.color(dc, color);
         dc.fillCircle(dc.getWidth() / 2, dc.getHeight() / 2, dc.getWidth() / 2);
         Dial.color(dc, Graphics.COLOR_BLACK);
+        Dial.text(dc, 0.5, 0.5, Dial.fitText(dc, sample, 0.72, 0.36, Dial.BOLD), value);
     }
 
     // 4:05, 12:30, and from one hour 1:02:30.

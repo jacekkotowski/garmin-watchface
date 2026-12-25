@@ -16,7 +16,9 @@ import Toybox.WatchUi;
 class HealthView extends ToolView {
     private const YELLOW = 0xFFFF00;
     private const DIM_YELLOW = 0xAAAA00;
+    private const DARK_YELLOW = 0x555500;
     private const SECONDS_HAND = [0.11, 0.44, 0.045] as Array<Float>; // See Dial.hand().
+    private const TRAIL = 15; // The light behind the hand fades over this many seconds.
     private const CUE_SECONDS = 2;
     private const MARKS = [15, 30, 60] as Array<Number>;
     // Gaps between two beats that can be real: 240 to 6 per minute.
@@ -206,61 +208,77 @@ class HealthView extends ToolView {
             Dial.color(dc, YELLOW);
             dc.fillCircle(dc.getWidth() / 2, dc.getHeight() / 2, dc.getWidth() / 2);
             Dial.color(dc, Graphics.COLOR_BLACK);
-            Dial.text(dc, 0.5, 0.5, Dial.fitText(dc, "x4", 0.80, 0.42, Dial.BOLD), "x" + multiplier);
+            Dial.text(dc, 0.5, 0.5, Dial.fitText(dc, "x4", 0.70, 0.36, Dial.BOLD), "x" + multiplier);
         } else if (isIdle()) {
             // The sign for "start".
-            var w = dc.getWidth();
+            Dial.ring(dc, Graphics.COLOR_DK_GRAY, Dial.THIN);
             Dial.color(dc, Graphics.COLOR_WHITE);
-            dc.fillPolygon([[w * 0.377, w * 0.33], [w * 0.69, w * 0.5], [w * 0.377, w * 0.67]] as Array<Graphics.Point2D>);
+            Dial.shape(dc, dc.getWidth() * 0.51, dc.getHeight() * 0.5, dc.getWidth() * 0.20,
+                [[-0.38, -0.5], [0.5, 0.0], [-0.38, 0.5]] as Array<Array<Float> >);
         } else {
             drawSeconds(dc, seconds);
-            drawBeats(dc, _beats.size());
+            drawBeats(dc, _beats.size(), seconds);
         }
     }
 
     private function drawRate(dc as Dc, rate as Number) as Void {
         if (rate < SLOWEST_HEART) {
+            Dial.ring(dc, YELLOW, Dial.THIN);
             Dial.color(dc, YELLOW);
-            Dial.text(dc, 0.5, 0.5, Dial.fitNumber(dc, "00", 0.78, 0.38, Dial.REGULAR), rate.toString());
+            Dial.text(dc, 0.5, 0.5, Dial.fitNumber(dc, "00", 0.40, 0.22, Dial.REGULAR), rate.toString());
             return;
         }
+        // A thin line, and with every beat a bright one that glows.
+        if (_beating) {
+            Dial.color(dc, DARK_YELLOW);
+            Dial.heart(dc, 0.5, 0.52, 0.72, 0.075);
+        }
         Dial.color(dc, _beating ? YELLOW : DIM_YELLOW);
-        Dial.heart(dc, 0.5, 0.52, 0.86, _beating ? 0.05 : 0.03);
+        Dial.heart(dc, 0.5, 0.52, 0.72, _beating ? 0.036 : 0.022);
         Dial.color(dc, YELLOW);
         if (rate < 100) {
-            Dial.text(dc, 0.5, 0.46, Dial.fitNumber(dc, "00", 0.48, 0.33, Dial.REGULAR), rate.toString());
+            Dial.text(dc, 0.5, 0.465, Dial.fitNumber(dc, "00", 0.42, 0.26, Dial.REGULAR), rate.toString());
         } else {
-            Dial.text(dc, 0.5, 0.44, Dial.fitNumber(dc, "000", 0.56, 0.275, Dial.REGULAR), rate.toString());
+            Dial.text(dc, 0.5, 0.455, Dial.fitNumber(dc, "000", 0.47, 0.215, Dial.REGULAR), rate.toString());
         }
     }
 
-    // The seconds fill the screen like a cake: a quarter is x4, a half x2, all of it
-    // x1. The three marks are where the yellow signals come.
+    // The hand leaves a trail of light on the seconds that are over. The three thick marks
+    // are where the yellow signals come.
     private function drawSeconds(dc as Dc, seconds as Number) as Void {
-        if (seconds > 0) {
-            var cake = [Dial.point(dc, 0, 0.0)] as Array<Graphics.Point2D>;
-            for (var i = 0; i <= seconds; i++) {
-                cake.add(Dial.point(dc, i * 6, 0.50));
+        for (var i = 1; i <= seconds; i++) {
+            Dial.light(dc, Dial.YELLOW, seconds - i, TRAIL);
+            if (i % 5 == 0) {
+                Dial.bar(dc, i * 6, 0.43, 0.50, 0.026);
+            } else {
+                Dial.bar(dc, i * 6, 0.45, 0.50, 0.020);
             }
-            Dial.color(dc, 0x0055AA);
-            dc.fillPolygon(cake);
         }
         Dial.color(dc, DIM_YELLOW);
         for (var i = 0; i < 3; i++) {
-            Dial.bar(dc, i * 90, 0.42, 0.50, 0.05);
+            Dial.bar(dc, i * 90, 0.42, 0.50, 0.045);
         }
         Dial.hand(dc, seconds * 6, SECONDS_HAND, YELLOW);
         Dial.hub(dc, YELLOW);
     }
 
-    // One dot for each press noticed so far, always at the same three places.
-    private function drawBeats(dc as Dc, beats as Number) as Void {
+    // Three lamps, one lit for each press noticed so far. The fourth press brings the
+    // rate. They come with the first press, on the side where the hand is not.
+    private function drawBeats(dc as Dc, beats as Number, seconds as Number) as Void {
+        if (beats == 0) {
+            return;
+        }
         var w = dc.getWidth();
-        for (var i = 0; i < beats; i++) {
-            Dial.color(dc, Graphics.COLOR_BLACK);
-            dc.fillCircle(w * (0.31 + i * 0.19), dc.getHeight() / 2, w * 0.085);
-            Dial.color(dc, Graphics.COLOR_WHITE);
-            dc.fillCircle(w * (0.31 + i * 0.19), dc.getHeight() / 2, w * 0.07);
+        var y = dc.getHeight() * (seconds < 15 || seconds >= 45 ? 0.68 : 0.32);
+        for (var i = 0; i < 3; i++) {
+            var x = w * (0.37 + i * 0.13);
+            var isLit = i < beats;
+            Dial.color(dc, isLit ? Graphics.COLOR_WHITE : Graphics.COLOR_DK_GRAY);
+            dc.fillCircle(x, y, w * 0.048);
+            if (!isLit) {
+                Dial.color(dc, Graphics.COLOR_BLACK);
+                dc.fillCircle(x, y, w * 0.034);
+            }
         }
     }
 

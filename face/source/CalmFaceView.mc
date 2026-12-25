@@ -33,6 +33,7 @@ class CalmFaceView extends WatchUi.WatchFace {
     private const STEP = 4;
     // Nothing stands between two hands that are closer than this, in degrees.
     private const CLOSE = 66;
+    private const REACH = 27; // How far a hand lights up the marks, in degrees.
     // The heart hand comes this many beats below the limit. It goes a little
     // lower, so that it does not come and go all the time.
     private const HAND_COMES = 20;
@@ -442,27 +443,15 @@ class CalmFaceView extends WatchUi.WatchFace {
     private function drawRim(dc as Dc, hourAngle as Float, minuteAngle as Float, high as Boolean) as Void {
         for (var i = 0; i < 60; i++) {
             var angle = i * 6.0;
-            var toMinute = distance(angle, minuteAngle);
-            var toHour = distance(angle, hourAngle);
+            var toMinute = Dial.apart(angle, minuteAngle);
+            var toHour = Dial.apart(angle, hourAngle);
             var near = toMinute < toHour ? toMinute : toHour;
-            if (near > 27) {
+            if (near > REACH) {
                 continue;
             }
-            var shades = high ? [HIGH_COLOR, 0xAA0000, 0x550000]
-                : (toMinute <= toHour ? [MINUTE_COLOR, 0xAA5500, 0x555555] : [HOUR_COLOR, 0xAAAAAA, 0x555555]);
-            Dial.color(dc, shades[near <= 9 ? 0 : (near <= 18 ? 1 : 2)]);
-            if (i % 5 == 0) {
-                Dial.bar(dc, angle, 0.44, 0.5, 0.020);
-            } else {
-                Dial.bar(dc, angle, 0.465, 0.5, 0.010);
-            }
+            Dial.light(dc, high ? Dial.RED : (toMinute <= toHour ? Dial.ORANGE : Dial.WHITE), near, REACH);
+            Dial.mark(dc, angle, i % 5 == 0);
         }
-    }
-
-    // Shortest way between two clock angles, 0..180.
-    private function distance(a as Float, b as Float) as Float {
-        var d = (a - b).abs();
-        return d > 180 ? 360 - d : d;
     }
 
     private function drawToolsMissing(dc as Dc) as Void {

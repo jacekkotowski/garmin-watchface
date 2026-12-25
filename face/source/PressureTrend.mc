@@ -40,15 +40,22 @@ class PressureTrend {
         return change != null && change.abs() >= CHANGE_HPA;
     }
 
-    // Down for falling, up for rising. Gray for a slow change; blue like rain or
-    // orange like the sun when it is fast enough to change the weather.
+    // Gray for a slow change; blue like rain or orange like the sun when it is fast
+    // enough to change the weather.
+    function color() as Number {
+        var change = delta();
+        return change == null || !isChanging() ? Graphics.COLOR_LT_GRAY as Number
+            : (change < 0 ? 0x00AAFF : 0xFFAA00);
+    }
+
+    // Down for falling, up for rising.
     function drawArrow(dc as Dc, x as Float, y as Float, size as Float) as Void {
         var change = delta();
         if (change == null) {
             return;
         }
         var s = change < 0 ? size : -size;
-        Dial.color(dc, !isChanging() ? Graphics.COLOR_LT_GRAY as Number : (change < 0 ? 0x00AAFF : 0xFFAA00));
+        Dial.color(dc, color());
         dc.fillPolygon([
             [x - size * 0.5, y - s * 0.4], [x + size * 0.5, y - s * 0.4], [x, y + s * 0.45]
         ] as Array<Graphics.Point2D>);

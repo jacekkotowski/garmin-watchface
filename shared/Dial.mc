@@ -2,7 +2,7 @@ import Toybox.Graphics;
 import Toybox.Lang;
 import Toybox.Math;
 
-// Drawing helpers shared by the watch face and both apps.
+// Drawing helpers shared by the watch face and the apps.
 // Angles are clock angles: degrees clockwise from 12 o'clock.
 // Radii are fractions of the screen width.
 module Dial {
@@ -17,22 +17,7 @@ module Dial {
         ];
     }
 
-    // Band from inner to outer radius, clockwise between two clock angles.
-    function band(dc as Dc, from as Numeric, to as Numeric, inner as Float, outer as Float) as Void {
-        // Equal start and end angles would draw a full circle.
-        if (to - from < 1) {
-            return;
-        }
-        var w = dc.getWidth();
-        dc.setPenWidth((w * (outer - inner)).toNumber());
-        var r = w * (inner + outer) / 2;
-        // A full turn gives equal angles, which draws the full circle we want.
-        dc.drawArc(w / 2, dc.getHeight() / 2, r, Graphics.ARC_CLOCKWISE,
-            garminAngle(from), garminAngle(to));
-        dc.setPenWidth(1);
-    }
-
-    // Straight radial bar, used for ticks and hands.
+    // Straight bar along a clock angle, used for the marks at the edge.
     function bar(dc as Dc, angle as Numeric, inner as Float, outer as Float, width as Float) as Void {
         var a = Math.toRadians(angle);
         var half = dc.getWidth() * width / 2;
@@ -85,16 +70,69 @@ module Dial {
         dc.fillCircle(w / 2, y, w * 0.02);
     }
 
-    // The white pointer at the edge: where you aim, or the present hour. From the inside
-    // out, as pairs [radius, half width].
-    const HERE = [[0.38, 0.022], [0.43, 0.04], [0.50, 0.0]] as Array<Array<Float> >;
+    // Numbers stand inside a thin ring around the middle; hands and marks stay outside
+    // it, so nothing ever covers a number. One number stands in the middle of the ring,
+    // two of them at these heights, the big one above the small one.
+    const RING = 0.26;
+    const UPPER = 0.432;
+    const LOWER = 0.618;
+    const UPPER_HEIGHT = 0.19;
+    const LOWER_HEIGHT = 0.12;
+    // Width of the ring: quiet, and when its color says something.
+    const THIN = 0.012;
+    const THICK = 0.021;
 
-    // Pointer on a black edge, so that it never runs together with what it covers.
-    function pointer(dc as Dc, angle as Numeric, outline as Array<Array<Float> >, value as Number) as Void {
+    // Drawn after the hands, because it covers their roots.
+    function ring(dc as Dc, value as Number, width as Float) as Void {
+        var w = dc.getWidth();
+        var y = dc.getHeight() / 2;
         color(dc, Graphics.COLOR_BLACK);
-        along(dc, angle, outline, 0.012);
+        dc.fillCircle(w / 2, y, w * (RING + width / 2 + 0.004));
         color(dc, value);
-        along(dc, angle, outline, 0.0);
+        dc.setPenWidth(Math.round(w * width).toNumber());
+        dc.drawCircle(w / 2, y, w * RING);
+        dc.setPenWidth(1);
+    }
+
+    // What the ring leaves to see of a hand: the end of its stem and the blade.
+    function outerHand(dc as Dc, angle as Numeric, value as Number) as Void {
+        color(dc, Graphics.COLOR_BLACK);
+        along(dc, angle, [[0.25, 0.022], [0.36, 0.036], [0.43, 0.0]] as Array<Array<Float> >, 0.011);
+        color(dc, Graphics.COLOR_DK_GRAY);
+        along(dc, angle, [[0.25, 0.022], [0.305, 0.026]] as Array<Array<Float> >, 0.0);
+        color(dc, value);
+        along(dc, angle, [[0.298, 0.025], [0.36, 0.036], [0.43, 0.0]] as Array<Array<Float> >, 0.0);
+    }
+
+    // Marks at the edge: long ones for the hours and every five minutes, short ones
+    // between them.
+    function mark(dc as Dc, angle as Numeric, isLong as Boolean) as Void {
+        if (isLong) {
+            bar(dc, angle, 0.44, 0.50, 0.020);
+        } else {
+            bar(dc, angle, 0.465, 0.50, 0.010);
+        }
+    }
+
+    // Light on the marks: bright, half as bright, dark.
+    const WHITE = [0xFFFFFF, 0xAAAAAA, 0x555555] as Array<Number>;
+    const ORANGE = [0xFFAA00, 0xAA5500, 0x555555] as Array<Number>;
+    const YELLOW = [0xFFFF00, 0xAAAA00, 0x555500] as Array<Number>;
+    const RED = [0xFF0000, 0xAA0000, 0x550000] as Array<Number>;
+    const BLUE = [0x00AAFF, 0x0055AA, 0x000055] as Array<Number>;
+
+    // It fades with the distance from where it comes from, up to its reach.
+    function light(dc as Dc, shades as Array<Number>, away as Numeric, reach as Number) as Void {
+        color(dc, shades[away * 3 <= reach ? 0 : (away * 3 <= reach * 2 ? 1 : 2)]);
+    }
+
+    // Shortest way between two clock angles, 0..180.
+    function apart(a as Numeric, b as Numeric) as Float {
+        var d = (a - b).abs().toFloat();
+        while (d > 360) {
+            d -= 360;
+        }
+        return d > 180 ? 360 - d : d;
     }
 
     // Shape mirrored along a clock angle, made of pairs [radius, half width], and wider
@@ -238,10 +276,5 @@ module Dial {
         if (dc has :setAntiAlias) {
             dc.setAntiAlias(true);
         }
-    }
-
-    function garminAngle(clockAngle as Numeric) as Number {
-        var a = (90 - clockAngle).toNumber() % 360;
-        return a < 0 ? a + 360 : a;
     }
 }

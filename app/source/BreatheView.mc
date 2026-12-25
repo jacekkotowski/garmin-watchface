@@ -6,7 +6,7 @@ import Toybox.Sensor;
 import Toybox.System;
 import Toybox.WatchUi;
 
-// Slow breathing, six breaths a minute: in for 4 seconds while the circle grows,
+// Slow breathing, six breaths a minute: in for 4 seconds while the ring of light grows,
 // out for 6 while it shrinks. Nothing else is on the screen. One vibration means in,
 // two short ones mean out, so it also works without looking. Red above 120 beats per
 // minute, green below: breathe until it is green. Gray without a pulse.
@@ -14,8 +14,9 @@ class BreatheView extends ToolView {
     private const IN_MS = 4000;
     private const BREATH_MS = 10000;
     private const HEART_LIMIT = 120;
-    private const SMALL = 0.13;
-    private const LARGE = 0.48;
+    // Radius of the ring, empty and full.
+    private const SMALL = 0.115;
+    private const LARGE = 0.445;
 
     private var _startedAt as Number = 0;
     private var _in as Boolean = false;
@@ -66,9 +67,18 @@ class BreatheView extends ToolView {
         // 0 = empty, 1 = full, slowing down at both ends like a real breath.
         var part = time < IN_MS ? time / IN_MS.toFloat() : 1 - (time - IN_MS) / (BREATH_MS - IN_MS).toFloat();
         var full = (1 - Math.cos(Math.PI * part)) / 2;
+        var radius = (dc.getWidth() * (SMALL + (LARGE - SMALL) * full)).toFloat();
         var rate = Sensor.getInfo().heartRate;
-        Dial.color(dc, rate == null ? 0xAAAAAA : (rate > HEART_LIMIT ? 0xFF0000 : 0x00AA00));
-        dc.fillCircle(dc.getWidth() / 2, dc.getHeight() / 2, dc.getWidth() * (SMALL + (LARGE - SMALL) * full));
+        // A bright line with a dark one on both sides: it glows.
+        drawCircle(dc, radius, 0.080, rate == null ? 0x555555 : (rate > HEART_LIMIT ? 0x550000 : 0x005500));
+        drawCircle(dc, radius, 0.034, rate == null ? 0xAAAAAA : (rate > HEART_LIMIT ? 0xFF0000 : 0x00AA00));
+    }
+
+    private function drawCircle(dc as Dc, radius as Float, line as Float, color as Number) as Void {
+        Dial.color(dc, color);
+        dc.setPenWidth(Math.round(dc.getWidth() * line).toNumber());
+        dc.drawCircle(dc.getWidth() / 2, dc.getHeight() / 2, radius);
+        dc.setPenWidth(1);
     }
 }
 

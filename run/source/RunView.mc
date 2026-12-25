@@ -5,9 +5,10 @@ import Toybox.System;
 import Toybox.Timer;
 import Toybox.WatchUi;
 
-// The run. The ring is the time left in this part, green to run, orange to walk, and
-// the number says it exactly. The word comes at every change, over the whole screen.
-//   UP, DOWN -> another number in the middle; the ring stays
+// The run. The marks at the edge are the time left in this part, green to run, orange to
+// walk, and the number says it exactly. The word comes at every change, over the whole
+// screen.
+//   UP, DOWN -> another number in the middle; the marks stay
 //   START    -> pause, and go on
 //   BACK     -> the time of day for a moment. In a pause: end, after a question
 //   hold UP  -> set the times again
@@ -18,6 +19,7 @@ class RunView extends WatchUi.View {
     private const RESULT_MS = 3000;
     private const METERS_PER_MILE = 1609.344;
     private const HEART_LIMIT = 120; // As in Breathe: red above, green below.
+    private const DONE = 0x00AA00; // As on course in Tactical.
 
     private var _workout as Workout;
     private var _page as Number = LEFT;
@@ -99,13 +101,11 @@ class RunView extends WatchUi.View {
         if (isOver()) {
             drawResult(dc);
         } else if (_asked) {
-            Screen.shout(dc, "End?", "End?", 0.45, 0.64, 0xFF0000);
-            Signs.go(dc);
-            Signs.end(dc);
+            drawQuestion(dc);
         } else if (!_workout.isRunning()) {
             drawPause(dc);
         } else if (_workout.justChanged()) {
-            Screen.shout(dc, Screen.partName(walk), "Walk", 0.5, 0.80, Screen.partColor(walk));
+            Screen.shout(dc, Screen.partName(walk), "Walk", Screen.partColor(walk));
         } else {
             var part = _workout.times[walk ? 1 : 0];
             Screen.ring(dc, 360 * (part - _workout.left()) / part, 360, Screen.partColor(walk));
@@ -127,23 +127,23 @@ class RunView extends WatchUi.View {
             case HEART:
                 var rate = info != null ? info.currentHeartRate : null;
                 drawNumber(dc, rate == null ? "--" : rate.toString());
-                Screen.heart(dc, rate == null ? Screen.GRAY : (rate > HEART_LIMIT ? 0xFF0000 : 0x00AA00));
+                Screen.heart(dc, rate == null ? Screen.GRAY : (rate > HEART_LIMIT ? Screen.RED : 0x00AA00));
                 break;
             case TOTAL:
                 drawNumber(dc, Screen.duration(_workout.seconds()));
                 Screen.word(dc, "total", Screen.GRAY);
                 break;
             default:
-                // The ring has said already whether this is running or walking.
+                // The color has said already whether this is running or walking.
                 var left = Screen.duration(_workout.left());
                 Dial.color(dc, Graphics.COLOR_WHITE);
-                Dial.text(dc, 0.5, 0.5, Dial.fitNumber(dc, left, 0.76, 0.38, Dial.REGULAR), left);
+                Dial.text(dc, 0.5, 0.5, Dial.fitNumber(dc, left, 0.66, 0.30, Dial.REGULAR), left);
         }
     }
 
     private function drawNumber(dc as Dc, value as String) as Void {
         Dial.color(dc, Graphics.COLOR_WHITE);
-        Dial.text(dc, 0.5, 0.46, Dial.fitNumber(dc, value, 0.70, 0.32, Dial.REGULAR), value);
+        Dial.text(dc, 0.5, 0.46, Dial.fitNumber(dc, value, 0.62, 0.26, Dial.REGULAR), value);
     }
 
     // As on the watch face: twelve hours, white hour, orange minutes.
@@ -152,7 +152,7 @@ class RunView extends WatchUi.View {
         var hour = now.hour % 12 == 0 ? 12 : now.hour % 12;
         var left = hour + ":";
         var right = now.min.format("%02d");
-        var font = Dial.fitNumber(dc, "00:00", 0.74, 0.32, Dial.REGULAR);
+        var font = Dial.fitNumber(dc, "00:00", 0.62, 0.26, Dial.REGULAR);
         var width = dc.getWidth().toFloat();
         var leftWidth = dc.getTextWidthInPixels(left, font) / width;
         var rightWidth = dc.getTextWidthInPixels(right, font) / width;
@@ -167,22 +167,38 @@ class RunView extends WatchUi.View {
         var far = distance(Activity.getActivityInfo());
         var time = Screen.duration(_workout.seconds());
         Dial.color(dc, Graphics.COLOR_WHITE);
-        Dial.text(dc, 0.45, 0.36, Dial.fitNumber(dc, far, 0.62, 0.21, Dial.REGULAR), far);
-        Dial.text(dc, 0.45, 0.64, Dial.fitNumber(dc, time, 0.62, 0.21, Dial.REGULAR), time);
+        Dial.text(dc, 0.46, 0.385, Dial.fitNumber(dc, far, 0.56, 0.17, Dial.REGULAR), far);
+        Dial.text(dc, 0.46, 0.615, Dial.fitNumber(dc, time, 0.56, 0.17, Dial.REGULAR), time);
+        drawSigns(dc);
+    }
+
+    // The marks leave room for the signs beside the buttons.
+    private function drawQuestion(dc as Dc) as Void {
+        Screen.ring(dc, 138, 402, Screen.RED);
+        Dial.color(dc, Graphics.COLOR_WHITE);
+        Dial.text(dc, 0.46, 0.5, Dial.fitText(dc, "End?", 0.52, 0.27, Dial.REGULAR), "End?");
+        drawSigns(dc);
+    }
+
+    private function drawSigns(dc as Dc) as Void {
         Dial.color(dc, Screen.RUN);
         Signs.go(dc);
-        Dial.color(dc, 0xFF0000);
+        Dial.color(dc, Screen.RED);
         Signs.end(dc);
     }
 
+    // A tick in the ring, or the bad news.
     private function drawResult(dc as Dc) as Void {
         if (_saved == false) {
-            Screen.shout(dc, "Not saved", "Not saved", 0.5, 0.84, 0xFF0000);
+            Screen.ring(dc, 0, 360, Screen.RED);
+            Dial.color(dc, Graphics.COLOR_WHITE);
+            Dial.text(dc, 0.5, 0.5, Dial.fitText(dc, "Not saved", 0.74, 0.20, Dial.REGULAR), "Not saved");
             return;
         }
-        // A tick.
-        Screen.fill(dc, Screen.RUN);
-        Dial.shape(dc, dc.getWidth() * 0.5, dc.getHeight() * 0.52, dc.getWidth() * 0.6, [
+        Screen.ring(dc, 0, 360, DONE);
+        Dial.ring(dc, DONE, Dial.THICK);
+        Dial.color(dc, Screen.RUN);
+        Dial.shape(dc, dc.getWidth() * 0.5, dc.getHeight() * 0.525, dc.getWidth() * 0.30, [
             [-0.5, 0.02], [-0.36, -0.12], [-0.12, 0.12], [0.36, -0.38], [0.5, -0.24], [-0.12, 0.4]
         ] as Array<Array<Float> >);
     }

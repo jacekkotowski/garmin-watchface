@@ -85,13 +85,13 @@ class SetView extends WatchUi.View {
     function onUpdate(dc as Dc) as Void {
         Dial.clear(dc);
         var color = Screen.partColor(_walk);
-        // The ring leaves room for the signs beside the buttons.
-        Screen.ring(dc, 75, 225, color);
-        Screen.ring(dc, 285, 405, color);
+        // The marks leave room for the signs beside the buttons.
+        Screen.ring(dc, 78, 228, color);
+        Screen.ring(dc, 288, 402, color);
         Screen.word(dc, Screen.partName(_walk), color);
         Dial.color(dc, Graphics.COLOR_WHITE);
         var time = Screen.duration(_times[_walk ? 1 : 0]);
-        Dial.text(dc, 0.51, 0.475, Dial.fitNumber(dc, time, 0.62, 0.27, Dial.REGULAR), time);
+        Dial.text(dc, 0.51, 0.475, Dial.fitNumber(dc, time, 0.56, 0.23, Dial.REGULAR), time);
         Signs.longer(dc);
         Signs.shorter(dc);
         // The next press starts the run: green as soon as the distance can be measured.
