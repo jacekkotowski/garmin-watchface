@@ -5,7 +5,8 @@ import Toybox.System;
 import Toybox.Timer;
 import Toybox.WatchUi;
 
-// The run. The ring is the time left in this part, green to run, orange to walk.
+// The run. The ring is the time left in this part, green to run, orange to walk, and
+// the number says it exactly. The word comes at every change, over the whole screen.
 //   UP, DOWN -> another number in the middle; the ring stays
 //   START    -> pause, and go on
 //   BACK     -> the time of day for a moment. In a pause: end, after a question
@@ -16,6 +17,7 @@ class RunView extends WatchUi.View {
     private const CLOCK_MS = 5900;
     private const RESULT_MS = 3000;
     private const METERS_PER_MILE = 1609.344;
+    private const HEART_LIMIT = 120; // As in Breathe: red above, green below.
 
     private var _workout as Workout;
     private var _page as Number = LEFT;
@@ -110,12 +112,12 @@ class RunView extends WatchUi.View {
             if (isClock()) {
                 drawClock(dc);
             } else {
-                drawPage(dc, walk);
+                drawPage(dc);
             }
         }
     }
 
-    private function drawPage(dc as Dc, walk as Boolean) as Void {
+    private function drawPage(dc as Dc) as Void {
         var info = Activity.getActivityInfo();
         switch (_page) {
             case DISTANCE:
@@ -123,16 +125,19 @@ class RunView extends WatchUi.View {
                 Screen.word(dc, isMetric() ? "km" : "mi", Screen.GRAY);
                 break;
             case HEART:
-                drawNumber(dc, heartRate(info));
-                Screen.word(dc, "/min", Screen.GRAY);
+                var rate = info != null ? info.currentHeartRate : null;
+                drawNumber(dc, rate == null ? "--" : rate.toString());
+                Screen.heart(dc, rate == null ? Screen.GRAY : (rate > HEART_LIMIT ? 0xFF0000 : 0x00AA00));
                 break;
             case TOTAL:
                 drawNumber(dc, Screen.duration(_workout.seconds()));
                 Screen.word(dc, "total", Screen.GRAY);
                 break;
             default:
-                drawNumber(dc, Screen.duration(_workout.left()));
-                Screen.word(dc, Screen.partName(walk), Screen.partColor(walk));
+                // The ring has said already whether this is running or walking.
+                var left = Screen.duration(_workout.left());
+                Dial.color(dc, Graphics.COLOR_WHITE);
+                Dial.text(dc, 0.5, 0.5, Dial.fitNumber(dc, left, 0.76, 0.38, Dial.REGULAR), left);
         }
     }
 
@@ -189,11 +194,6 @@ class RunView extends WatchUi.View {
         }
         var value = (meters as Float) / (isMetric() ? 1000.0 : METERS_PER_MILE);
         return value.format(value < 10 ? "%.2f" : "%.1f");
-    }
-
-    private function heartRate(info as Activity.Info?) as String {
-        var rate = info != null ? info.currentHeartRate : null;
-        return rate == null ? "--" : (rate as Number).toString();
     }
 
     private function isMetric() as Boolean {

@@ -1,7 +1,8 @@
 import Toybox.Graphics;
 import Toybox.Lang;
 
-// What the screens of this app have in common: a ring, one number, one word.
+// What the screens of this app have in common: a ring, one number, and a word or a
+// sign only where the number could be something else.
 module Screen {
     const RUN = 0x00FF00;
     const WALK = 0xFFAA00;
@@ -25,6 +26,20 @@ module Screen {
     function word(dc as Dc, value as String, color as Number) as Void {
         Dial.color(dc, color);
         Dial.text(dc, 0.5, 0.77, Dial.fitText(dc, "Walk", 0.42, 0.14, Dial.REGULAR), value);
+    }
+
+    // Your own heart, in the place of the word.
+    function heart(dc as Dc, color as Number) as Void {
+        var w = dc.getWidth();
+        var x = w * 0.5;
+        var y = dc.getHeight() * 0.77;
+        var s = w * 0.17;
+        Dial.color(dc, color);
+        dc.fillCircle(x - 0.235 * s, y - 0.17 * s, 0.27 * s);
+        dc.fillCircle(x + 0.235 * s, y - 0.17 * s, 0.27 * s);
+        Dial.shape(dc, x, y, s, [
+            [-0.3, -0.17], [0.3, -0.17], [0.465, -0.03], [0.0, 0.5], [-0.465, -0.03]
+        ] as Array<Array<Float> >);
     }
 
     // The whole screen in one color with one black word: too big to miss.
