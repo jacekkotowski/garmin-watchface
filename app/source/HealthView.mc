@@ -7,8 +7,10 @@ import Toybox.WatchUi;
 
 // Counts another person's pulse or breaths. Two ways, without choosing one:
 // - Count in your head. The watch vibrates and turns yellow at 15, 30 and 60
-//   seconds, with the number to multiply by.
-// - Press START on every beat. After four presses the rate itself appears.
+//   seconds, with the number to multiply by. Until then it shows no number: one that
+//   counts seconds gets in the way of the one in your head.
+// - Press START on every beat. After four presses the rate itself appears. It is
+//   yellow, like everything about the other person; your own heart is green or red.
 class HealthView extends ToolView {
     private const YELLOW = 0xFFFF00;
     private const CUE_SECONDS = 2;
@@ -144,7 +146,8 @@ class HealthView extends ToolView {
             // A late signal, after something else had the screen, would give a wrong
             // count: better none, and at the end the sign for "start" again.
             var onTime = late < 500;
-            if (onTime) {
+            // Whoever has the rate already needs no signal to multiply.
+            if (onTime && _rate == null) {
                 Tools.buzz(100, last ? 1200 : 600);
             }
             if (last) {
@@ -165,46 +168,54 @@ class HealthView extends ToolView {
         var rate = _rate;
         var multiplier = currentMultiplier(seconds);
 
-        if (multiplier != null && rate == null) {
+        if (rate != null) {
+            Dial.color(dc, YELLOW);
+            Dial.text(dc, 0.5, 0.5, Dial.fitNumber(dc, "000", 0.78, 0.38, Dial.REGULAR), rate.toString());
+        } else if (multiplier != null) {
             // Too big to miss from the corner of the eye.
             Dial.color(dc, YELLOW);
             dc.fillCircle(dc.getWidth() / 2, dc.getHeight() / 2, dc.getWidth() / 2);
             Dial.color(dc, Graphics.COLOR_BLACK);
             Dial.text(dc, 0.5, 0.5, Dial.fitText(dc, "x4", 0.80, 0.42, Dial.BOLD), "x" + multiplier);
-            return;
-        }
-
-        drawSeconds(dc, seconds * 6);
-        Dial.color(dc, Graphics.COLOR_WHITE);
-        if (rate != null) {
-            Dial.text(dc, 0.5, 0.44, Dial.fitNumber(dc, "000", 0.60, 0.30, Dial.REGULAR), rate.toString());
-            Dial.color(dc, Graphics.COLOR_LT_GRAY);
-            Dial.text(dc, 0.5, 0.70, Dial.fitText(dc, "/min", 0.36, 0.13, Dial.REGULAR), "/min");
         } else if (isIdle()) {
             // The sign for "start".
             var w = dc.getWidth();
+            Dial.color(dc, Graphics.COLOR_WHITE);
             dc.fillPolygon([[w * 0.377, w * 0.33], [w * 0.69, w * 0.5], [w * 0.377, w * 0.67]] as Array<Graphics.Point2D>);
         } else {
-            var beats = _beats.size();
-            Dial.text(dc, 0.5, beats == 0 ? 0.5 : 0.46, Dial.fitNumber(dc, "00", 0.56, 0.34, Dial.REGULAR),
-                seconds.toString());
-            // One dot for each beat noticed so far.
-            for (var i = 0; i < beats; i++) {
-                dc.fillCircle(dc.getWidth() * (0.41 + i * 0.09), dc.getHeight() * 0.74, dc.getWidth() * 0.032);
-            }
+            drawSeconds(dc, seconds);
+            drawBeats(dc, _beats.size());
         }
     }
 
-    // Elapsed time fills the edge like a pie, with a second hand in front.
-    private function drawSeconds(dc as Dc, angle as Number) as Void {
-        Dial.color(dc, 0x0055AA);
-        Dial.band(dc, 0, angle, 0.40, 0.50);
-        Dial.color(dc, Graphics.COLOR_LT_GRAY);
-        for (var i = 0; i < 12; i++) {
-            Dial.bar(dc, i * 30, i % 3 == 0 ? 0.42 : 0.45, 0.50, i % 3 == 0 ? 0.04 : 0.025);
+    // The seconds fill the screen like a cake: a quarter is x4, a half x2, all of it
+    // x1. The three marks are where the yellow signals come.
+    private function drawSeconds(dc as Dc, seconds as Number) as Void {
+        if (seconds > 0) {
+            var cake = [Dial.point(dc, 0, 0.0)] as Array<Graphics.Point2D>;
+            for (var i = 0; i <= seconds; i++) {
+                cake.add(Dial.point(dc, i * 6, 0.50));
+            }
+            Dial.color(dc, 0x0055AA);
+            dc.fillPolygon(cake);
+        }
+        Dial.color(dc, 0xAAAA00);
+        for (var i = 0; i < 3; i++) {
+            Dial.bar(dc, i * 90, 0.42, 0.50, 0.05);
         }
         Dial.color(dc, YELLOW);
-        Dial.bar(dc, angle, 0.38, 0.50, 0.05);
+        Dial.bar(dc, seconds * 6, 0.0, 0.50, 0.05);
+    }
+
+    // One dot for each press noticed so far, always at the same three places.
+    private function drawBeats(dc as Dc, beats as Number) as Void {
+        var w = dc.getWidth();
+        for (var i = 0; i < beats; i++) {
+            Dial.color(dc, Graphics.COLOR_BLACK);
+            dc.fillCircle(w * (0.31 + i * 0.19), dc.getHeight() / 2, w * 0.085);
+            Dial.color(dc, Graphics.COLOR_WHITE);
+            dc.fillCircle(w * (0.31 + i * 0.19), dc.getHeight() / 2, w * 0.07);
+        }
     }
 
     // Only shown right at the mark; afterwards the multiplier would be wrong.
