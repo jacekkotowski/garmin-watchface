@@ -46,15 +46,6 @@ module Dial {
         ] as Array<Graphics.Point2D>);
     }
 
-    // Triangle with its tip at one radius and its base at another.
-    function wedge(dc as Dc, angle as Numeric, tip as Float, base as Float, halfAngle as Numeric) as Void {
-        dc.fillPolygon([
-            point(dc, angle, tip),
-            point(dc, angle - halfAngle, base),
-            point(dc, angle + halfAngle, base)
-        ] as Array<Graphics.Point2D>);
-    }
-
     // Hand of a sport watch: gray stem, blade with a shoulder and a sharp point. A
     // black edge keeps it apart from what it covers. half: half its width at the shoulder.
     function hand(dc as Dc, angle as Numeric, stem as Float, length as Float, half as Float, value as Number) as Void {

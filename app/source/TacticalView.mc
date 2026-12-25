@@ -6,9 +6,9 @@ import Toybox.System;
 import Toybox.WatchUi;
 
 // Bearing and wind. The top of the watch is the direction you aim at, and has a
-// fixed white mark. The blue arrow points outward, to where the wind comes from
-// relative to that aim; the blue number is its speed. No wind, no arrow. The red mark
-// is north.
+// fixed white pointer. The blue arrow points outward, to where the wind comes from
+// relative to that aim; the blue number is its speed. No wind, no arrow. The red
+// pointer is north. Only the compass marks near the aim are lit.
 // START marks the present direction in green. When you face it again, the whole
 // edge turns green and the watch vibrates.
 class TacticalView extends ToolView {
@@ -21,8 +21,15 @@ class TacticalView extends ToolView {
     // degrees, so they stand still when you do. They are never more than 1 off.
     private const STILL = 2;
     private const CALM = 0.5; // Meters per second, shown as 0.
+    private const LIT = 33; // Degrees to both sides of the aim with compass marks.
     private const WARM_UP_MS = 3000; // The compass may need a moment.
     private const READ_WIND_MS = 60000;
+    // Pointers from the inside out, as pairs [radius, half width]. The red one is the
+    // longest, so that it still shows below the white one when you aim north.
+    private const AIM = [[0.38, 0.019], [0.426, 0.034], [0.50, 0.0]] as Array<Array<Float> >;
+    private const NORTH = [[0.33, 0.025], [0.395, 0.045], [0.50, 0.0]] as Array<Array<Float> >;
+    // With a notched back, so that it reads in one direction only.
+    private const WIND = [[0.375, 0.0], [0.326, 0.075], [0.49, 0.0]] as Array<Array<Float> >;
 
     private var _shownAt as Number = 0;
     private var _heading as Number?;
@@ -110,16 +117,45 @@ class TacticalView extends ToolView {
         Dial.clear(dc);
         var heading = _shown;
         if (heading != null) {
+            drawRose(dc, heading);
             drawMark(dc);
             // Three digits, as bearings are spoken.
             Dial.color(dc, Graphics.COLOR_WHITE);
-            Dial.text(dc, 0.5, 0.45, Dial.fitNumber(dc, "000", 0.56, 0.25, Dial.REGULAR), heading.format("%03d"));
-            drawArrows(dc, heading);
+            Dial.text(dc, 0.5, 0.46, Dial.fitNumber(dc, "000", 0.56, 0.25, Dial.REGULAR), heading.format("%03d"));
+            drawPointer(dc, -heading, NORTH, Graphics.COLOR_RED);
+            var windFrom = _windFrom;
+            if (windFrom != null) {
+                drawPointer(dc, windFrom - heading, WIND, WIND_COLOR);
+            }
+            drawPointer(dc, 0, AIM, Graphics.COLOR_WHITE);
         } else if (System.getTimer() - _shownAt > WARM_UP_MS) {
             Dial.color(dc, Graphics.COLOR_LT_GRAY);
-            Dial.text(dc, 0.5, 0.45, Dial.fitText(dc, "No compass", 0.80, 0.16, Dial.REGULAR), "No compass");
+            Dial.text(dc, 0.5, 0.46, Dial.fitText(dc, "No compass", 0.80, 0.16, Dial.REGULAR), "No compass");
         }
         drawWindSpeed(dc);
+    }
+
+    // Thin marks every 5 degrees, thick ones every 30, brighter the nearer to the aim.
+    // On course the green edge says it all.
+    private function drawRose(dc as Dc, heading as Number) as Void {
+        if (Tools.mark != null && _onCourse) {
+            return;
+        }
+        var rest = heading % 5;
+        for (var i = -30; i <= 35; i += 5) {
+            var turn = i - rest;
+            var away = turn.abs();
+            if (away > LIT) {
+                continue;
+            }
+            Dial.color(dc, away <= 15 ? Graphics.COLOR_WHITE
+                : (away <= 30 ? Graphics.COLOR_LT_GRAY : Graphics.COLOR_DK_GRAY));
+            if ((heading + turn) % 30 == 0) {
+                Dial.bar(dc, turn, 0.44, 0.50, 0.022);
+            } else {
+                Dial.bar(dc, turn, 0.47, 0.50, 0.010);
+            }
+        }
     }
 
     private function drawMark(dc as Dc) as Void {
@@ -135,24 +171,12 @@ class TacticalView extends ToolView {
         }
     }
 
-    // The white mark is narrower than the red one, so both show when aiming north.
-    private function drawArrows(dc as Dc, heading as Number) as Void {
-        Dial.color(dc, Graphics.COLOR_RED);
-        Dial.wedge(dc, -heading, 0.50, 0.435, 12);
-        var windFrom = _windFrom;
-        if (windFrom != null) {
-            Dial.color(dc, WIND_COLOR);
-            // Arrowhead with a notched back, so that it reads in one direction only.
-            var angle = windFrom - heading;
-            dc.fillPolygon([
-                Dial.point(dc, angle, 0.49),
-                Dial.point(dc, angle + 13, 0.335),
-                Dial.point(dc, angle, 0.375),
-                Dial.point(dc, angle - 13, 0.335)
-            ] as Array<Graphics.Point2D>);
-        }
-        Dial.color(dc, Graphics.COLOR_WHITE);
-        Dial.wedge(dc, 0, 0.50, 0.435, 6);
+    // On a black edge, so that two pointers never run together.
+    private function drawPointer(dc as Dc, angle as Number, outline as Array<Array<Float> >, color as Number) as Void {
+        Dial.color(dc, Graphics.COLOR_BLACK);
+        Dial.along(dc, angle, outline, 0.012);
+        Dial.color(dc, color);
+        Dial.along(dc, angle, outline, 0.0);
     }
 
     // In m/s, or mph on a watch set to miles. No unit: it never changes.
@@ -164,7 +188,7 @@ class TacticalView extends ToolView {
         var metric = System.getDeviceSettings().distanceUnits == System.UNIT_METRIC;
         var value = Math.round(metric ? speed : speed * 2.237).toNumber().toString();
         Dial.color(dc, WIND_COLOR);
-        Dial.text(dc, 0.5, 0.72, Dial.fitNumber(dc, "00", 0.26, 0.17, Dial.REGULAR), value);
+        Dial.text(dc, 0.5, 0.73, Dial.fitNumber(dc, "00", 0.26, 0.17, Dial.REGULAR), value);
     }
 }
 
