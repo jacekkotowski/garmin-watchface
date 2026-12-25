@@ -84,13 +84,15 @@ Title: **Calm Dial (beta)** · Icon: `icon-calm-dial.png` · Pictures: `screen-t
 
 ### Text for Calm Tools
 
-Title: **Calm Tools (beta)** · Icon: `icon-calm-tools.png` · Pictures: `screen-pulse.png`, `screen-tactical.png`
+Title: **Calm Tools (beta)** · Icon: `icon-calm-tools.png` · Pictures: `screen-pulse.png`, `screen-tactical.png`, `screen-way.png`
 
 > Companion to Calm Dial, in large print. A 60-second timer for another person's pulse that
 > also works out the rate when you press START on every beat, and shows it in a heart that
-> beats the same way. Slow breathing with vibration. A compass with the wind and a direction
-> you can mark. Your GPS position.
-> A timer only, not a medical device. Wind is an area forecast, not a measurement.
+> beats the same way. With UP it becomes a timer of 15 or 20 minutes. The rhythm for chest
+> compressions, 110 a minute. Slow breathing with vibration. Your GPS position: save it, and
+> an arrow leads you back. A compass with the wind, and an arrow back to a direction you marked.
+> It keeps time only and is not a medical device. Wind is an area forecast, not a
+> measurement. The way back is a straight line, not a path.
 
 ### Text for Calm Run
 
@@ -102,8 +104,9 @@ Title: **Calm Run (beta)** · Icon: `icon-calm-run.png` · Pictures: `screen-run
 > Records the run with distance and heart rate, and a lap for every part.
 
 If the form asks about personal data: Calm Dial and Calm Tools show data on the watch
-only. They send nothing and store nothing. Calm Run records your position and heart rate
-as a run in your own Garmin Connect, like the watch's own Run app, and nowhere else.
+only. They send nothing. Calm Tools keeps the one place you save, on the watch. Calm Run
+records your position and heart rate as a run in your own Garmin Connect, like the watch's
+own Run app, and nowhere else.
 
 ---
 
@@ -135,7 +138,8 @@ A beta says **pending** forever. That is normal.
 | Middle | Pulse, already counting |
 | Bottom | Weather |
 
-Then, in the tools, press DOWN: Pulse, Breathe, Tactical, Position. BACK returns to the time.
+Then, in the tools, press DOWN: Pulse, CPR, Breathe, Position, Tactical. BACK returns to the time
+(in CPR press it twice).
 
 For Calm Run press START on the time screen and find it in the list. You should see
 **Run 4:00**.

@@ -9,10 +9,11 @@ canvas{width:min(88vw,560px);aspect-ratio:1;border-radius:50%;box-shadow:0 0 0 1
 h1{font-size:34px;margin:8px}p{margin:10px 0}
 button{font:700 24px Arial;padding:16px 20px;margin:6px;border:0;border-radius:14px;background:#fff;color:#000}
 button[aria-pressed=true]{background:#fa0}
-label{display:block;margin:16px 0}#keys{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;max-width:480px;margin:auto}#keys button{background:#33373d;color:#fff;font-size:22px;padding:18px 0;margin:0}#rn,#bt{width:44px;vertical-align:middle}input{width:100%;height:44px;accent-color:#fa0}
+label{display:block;margin:16px 0}label[hidden]{display:none}#keys{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;max-width:480px;margin:auto}#keys button{background:#33373d;color:#fff;font-size:22px;padding:18px 0;margin:0}#rn,#bt,#fr,#sr{width:44px;vertical-align:middle}input{width:100%;height:44px;accent-color:#fa0}
 </style><main><h1 id="title"></h1>
 <canvas id="c" width="908" height="908" role="img" aria-label="Watch preview"></canvas>
 <div id="keys" aria-label="Watch buttons"></div>
+<label id="wrist" hidden>Turn your wrist<input id="hd" type="range" min="0" max="359" value="30"></label>
 <p id="help"></p>
 <div id="nav"></div>
 <label>Heart rate <span id="hrv"></span><input id="hr" type="range" min="40" max="190" value="72"></label>
@@ -20,7 +21,8 @@ label{display:block;margin:16px 0}#keys{display:grid;grid-template-columns:repea
 <label>Pressure change, 3 hours: <span id="pv"></span> hPa<input id="hp" type="range" min="-8" max="8" value="0"></label>
 <label>Rain in two hours <input id="rn" type="checkbox"></label>
 <label>Battery almost empty <input id="bt" type="checkbox"></label>
-<label>Turn your wrist (compass)<input id="hd" type="range" min="0" max="359" value="30"></label>
+<label>Frost in the next hours <input id="fr" type="checkbox"></label>
+<label>High stress for 15 minutes <input id="sr" type="checkbox"></label>
 <p>Drawn preview. Weather, wind, position and sunset (15:40) are sample values.</p></main>
 <script>
 // Mirrors the geometry in face/, app/, run/ and shared/. Fonts: Roboto Condensed Bold and Regular (SIL OFL 1.1), as on a fenix 7.
@@ -46,8 +48,9 @@ const ICON={
  snow(d,x,y,s){for(const a of[0,60,120]){const c=Math.cos(a*Math.PI/180),t=Math.sin(a*Math.PI/180);d.at(x,y,s,[[t*.5-c*.07,-c*.5-t*.07],[t*.5+c*.07,-c*.5+t*.07],[-t*.5+c*.07,c*.5+t*.07],[-t*.5-c*.07,c*.5-t*.07]])}},
  storm(d,x,y,s){d.at(x,y,s,[[.12,-.5],[-.34,.1],[-.03,.1],[-.12,.5],[.34,-.1],[.03,-.1]])},
  dusk(d,x,y,s){d.disc(x,y,.46*s);d.col('#000');d.disc(x+.2*s,y-.1*s,.38*s)},
+ breath(d,x,y,s){d.col('#050');circle(d,.38*s,.26*s,x,y);d.col('#0a0');circle(d,.38*s,.12*s,x,y)},
  battery(d,x,y,s){d.rect(x-.44*s,y-.28*s,.8*s,.56*s);d.rect(x+.36*s,y-.12*s,.1*s,.24*s);d.col('#000');d.rect(x-.24*s,y-.18*s,.5*s,.36*s)}};
-const ICOL={rain:'#0af',snow:'#fff',storm:'#f0a',dusk:'#aaa',battery:'#f00'};
+const ICOL={rain:'#0af',snow:'#fff',storm:'#f0a',dusk:'#aaa',breath:'#0a0',battery:'#f00'};
 function arrow(d,x,y,z,up,c){d.col(c);const s=up?-1:1;d.at(x,y,z,[[-.5,-.4*s],[.5,-.4*s],[0,.45*s]])}
 // Everything written stays inside this radius, so that the marks at the edge stay free.
 const EDGE=.43,place=(a,b)=>{const t=a*Math.PI/180,x=Math.sin(t),y=-Math.cos(t),B=(Math.abs(x)*b[0]+Math.abs(y)*b[1])/2,r=Math.sqrt(B*B-(b[0]**2+b[1]**2)/4+EDGE*EDGE)-B;return[.5+r*x,.5+r*y]};
@@ -72,7 +75,7 @@ function note(s){const left=SUNSET-s.min;
  if(s.batt<10)return{icon:'battery',text:s.batt+'%'};
  if(s.rain)return{icon:s.sky||'rain',text:'2h'};
  if(left>0&&left<=60)return{icon:'dusk',text:left>=60?'1h':''+Math.ceil(left/5)*5};
- return Math.abs(s.hpa)>=3?{arrow:s.hpa,size:[.2,.17]}:null}
+ return Math.abs(s.hpa)>=3?{arrow:s.hpa,size:[.2,.17]}:s.stress?{icon:'breath',size:[.16,.16]}:null}
 function along(d,a,P,g=0){const t=a*Math.PI/180,L=[],R=[];P.forEach(([r,h])=>{const p=d.pt(a,r),x=(h+g)*d.w*Math.cos(t),y=(h+g)*d.w*Math.sin(t);L.push([p[0]-x,p[1]-y]);R.unshift([p[0]+x,p[1]+y])});d.poly(L.concat(R))}
 // Gray stem and colored blade on a black edge.
 function hand(d,a,h,c){const P=r=>[r,halfAt(h,r)],blade=[P(h[0]),P(SHOULDER*h[1]),P(h[1])];d.col('#000');along(d,a,[P(0),...blade],.01);d.col('#555');along(d,a,[P(0),P(h[0]+.01)]);d.col(c);along(d,a,blade)}
@@ -86,7 +89,7 @@ const circle=(d,r,w,x=.5,y=.5)=>{const g=d.g;g.lineWidth=w*d.w;g.beginPath();g.a
 function outerHand(d,a,c){d.col('#000');along(d,a,[[.25,.022],[.36,.036],[.43,0]],.011);d.col('#555');along(d,a,[[.25,.022],[.305,.026]]);d.col(c);along(d,a,[[.298,.025],[.36,.036],[.43,0]])}
 function hub(d,c){d.col('#000');d.disc(.5,.5,.048);d.col(c);d.disc(.5,.5,.036);d.col('#000');d.disc(.5,.5,.02)}
 function home(d,s){d.clear();const m=s.min%60,h12=Math.floor(s.min/60)%12||12,ma=m*6,ha=h12%12*30+m/2,ht=''+h12,mt=String(m).padStart(2,'0'),n=note(s),hands=[...pointsOf(ha,HOUR),...pointsOf(ma,MINUTE)],
- hh=h12<10?.16:.14,he=d.fit(h12<10?'0':'00',.45,hh,1),me=d.fit('00',.3,.13),te=n&&n.icon?d.fit(n.text,.2,NOTE):0,hb=[d.width(ht,he,1),hh],mb=[d.width(mt,me),.13],o=arrange(ha,ma,hb,mb,hands),
+ hh=h12<10?.16:.14,he=d.fit(h12<10?'0':'00',.45,hh,1),me=d.fit('00',.3,.13),te=n&&n.text?d.fit(n.text,.2,NOTE):0,hb=[d.width(ht,he,1),hh],mb=[d.width(mt,me),.13],o=arrange(ha,ma,hb,mb,hands),
  up=s.up=s.hr>=LIMIT-(s.up?25:20),hi=s.hr>LIMIT,a=Math.max(-360,Math.min(360,(s.hr-LIMIT)*6));
  // Marks beside the hands, brighter the nearer they are.
  for(let i=0;i<60;i++){const x=apart(i*6,ma),y=apart(i*6,ha),k=Math.min(x,y);if(k>27)continue;light(d,hi?RED:x<=y?ORANGE:WHITE,k,27);mark(d,i*6,i%5==0)}
@@ -95,48 +98,71 @@ function home(d,s){d.clear();const m=s.min%60,h12=Math.floor(s.min/60)%12||12,ma
  hub(d,up?(hi?'#f00':'#0a0'):'#aaa');
  // The heart hand passes behind everything that is written.
  const put=(p,b,f)=>{if(up){d.col('#000');d.rect(p[0]-b[0]/2-.004,p[1]-b[1]/2-.01,b[0]+.008,b[1]+.02)}f()},num=(x,y,e,c,v,b)=>{d.col(c);d.text(x,y,e,v,b)};
- if(n&&n.icon)n.size=[NOTE+.01+d.width(n.text,te),NOTE];s.at=n?noteAt(o,hb,mb,n.size,hands,up?a:null,s.at):null;
+ if(n&&n.text)n.size=[NOTE+.01+d.width(n.text,te),NOTE];s.at=n?noteAt(o,hb,mb,n.size,hands,up?a:null,s.at):null;
  if(s.at!=null){const[w,h]=n.size,[x,y]=place(s.at,n.size);put([x,y],n.size,()=>{
-  if(n.arrow)arrow(d,x,y,h*1.2,n.arrow>0,n.arrow>0?'#fa0':'#0af');
+  if(n.arrow)arrow(d,x,y,h*1.2,n.arrow>0,n.arrow>0?'#fa0':'#0af');else if(!n.text)ICON[n.icon](d,x,y,h);
   else{const ix=x-w/2+NOTE/2;d.col(ICOL[n.icon]);ICON[n.icon](d,ix,y,h);num(x+w/2-d.width(n.text,te)/2,y,te,'#fff',n.text)}})}
  put(o.m,mb,()=>num(o.m[0],o.m[1],me,'#fa0',mt));put(o.h,hb,()=>num(o.h[0],o.h[1],he,'#fff',ht,1));s.lay={...o,hb,mb,ha,ma,size:n&&n.size}}
-// Every hour of the next twelve lies between its long mark and the next. The white hand is now. Rain is thick and has its symbol, the sun is thin; clouds and the night stay black, but for the light of the hand.
+// Every hour of the next twelve lies between its long mark and the next. The white hand is now. Rain is thick and has its symbol, the sun is thin; clouds and the night stay black, but for the light of the hand. The temperature is blue when it freezes now or in these hours.
 const FC=['cloud','cloud','rain','rain','rain','cloud','cloud','sun','sun','sun','cloud','cloud'];
 function weather(d,s){d.clear();const H=Math.floor(s.min/60)%24,big=Math.abs(s.hpa)>=3,out=s.hpa>0?-1:1,C=big?(s.hpa>0?'#fa0':'#0af'):'#aaa';
  FC.forEach((k,i)=>{const h=(H+i)%24,t=h*60+30,a=h%12*30,wet=k=='rain'&&s.rain,sun=!wet&&(k=='sun'||k=='rain')&&t>=SUNRISE&&t<=SUNSET;d.col(WHITE[i<=2?0:i<=6?1:2]);mark(d,a,1);
   if(!wet&&!sun&&i>1)return;d.col(wet?BLUE[i<6?0:1]:sun?ORANGE[i<6?0:1]:WHITE[i+1]);for(let j=6;j<30;j+=6)wet?d.bar(a+j,.43,.5,.026):sun?d.bar(a+j,.455,.5,.014):mark(d,a+j)});
  if(s.rain){d.col('#0af');ICON.rain(d,...d.pt(H%12*30+105,.355).map(v=>v/d.w),.11)}
  outerHand(d,H%12*30+s.min%60/2,'#fff');ring(d,big?C:'#555',big?THICK:.012);
- const e=d.fit('4',.3,.19),q=d.width('4',e)/2;d.col('#fff');d.text(.475,UPPER,e,'4');circle(d,.019,.012,.503+q,UPPER-.073);
+ const e=d.fit('4',.3,.19),q=d.width('4',e)/2;d.col(s.frost?'#0af':'#fff');d.text(.475,UPPER,e,'4');circle(d,.019,.012,.503+q,UPPER-.073);
  d.col(big?'#fff':'#aaa');d.text(.5,LOWER,d.fit('994',.35,.12),'994');if(Math.abs(s.hpa)>=1){d.col(C);d.at(.5,.5,1,[[-.045,out*.195],[.045,out*.195],[0,out*.243]])}}
+// An arrow to the right, to the left and up.
+const ARROW=[[-.5,-.12],[-.02,-.12],[-.02,-.34],[.5,0],[-.02,.34],[-.02,.12],[-.5,.12]],LEFT=ARROW.map(([x,y])=>[-x,y]),UPWARD=ARROW.map(([x,y])=>[y,-x]);
 // The white hand is your aim, the red one north, the blue one where the wind comes from. Each lights up the marks near it. A hand under another one is left out.
-function compass(d,s){d.clear();const g=s.mark==null?null:((s.mark-s.head+540)%360)-180,on=g!=null&&Math.abs(g)<=3,v=s.wind===undefined?5:s.wind,from=270;
- for(let i=0;i<360;i+=5){const a=i-s.head,n=apart(i,0),w=v?apart(i,from):360,k=apart(i,s.head);if(on){d.col('#0a0');d.bar(a,.44,.5,.02);continue}
-  if(g!=null&&apart(a,g)<12)continue;if(n<=14&&n<=w)light(d,RED,n,14);else if(w<=14)light(d,BLUE,w,14);else if(k<=30)light(d,WHITE,k,30);else continue;mark(d,a,i%30==0)}
- if(g!=null&&!on){d.col('#0a0');for(let i=-8;i<=8;i+=4)d.bar(g+i,.43,.5,.018)}
- if(apart(s.head,0)>3)outerHand(d,-s.head,'#f00');if(v&&apart(s.head,from)>3)outerHand(d,from-s.head,'#0af');outerHand(d,0,'#fff');ring(d,on?'#0a0':'#555',on?THICK:.012);
- d.col('#fff');d.text(.5,UPPER,d.fit('000',.42,.19),String(s.head).padStart(3,'0'));d.col('#0af');d.text(.5,LOWER,d.fit('00',.26,.12),''+v)}
-// While GPS is searching a hand goes round, and the better the signal, the longer the light behind it.
-function position(d,s){d.clear();if(!s.fix){const a=(s.step||0)*6%360,L=30+(s.quality||0)*60;for(let i=0;i<360;i+=6){const k=(a-i+360)%360;if(k<=L){light(d,ORANGE,k,L);mark(d,i,i%30==0)}}
-  outerHand(d,a,'#fa0');ring(d,'#555');d.col('#fa0');d.text(.5,.5,d.fit('GPS',.38,.16),'GPS');return}
- const f=d.fit('50.0000',.78,.155);d.col('#aaa');d.text(.5,.175,d.fit('W',.3,.11),'N');d.text(.5,.825,d.fit('W',.3,.11),'E');d.col('#fff');d.text(.5,.385,f,'50.0000');d.text(.5,.615,f,'20.0000')}
+// Turned away from a marked direction, an arrow leads back to it: it takes the big place, and the half of the ring on its side lights up. Nearly behind you it keeps its side (right). The way back to a saved place looks the same, with the distance (dist, meters) instead of the bearing and without north and wind; whoever walks need not aim, so more is on course.
+function compass(d,s){d.clear();const way=s.dist!=null,g=s.mark==null?null:((s.mark-s.head+540)%360)-180,on=g!=null&&Math.abs(g)<=(way?8:3),off=g!=null&&!on,right=s.right??g>0,v=way?0:s.wind===undefined?5:s.wind,from=270,
+  t=!way?String(s.head).padStart(3,'0'):s.dist<1000?''+s.dist:(s.dist/1000).toFixed(1),wide=t.length>3?t:'000';
+ for(let i=0;i<360;i+=5){const a=i-s.head,n=way?360:apart(i,0),w=v?apart(i,from):360,k=apart(i,s.head);if(on){d.col('#0a0');d.bar(a,.44,.5,.02);continue}
+  if(off&&apart(a,g)<12)continue;if(n<=14&&n<=w)light(d,RED,n,14);else if(w<=14)light(d,BLUE,w,14);else if(k<=30)light(d,WHITE,k,30);else continue;mark(d,a,i%30==0)}
+ if(off){d.col('#0a0');for(let i=-8;i<=8;i+=4)d.bar(g+i,.43,.5,.018)}
+ if(!way&&apart(s.head,0)>3)outerHand(d,-s.head,'#f00');if(v&&apart(s.head,from)>3)outerHand(d,from-s.head,'#0af');outerHand(d,0,'#fff');ring(d,on?'#0a0':'#555',on?THICK:.012);
+ if(off){d.col('#0a0');d.band(right?0:180,right?180:360,.243,.277);d.col('#0f0');d.at(.5,.42,.34,right?ARROW:LEFT);d.col('#fff');d.text(.5,.63,d.fit(wide,.3,.12),t);return}
+ d.col('#fff');d.text(.5,UPPER,d.fit(wide,.42,.19),t);if(way){d.col('#aaa');d.text(.5,LOWER,d.fit('km',.3,.1),s.dist<1000?'m':'km')}else{d.col('#0af');d.text(.5,LOWER,d.fit('00',.26,.12),''+v)}}
+// While GPS is searching a hand goes round, and the better the signal, the longer the light behind it. Signs beside the buttons: + saves this place, the arrow leads back to it. ask: the old place would be lost. done: saved, or you are there.
+const beside=(d,a,r,e,o)=>d.at(...d.pt(a,r).map(v=>v/d.w),e,o),PLUS=[[-.14,-.5],[.14,-.5],[.14,-.14],[.5,-.14],[.5,.14],[.14,.14],[.14,.5],[-.14,.5],[-.14,.14],[-.5,.14],[-.5,-.14],[-.14,-.14]];
+function done(d){d.clear();marks(d,0,360,'#0a0');ring(d,'#0a0',THICK);d.col('#0f0');d.at(.5,.525,.3,[[-.5,.02],[-.36,-.12],[-.12,.12],[.36,-.38],[.5,-.24],[-.12,.4]])}
+function position(d,s){if(s.done)return done(d);d.clear();if(s.ask){marks(d,78,402,'#0a0');d.col('#fff');d.text(.48,.5,d.fit('New?',.56,.27),'New?');d.col('#0f0');beside(d,60,.42,.13,PLUS);return}
+ const signs=()=>{d.col(s.saving?'#0f0':'#fff');beside(d,50,.448,.095,PLUS);if(s.place){d.col('#0f0');beside(d,270,.427,.135,UPWARD)}};
+ if(!s.fix){const a=(s.step||0)*6%360,L=30+(s.quality||0)*60;for(let i=0;i<360;i+=6){const k=(a-i+360)%360;if(k<=L){light(d,ORANGE,k,L);mark(d,i,i%30==0)}}
+  outerHand(d,a,'#fa0');ring(d,'#555');d.col('#fa0');d.text(.5,.5,d.fit('GPS',.38,.16),'GPS');if(s.way)return;d.col('#000');for(const[a,r,q]of s.place?[[50,.448,.065],[270,.427,.08]]:[[50,.448,.065]])d.disc(...d.pt(a,r).map(v=>v/d.w),q);signs();return}
+ const f=d.fit('50.0000',.78,.155);d.col('#aaa');d.text(.5,.175,d.fit('W',.3,.11),'N');d.text(.5,.825,d.fit('W',.3,.11),'E');d.col('#fff');d.text(.5,.385,f,'50.0000');d.text(.5,.615,f,'20.0000');
+ signs()}
 // Outline of a heart around its middle: two arcs, two straight sides. p: width of the line.
 function heart(d,x,y,s,p){const g=d.g,w=d.w,R=v=>-v*Math.PI/180,X=.4366*s,Y=.0095*s,a=.3735*p,b=.3325*p,T=.5*s,c=.752*p;g.lineWidth=p*w;for(const[k,f,e]of[[1,150,318],[-1,222,30]]){g.beginPath();g.arc((x+k*.235*s)*w,(y-.17*s)*w,.27*s*w,R(f),R(e));g.stroke()}
  d.disc(x,y-.303*s,p/2);d.at(x,y,1,[[X+a,Y+b],[0,T+c],[-X-a,Y+b],[a-X,Y-b],[0,T-c],[X-a,Y-b]])}
-// The hand leaves a trail of light on the seconds that are over; the three thick marks are where the yellow signals come. A lamp lights up for every press. The rate stands in their heart, which beats in the rhythm of the presses.
-function pulse(d,s){d.clear();const ms=s.ms||0,sec=Math.floor(ms/1000),hit=[15,30,60].find(m=>sec>=m&&sec<m+2),n=s.taps||0;
+// One minute: the hand leaves a trail of light on the seconds that are over; the three thick marks are where the yellow signals come. A lamp lights up for every press. The rate stands in their heart, which beats in the rhythm of the presses.
+// A longer timer (len, seconds): the marks at the edge and the number are the time left. choose: UP takes the next length now, so its sign is there.
+function pulse(d,s){d.clear();const ms=s.ms||0,sec=Math.floor(ms/1000),L=s.len||60,long=L>60,hit=!long&&[15,30,60].find(m=>sec>=m&&sec<m+2),n=s.taps||0,shout=(t,q,W)=>{d.col('#ff0');d.disc(.5,.5,.5);d.col('#000');d.text(.5,.5,d.fit(q,W,.36,1),t,1)},
+  longer=()=>{d.col('#fff');sign.longer(d)},lamps=y=>{for(let i=0;i<3;i++){const x=.37+i*.13;d.col(i<n?'#fff':'#555');d.disc(x,y,.048);if(i>=n){d.col('#000');d.disc(x,y,.034)}}};
+ if(long&&sec>=L)return shout(time(L),'00:00',.8);
+ if(!s.run&&!ms&&!s.rate){ring(d,'#555');d.col('#fff');d.text(.5,.5,d.fit('00:00',.42,.19),time(L));sign.go(d);longer();return}
+ if(long)left(d,sec,L,s.choose);if(s.choose&&(long||s.rate))longer();
  if(s.rate){const num=(y,q,W,H)=>{d.col('#ff0');d.text(.5,y,d.fit(q,W,H),''+s.rate)};if(s.rate<40){ring(d,'#ff0');num(.5,'00',.4,.22);return}
   if(s.beating){d.col('#550');heart(d,.5,.52,.72,.075)}d.col(s.beating?'#ff0':'#aa0');heart(d,.5,.52,.72,s.beating?.036:.022);s.rate<100?num(.465,'00',.42,.26):num(.455,'000',.47,.215);return}
- if(hit){d.col('#ff0');d.disc(.5,.5,.5);d.col('#000');d.text(.5,.5,d.fit('x4',.7,.36,1),'x'+60/hit,1);return}
- if(!s.run&&!ms){ring(d,'#555');d.col('#fff');d.at(.51,.5,.2,[[-.38,-.5],[.5,0],[-.38,.5]]);return}
- for(let i=1;i<=sec;i++){light(d,YELLOW,sec-i,15);i%5?d.bar(i*6,.45,.5,.02):d.bar(i*6,.43,.5,.026)}
- d.col('#aa0');for(const a of[0,90,180])d.bar(a,.42,.5,.045);hand(d,sec*6,[.11,.44,.045],'#ff0');hub(d,'#ff0');
- if(n)for(let i=0;i<3;i++){const x=.37+i*.13,y=sec<15||sec>=45?.68:.32;d.col(i<n?'#fff':'#555');d.disc(x,y,.048);if(i>=n){d.col('#000');d.disc(x,y,.034)}}}
+ if(long){d.col('#fff');d.text(.5,.5,d.fit('00:00',.66,.28),time(L-sec));if(n)lamps(.75);return}
+ if(hit)return shout('x'+60/hit,'x4',.7);
+ for(let i=1;i<=sec;i++){if(s.choose&&apart(i*6,270)<13)continue;light(d,YELLOW,sec-i,15);i%5?d.bar(i*6,.45,.5,.02):d.bar(i*6,.43,.5,.026)}
+ d.col('#aa0');for(const a of[0,90,180])d.bar(a,.42,.5,.045);hand(d,sec*6,[.11,.44,.045],'#ff0');hub(d,'#ff0');if(s.choose)longer();if(n)lamps(sec<15||sec>=45?.68:.32)}
+// What is left of a timer, with room for the sign beside UP.
+function left(d,sec,L,gap){const a=Math.floor(360*sec/L);if(gap){marks(d,a,258,'#ff0');marks(d,Math.max(a,283),360,'#ff0')}else marks(d,a,360,'#ff0')}
+// CPR: a full heart on every beat. The marks are what is left of two minutes; then two arrows: change over.
+function cpr(d,s){d.clear();if(s.swap){d.col('#ff0');d.disc(.5,.5,.5);d.col('#000');d.at(.54,.36,.52,ARROW);d.at(.46,.64,.52,LEFT);return}
+ marks(d,Math.floor(360*(s.sec||0)/120),360,'#ff0');d.col(s.beat?'#ff0':'#aa0');heart(d,.5,.52,.62,.022);if(s.beat)full(d,.5,.52,.62)}
+const full=(d,x,y,z)=>{d.disc(x-.235*z,y-.17*z,.27*z);d.disc(x+.235*z,y-.17*z,.27*z);d.at(x,y,z,[[-.3,-.17],[.3,-.17],[.4366,.0095],[0,.5],[-.4366,.0095]])};
+// BACK while a long timer or CPR runs: the time of day, white hour and orange minutes.
+function clock(d,s){const H=(Math.floor(s.min/60)%12||12)+':',M=String(s.min%60).padStart(2,'0'),e=d.fit('00:00',.62,.26);d.col('#fff');d.text(.5-d.width(M,e)/2,.5,e,H);d.col('#fa0');d.text(.5+d.width(H,e)/2,.5,e,M)}
+function timed(d,s){d.clear();if(s.len>60)left(d,s.ms/1000,s.len);clock(d,s)}
 const EASE=x=>(1-Math.cos(Math.PI*x))/2;
 function breathe(d,s){d.clear();const t=(s.phase||0)%10000,r=.115+.33*(t<4000?EASE(t/4000):1-EASE((t-4000)/6000)),hot=s.hr>LIMIT;d.col(hot?'#500':'#050');circle(d,r,.08);d.col(hot?'#f00':'#0a0');circle(d,r,.034)}
 // Calm Run. q: screen, times and draft [run, walk] in seconds, walk (which one), left (seconds), flash, page, gps, km, t (seconds).
 const RUN='#0f0',WALK='#fa0',time=t=>{const m=Math.floor(t/60)%60,x=String(Math.floor(t)%60).padStart(2,'0');return t<3600?m+':'+x:Math.floor(t/3600)+':'+String(m).padStart(2,'0')+':'+x};
-const beside=(a,e,o)=>d=>d.at(...d.pt(a,.43).map(v=>v/d.w),e,o),sign={longer:beside(270,.11,[[0,-.42],[.5,.42],[-.5,.42]]),shorter:beside(240,.11,[[0,.42],[.5,-.42],[-.5,-.42]]),go:beside(60,.12,[[-.4,-.5],[.5,0],[-.4,.5]]),end:beside(120,.1,[[-.5,-.5],[.5,-.5],[.5,.5],[-.5,.5]])};
+const button=(a,e,o)=>d=>beside(d,a,.43,e,o),sign={longer:button(270,.11,[[0,-.42],[.5,.42],[-.5,.42]]),shorter:button(240,.11,[[0,.42],[.5,-.42],[-.5,-.42]]),go:button(60,.12,[[-.4,-.5],[.5,0],[-.4,.5]]),end:button(120,.1,[[-.5,-.5],[.5,-.5],[.5,.5],[-.5,.5]])};
 // Marks at the edge between two clock angles.
 const marks=(d,a,b,c)=>{d.col(c);for(let i=Math.ceil(a/6);i*6<b;i++)i%5?d.bar(i*6,.455,.5,.014):d.bar(i*6,.43,.5,.022)};
 function run(d,s){const q=s.q,c=q.walk?WALK:RUN,name=q.walk?'Walk':'Run',word=(t,k)=>{d.col(k);d.text(.5,.745,d.fit('Walk',.36,.12),t)},
@@ -144,25 +170,31 @@ function run(d,s){const q=s.q,c=q.walk?WALK:RUN,name=q.walk?'Walk':'Run',word=(t
  if(q.screen=='set'){marks(d,78,228,c);marks(d,288,402,c);word(name,c);number(time(q.draft[+q.walk]),.51,.475,.56,.23);sign.longer(d);sign.shorter(d);d.col(!q.walk?'#fff':q.gps?RUN:'#aaa');sign.go(d)}
  else if(q.screen=='pause'){number(q.km.toFixed(2),.46,.385,.56,.17);number(time(q.t),.46,.615,.56,.17);signs()}
  else if(q.screen=='end'){marks(d,138,402,'#f00');number('End?',.46,.5,.52,.27);signs()}
- else if(q.screen=='saved'){marks(d,0,360,'#0a0');ring(d,'#0a0',THICK);d.col(RUN);d.at(.5,.525,.3,[[-.5,.02],[-.36,-.12],[-.12,.12],[.36,-.38],[.5,-.24],[-.12,.4]])}
+ else if(q.screen=='saved')done(d);
  else if(q.flash){d.col(c);d.disc(.5,.5,.5);d.col('#000');d.text(.5,.5,d.fit('Walk',.72,.36,1),name,1)}
  else{const L=q.times[+q.walk];marks(d,Math.floor(360*(L-q.left)/L),360,c);
-  if(q.clock){const H=(Math.floor(s.min/60)%12||12)+':',M=String(s.min%60).padStart(2,'0'),e=d.fit('00:00',.62,.26);d.col('#fff');d.text(.5-d.width(M,e)/2,.5,e,H);d.col(WALK);d.text(.5+d.width(H,e)/2,.5,e,M)}
-  else if(q.page==1){number(q.km.toFixed(2));word('km','#aaa')}else if(q.page==2){number(''+s.hr);const y=.745,z=.15;d.col(s.hr>LIMIT?'#f00':'#0a0');d.disc(.5-.235*z,y-.17*z,.27*z);d.disc(.5+.235*z,y-.17*z,.27*z);d.at(.5,y,z,[[-.3,-.17],[.3,-.17],[.465,-.03],[0,.5],[-.465,-.03]])}else if(q.page==3){number(time(q.t));word('total','#aaa')}
+  if(q.clock)clock(d,s);
+  else if(q.page==1){number(q.km.toFixed(2));word('km','#aaa')}else if(q.page==2){number(''+s.hr);d.col(s.hr>LIMIT?'#f00':'#0a0');full(d,.5,.745,.15)}else if(q.page==3){number(time(q.t));word('total','#aaa')}
   else number(time(q.left),.5,.5,.66,.3)}}
-const VIEWS={home,weather,compass,position,pulse,breathe,run};window.render=(cv,v,s)=>VIEWS[v](dial(cv),s);
-const $=i=>document.getElementById(i),now=new Date(),st={v:'home',hr:72,min:now.getHours()*60+now.getMinutes(),head:30,mark:null,hpa:0,batt:60,ms:0,run:0,beats:[]};
-const T={home:['Time','White: hour. Orange: minutes. Each hand has its number beside it. When all is well, that is all. From a pulse of 100 your own heart comes as a third hand: green, above 120 red. A sign comes when rain, the dark or a change of air pressure is near, or the battery is almost empty.<br>Hold the top: Tactical. Hold the middle: Pulse. Hold the bottom: Weather.'],
- weather:['Weather','The white hand is now, the marks ahead of it are the next 12 hours. Thick blue: rain. Thin orange: sun. Nothing: clouds or night. In the ring: temperature and air pressure. The small arrow says that it changes; the ring turns blue when it falls fast, orange when it rises fast. Hold to return.'],
- pulse:['Pulse','For another person. Count the beats in your head and multiply when the screen turns yellow. Or press START on every beat: a lamp comes on for each press, and the fourth one brings their heart with its rate. It beats like your presses, so you can compare it with the pulse under your finger. Yellow is always the other person.'],
+const VIEWS={home,weather,compass,way:compass,position,pulse,cpr,breathe,run,timed};window.render=(cv,v,s)=>VIEWS[v](dial(cv),s);
+const $=i=>document.getElementById(i),now=new Date(),st={v:'home',hr:72,min:now.getHours()*60+now.getMinutes(),head:30,mark:null,hpa:0,batt:60,ms:0,run:0,len:60,beats:[]};
+const T={home:['Time','White: hour. Orange: minutes. Each hand has its number beside it. When all is well, that is all. From a pulse of 100 your own heart comes as a third hand: green, above 120 red. A sign comes when rain, the dark or a change of air pressure is near, or the battery is almost empty. A green ring: your stress is high, breathe.<br>Hold the top: Tactical. Hold the middle: Pulse. Hold the bottom: Weather.'],
+ weather:['Weather','The white hand is now, the marks ahead of it are the next 12 hours. Thick blue: rain. Thin orange: sun. Nothing: clouds or night. In the ring: temperature and air pressure. Blue temperature: frost now or in these hours. The small arrow says that the pressure changes; the ring turns blue when it falls fast, orange when it rises fast. Hold to return.'],
+ pulse:['Pulse','For another person. Count the beats in your head and multiply when the screen turns yellow. Or press START on every beat: the fourth press brings their heart with its rate.<br>UP: a timer of 15 minutes, again: 20, again: 1. It goes on in the other tools. Here it runs 30 times faster.<br>BACK during a long timer: time of day. Again: end.<br>When it is over: START begins again, BACK leads to where you were.'],
+ cpr:['CPR','The watch taps 110 times a minute. The marks are what is left of 2 minutes, here 10 times faster. Two arrows: change over.<br>START: 2 minutes again.<br>BACK: time of day. Again: end.'],
  breathe:['Breathe','In while the ring grows, out while it shrinks. Red: your heart is above 120. Green: calm. START begins with a breath in.'],
- compass:['Tactical','White: the direction you aim at, and its number. Blue: where the wind comes from, and its speed. Red: north. START marks this direction in green; the ring and all marks turn green when you face it again.'],
- position:['Position','Latitude above, longitude below. START measures again.'],
+ compass:['Tactical','White: the direction you aim at, and its number. Blue: where the wind comes from, and its speed. Red: north.<br>START marks this direction. Turn away with the slider: the arrow leads you back. All green: you face it again.'],
+ position:['Position','Latitude above, longitude below.<br>START (+): save this place.<br>UP (arrow): the way back to it.'],
+ way:['Way back','The arrow says where to turn, the number how far it is. All green: straight on. A tick: you are there. Turn with the slider. Here you are 350 m away and walk fast.<br>START or UP: the position again.'],
  run:['Run',{set:'First the time to run, then the time to walk.<br>UP: longer. DOWN: shorter.<br>START: next, then go.',run:'Green: run. Orange: walk. The marks at the edge are the time left. Here it goes 10 times faster.<br>UP, DOWN: another number.<br>START: pause. BACK: time of day.<br>Hold UP: new times.',pause:'Distance and time.<br>START: go on. BACK: end.',end:'BACK: end and save.<br>START: go on.',saved:'Saved.'}]};
-const NAME={home:'Time',weather:'Weather',pulse:'Pulse',breathe:'Breathe',compass:'Tactical',position:'Position',run:'Run'},LOOP=['pulse','breathe','compass','position'];
+const NAME={home:'Time',weather:'Weather',pulse:'Pulse',cpr:'CPR',breathe:'Breathe',position:'Position',compass:'Tactical',run:'Run'},LOOP=['pulse','cpr','breathe','position','compass'];
 $('t').value=st.min;Object.keys(NAME).forEach(v=>{const b=document.createElement('button');b.textContent=NAME[v];b.onclick=()=>go(v);b.id='b-'+v;$('nav').append(b)});
-function count(){st.run=performance.now();st.ms=0;st.beats=[];st.rate=0}
-function go(v,start){st.v=v;st.run=0;st.ms=0;st.beats=[];st.rate=0;st.since=performance.now();st.fix=false;if(v=='run')st.q={screen:'set',times:[240,60],draft:[240,60],walk:false,page:0,t:0,from:0,km:0};if(start)count();draw()}
+// Pulse: one minute, or a timer of 15 or 20 (len, seconds), which goes on in the other tools and comes to the front when it is over. before: where you were then. choosing: when the sign beside UP came.
+const LENGTHS=[60,900,1200],SPEED=30,long=()=>st.run&&st.len>60,CHOOSE=5000;
+function count(len=60){const t=performance.now();st.len=len;st.run=st.choosing=t;st.ms=0;st.beats=[];st.rate=0}
+function longer(){const t=performance.now();if(!st.run&&st.len>60&&st.ms){st.ms=0;st.beats=[];st.rate=0;return}if(st.run&&t-st.choosing>CHOOSE){st.choosing=t;return}count(LENGTHS[(LENGTHS.indexOf(st.len)+1)%3])}
+function go(v,start){const t=performance.now(),tool=LOOP.includes(v)||v=='way';if(!(tool&&(long()||(v=='pulse'&&st.v=='cpr'&&st.len>60&&st.ms)))){st.run=0;st.ms=0;st.len=60}if(!tool)st.mark=null;st.v=v;st.beats=[];st.rate=0;st.since=t;st.clock=0;st.fix=v=='position'&&t-(st.fixAt||-1e9)<10000;st.ask=st.done=st.saving=0;st.dist=v=='way'?(st.before&&st.dist)||350:null;st.before=st.over=0;
+ if(v=='run')st.q={screen:'set',times:[240,60],draft:[240,60],walk:false,page:0,t:0,from:0,km:0};if(start)count();draw()}
 function beat(){const t=performance.now(),b=st.beats,l=b[b.length-1];if(l&&t-l<250)return;if(l&&t-l>10000){b.length=0;st.rate=0}b.push(t);if(b.length>8)b.shift();
  if(b.length>3){const g=b.slice(1).map((x,i)=>x-b[i]).sort((x,y)=>x-y),n=g.length;st.gap=(g[(n-1)>>1]+g[n>>1])/2;st.rate=Math.round(60000/st.gap)}}
 // Their heart beats a third of the time, for ten seconds after the last press.
@@ -178,21 +210,37 @@ function runKey(k){const q=st.q,now=performance.now(),step=t=>(k=='UP'?STEPS.fin
 function runTime(){const q=st.q,now=performance.now();q.gps=now-st.since>4000;if(q.screen=='saved'&&now-q.changed>3000){go('home');return false}if(q.screen!='run')return true;
  const s=(now-q.last)/100;q.last=now;q.t+=s;q.km+=s*(q.walk?.0015:.003);const c=(q.t-q.from)%(q.times[0]+q.times[1]),w=c>=q.times[0];if(w!=q.walk){q.walk=w;q.changed=now}
  q.left=Math.ceil((w?q.times[1]:0)+q.times[0]-c);q.flash=now-q.changed<1500;if(q.clock&&now-q.clock>6000)q.clock=0;return true}
-function key(k){if(st.v=='run'){runKey(k);return}const i=LOOP.indexOf(st.v);if(k=='BACK'){go('home');return}if(i<0)return;
- if(k=='UP')go(LOOP[(i+3)%4]);else if(k=='DOWN')go(LOOP[(i+1)%4]);
- else if(st.v=='pulse'){const l=st.beats[st.beats.length-1];st.run||(l&&performance.now()-l<10000)?beat():count()}else if(st.v=='compass')st.mark=st.mark==null?st.head:null;else st.since=performance.now(),st.fix=false;draw()}
+// Position: START saves, after a question when there is an old place.
+function save(){const t=performance.now();if(st.place&&!st.ask){st.ask=t;return}st.ask=0;if(st.fix){st.place=1;st.done=t;st.saving=0}else st.saving=1}
+function key(k){if(st.v=='run'){runKey(k);return}const i=LOOP.indexOf(st.v=='way'?'position':st.v),t=performance.now();
+ if(st.ask){k=='START'?save():st.ask=0;draw();return}
+ if(k=='BACK'){if((long()||st.v=='cpr')&&!st.clock){st.clock=t;draw()}else go(st.before||'home');return}if(i<0)return;
+ const clock=st.clock;st.clock=0;if(clock&&k!='START'){draw();return}
+ if(k=='DOWN')go(LOOP[(i+1)%5]);
+ else if(st.v=='way')go('position');
+ else if(st.v=='pulse'){if(k=='UP')longer();else{const l=st.beats[st.beats.length-1];st.run||(l&&t-l<10000)?beat():count(st.len)}}
+ else if(k=='UP'){if(st.v!='position')go(LOOP[(i+4)%5]);else if(st.place)go('way')}
+ else if(st.v=='compass')st.mark=st.mark==null?st.head:null;else if(st.v!='position')st.since=t;else save();draw()}
 ['UP','DOWN','START','BACK'].forEach(k=>{const b=document.createElement('button');b.textContent=k;b.id='k-'+k;let wait;if(k=='UP'){b.onpointerdown=()=>{if(st.v!='run'){key(k);return}wait=setTimeout(()=>{wait=0;key('MENU')},600)};b.onpointerup=()=>{if(wait){clearTimeout(wait);wait=0;key(k)}};b.onpointerleave=()=>{clearTimeout(wait);wait=0}}else b.onpointerdown=()=>key(k);$('keys').append(b)});
-let frame=0;function draw(){cancelAnimationFrame(frame);if(st.v=='run'&&!runTime())return;const t=performance.now()-st.since;if(st.run){st.ms=performance.now()-st.run;if(st.ms>=60000){st.ms=60000;st.run=0}}
- st.taps=st.beats.length;st.phase=t;const alive=beats();if(st.v=='position'){st.step=Math.floor(t/200);st.quality=Math.min(2,Math.floor(t/1000));st.fix=t>3500}
- render($('c'),st.v,st);$('title').textContent=T[st.v][0];$('help').innerHTML=st.v=='run'?T.run[1][st.q.screen]:T[st.v][1];$('hrv').textContent=st.hr;$('pv').textContent=st.hpa;
- $('tv').textContent=Math.floor(st.min/60)+':'+String(st.min%60).padStart(2,'0');Object.keys(NAME).forEach(v=>$('b-'+v).setAttribute('aria-pressed',v==st.v));if(st.run||alive||st.v=='breathe'||st.v=='run'||(st.v=='position'&&!st.fix))frame=requestAnimationFrame(draw)}
+let frame=0;function draw(){cancelAnimationFrame(frame);if(st.v=='run'&&!runTime())return;const now=performance.now(),t=now-st.since,big=st.len>60;
+ if(st.run){st.ms=(now-st.run)*(big?SPEED:1);if(st.ms>=st.len*1000){st.ms=st.len*1000;st.run=st.clock=0;if(big&&st.v=='cpr')st.over=now;else if(big&&st.v!='pulse'){st.before=st.v;st.v='pulse';st.beats=[];st.rate=0}}}
+ if(big&&st.beats.length&&now-st.beats[st.beats.length-1]>30000){st.beats=[];st.rate=0}if(st.clock&&now-st.clock>6000)st.clock=0;
+ st.choose=st.run&&now-st.choosing<(big?CHOOSE:15000);st.taps=st.beats.length;st.phase=t;const alive=beats();
+ if(st.v=='position'){st.step=Math.floor(t/200);st.quality=Math.min(2,Math.floor(t/1000));if(t>3500)st.fix=true;if(st.fix)st.fixAt=st.fixAt&&now-st.fixAt<10000?st.fixAt:now;if(st.fix&&st.saving){st.saving=0;st.place=1;st.done=now}if(st.ask&&now-st.ask>10000)st.ask=0;if(st.done&&now-st.done>2500)st.done=0}
+ if(st.v=='cpr'){const q=t/100;st.sec=q%120;st.swap=q>=120&&q%120<25;st.beat=t%545<218}
+ {const aim=st.v=='way'?40:st.mark,k=aim==null?0:((aim-st.head+540)%360)-180;if(Math.abs(k)<160||st.right==null)st.right=k>0}
+ // On the way back you walk while you face the place.
+ if(st.v=='way'){const k=((40-st.head+540)%360)-180;if(Math.abs(k)<=8)st.dist=Math.max(0,st.dist-(now-(st.last||now))/60);st.done=st.dist<15}st.last=now;
+ const step=st.dist<100?5:10,S=st.v=='way'?{...st,mark:40,dist:Math.round(st.dist/step)*step}:st,view=st.clock?'timed':st.v=='way'&&st.done?'position':st.over&&now-st.over<5000?'pulse':st.v;
+ render($('c'),view,S);$('title').textContent=T[st.v][0];$('help').innerHTML=st.v=='run'?T.run[1][st.q.screen]:T[st.v][1];$('hrv').textContent=st.hr;$('pv').textContent=st.hpa;
+ $('wrist').hidden=st.v!='compass'&&st.v!='way';$('tv').textContent=Math.floor(st.min/60)+':'+String(st.min%60).padStart(2,'0');Object.keys(NAME).forEach(v=>$('b-'+v).setAttribute('aria-pressed',v==st.v||(v=='position'&&st.v=='way')));if(st.run||alive||st.clock||st.ask||st.done||['breathe','run','cpr','way'].includes(st.v)||(st.v=='position'&&!st.fix))frame=requestAnimationFrame(draw)}
 let hold,held;$('c').oncontextmenu=e=>e.preventDefault();
 $('c').onpointerdown=e=>{const r=$('c').getBoundingClientRect(),y=(e.clientY-r.top)/r.height;held=0;
- hold=setTimeout(()=>{held=1;if(st.run||st.v=='run')return;st.v!='home'?go('home'):y<.35?go('compass'):y>.65?go('weather'):go('pulse',1)},500)};
+ hold=setTimeout(()=>{held=1;if(st.run||st.v=='run'||st.v=='cpr')return;st.v!='home'?go('home'):y<.35?go('compass'):y>.65?go('weather'):go('pulse',1)},500)};
 $('c').onpointerleave=$('c').onpointercancel=()=>clearTimeout(hold);
 $('c').onpointerup=()=>{clearTimeout(hold);if(!held&&st.v=='pulse'&&!st.run&&!st.ms){count();draw()}};
 const home1=()=>{if(st.v!='home')go('home');else draw()};
 $('hr').oninput=e=>{st.hr=+e.target.value;st.v=='breathe'||st.v=='run'?draw():home1()};$('t').oninput=e=>{st.min=+e.target.value;st.v=='run'?draw():home1()};$('hp').oninput=e=>{st.hpa=+e.target.value;st.v=='weather'?draw():home1()};
-$('rn').onchange=e=>{st.rain=e.target.checked;st.v=='weather'?draw():home1()};$('bt').onchange=e=>{st.batt=e.target.checked?8:60;home1()};$('hd').oninput=e=>{st.head=+e.target.value;if(st.v!='compass')go('compass');else draw()};
+$('rn').onchange=e=>{st.rain=e.target.checked;st.v=='weather'?draw():home1()};$('fr').onchange=e=>{st.frost=e.target.checked;st.v=='weather'?draw():go('weather')};$('sr').onchange=e=>{st.stress=e.target.checked;home1()};$('bt').onchange=e=>{st.batt=e.target.checked?8:60;home1()};$('hd').oninput=e=>{st.head=+e.target.value;if(st.v!='compass'&&st.v!='way')go('compass');else draw()};
 Promise.all([document.fonts.load('700 20px RC'),document.fonts.load('400 20px RC')]).then(()=>go('home'),()=>go('home'));
 </script></html>
