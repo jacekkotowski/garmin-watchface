@@ -3,12 +3,11 @@ import Toybox.Lang;
 import Toybox.WatchUi;
 
 class CalmToolsApp extends Application.AppBase {
-    // Complication ids from resources/complications/complications.xml.
+    // Complication ids from resources/complications/complications.xml. The other
+    // one opens the pulse count, which is also what every other way in does.
     private const TACTICAL_ID = 0;
-    private const HEALTH_ID = 1;
 
-    private var _openTactical as Boolean = false;
-    private var _startCount as Boolean = false;
+    private var _tool as Tools.Tool = Tools.PULSE;
 
     function initialize() {
         AppBase.initialize();
@@ -17,19 +16,15 @@ class CalmToolsApp extends Application.AppBase {
     function onStart(state as Dictionary?) as Void {
         if (state != null) {
             var id = state[:launchedFromComplication];
-            if (id instanceof Number) {
-                _openTactical = id == TACTICAL_ID;
-                _startCount = id == HEALTH_ID;
+            if (id instanceof Number && id == TACTICAL_ID) {
+                _tool = Tools.TACTICAL;
             }
         }
     }
 
-    // Opened from the app list, Health comes first: it is the urgent one.
+    // The pulse count comes first and starts at once: it is the urgent one, and with
+    // Calm Tools on top of the app list two presses of START are enough.
     function getInitialView() as [Views] or [Views, InputDelegates] {
-        if (_openTactical) {
-            return [new TacticalView(), new TacticalDelegate()];
-        }
-        var health = new HealthView(_startCount);
-        return [health, new HealthDelegate(health)];
+        return Tools.open(_tool, true);
     }
 }

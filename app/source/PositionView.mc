@@ -1,127 +1,102 @@
-import Toybox.Activity;
 import Toybox.Graphics;
 import Toybox.Lang;
-import Toybox.Math;
 import Toybox.Position;
 import Toybox.System;
-import Toybox.Weather;
 import Toybox.WatchUi;
 
-// What you look up once: temperature, pressure and position, in large print.
+// Where am I: two numbers, as large as they fit, to read out over the phone.
 // GPS runs only until the first usable fix. START measures again.
-class PositionView extends WatchUi.View {
-    private var _degrees as Array<Double>?;
-    private var _fixedAt as Number = 0;
+class PositionView extends ToolView {
+    private const GRAY = 0xAAAAAA;
     private const FRESH_MS = 120000;
 
+    private var _searching as Boolean = false;
+    private var _quality as Number = 0; // 0 = nothing, 4 = good
+
     function initialize() {
-        View.initialize();
+        ToolView.initialize(1000);
     }
 
     function onShow() as Void {
+        ToolView.onShow();
         // An old position could be from somewhere else.
-        if (_degrees == null || System.getTimer() - _fixedAt > FRESH_MS) {
+        if (Tools.position == null || System.getTimer() - Tools.measuredAt > FRESH_MS) {
             measure();
         }
     }
 
     function onHide() as Void {
+        ToolView.onHide();
         stop();
     }
 
     function measure() as Void {
-        _degrees = null;
+        Tools.position = null;
+        _quality = 0;
+        _searching = true;
         Position.enableLocationEvents(Position.LOCATION_CONTINUOUS, method(:onPosition));
         WatchUi.requestUpdate();
     }
 
     private function stop() as Void {
+        _searching = false;
         Position.enableLocationEvents(Position.LOCATION_DISABLE, method(:onPosition));
     }
 
     // Old and poor positions are passed over: better none than a wrong one.
     function onPosition(info as Position.Info) as Void {
         var location = info.position;
-        if (_degrees != null || location == null || info.accuracy < Position.QUALITY_USABLE) {
+        _quality = info.accuracy as Number;
+        if (!_searching || location == null || info.accuracy < Position.QUALITY_USABLE) {
             return;
         }
         stop();
-        _degrees = location.toDegrees();
-        _fixedAt = System.getTimer();
+        Tools.position = location.toDegrees();
+        Tools.measuredAt = System.getTimer();
+        Tools.buzz(100, 300);
         WatchUi.requestUpdate();
     }
 
     function onUpdate(dc as Dc) as Void {
         Dial.clear(dc);
-        drawAir(dc);
-        var degrees = _degrees;
+        var degrees = Tools.position;
         if (degrees == null) {
-            Dial.color(dc, 0xFFAA00);
-            Dial.text(dc, 0.5, 0.65, Dial.fitText(dc, "GPS search", 0.72, 0.13), "GPS search");
+            drawSearch(dc);
             return;
         }
-        var font = Dial.fitText(dc, "100.0000° W", 0.78, 0.13);
+        var latitude = degrees[0].abs().format("%.4f");
+        var longitude = degrees[1].abs().format("%.4f");
+        // Letters where the round screen is narrow, digits where it is wide.
+        var letters = Dial.fitText(dc, "W", 0.30, 0.13, Dial.REGULAR);
+        Dial.color(dc, GRAY);
+        Dial.text(dc, 0.5, 0.14, letters, degrees[0] < 0 ? "S" : "N");
+        Dial.text(dc, 0.5, 0.86, letters, degrees[1] < 0 ? "W" : "E");
+        // Four decimals are about 11 meters.
         Dial.color(dc, Graphics.COLOR_WHITE);
-        Dial.text(dc, 0.5, 0.58, font, coordinate(degrees[0], "N", "S"));
-        Dial.text(dc, 0.5, 0.74, font, coordinate(degrees[1], "E", "W"));
+        var longer = longitude.length() > latitude.length() ? longitude : latitude;
+        var digits = Dial.fitText(dc, longer, 0.86, 0.18, Dial.REGULAR);
+        Dial.text(dc, 0.5, 0.365, digits, latitude);
+        Dial.text(dc, 0.5, 0.635, digits, longitude);
     }
 
-    // Temperature from the weather service, because the sensor in the watch
-    // is warmed by the wrist. Pressure is the real pressure at this spot, as
-    // needed for ballistics, not the value corrected to sea level.
-    private function drawAir(dc as Dc) as Void {
-        var conditions = Weather.getCurrentConditions();
-        var celsius = conditions == null ? null : conditions.temperature;
-        var font = Dial.fitText(dc, "1000 hPa", 0.60, 0.13);
-        var temperature = "--";
-        if (celsius != null) {
-            var fahrenheit = System.getDeviceSettings().temperatureUnits == System.UNIT_STATUTE;
-            var value = celsius.toFloat();
-            if (fahrenheit) {
-                value = value * 1.8 + 32;
-            }
-            temperature = Math.round(value).toNumber() + (fahrenheit ? "°F" : "°C");
-        }
-        var pascals = stationPressure();
-        var pressure = "-- hPa";
-        if (pascals != null) {
-            pressure = (pascals / 100).format("%.0f") + " hPa";
-        }
-
-        Dial.color(dc, Graphics.COLOR_LT_GRAY);
-        Dial.text(dc, 0.5, 0.21, font, temperature);
-        Dial.text(dc, 0.5, 0.37, font, pressure);
-    }
-
-    // Pascals, null without a barometer.
-    private function stationPressure() as Float? {
-        var activity = Activity.getActivityInfo();
-        if (activity == null) {
-            return null;
-        }
-        return activity.ambientPressure;
-    }
-
-    // Four decimals are about 11 meters.
-    private function coordinate(value as Double, positive as String, negative as String) as String {
-        return value.abs().format("%.4f") + "° " + (value < 0 ? negative : positive);
+    // The arc moves as long as GPS is working, and grows with the signal.
+    private function drawSearch(dc as Dc) as Void {
+        Dial.color(dc, 0xFFAA00);
+        Dial.text(dc, 0.5, 0.5, Dial.fitText(dc, "GPS", 0.60, 0.22, Dial.REGULAR), "GPS");
+        var angle = System.getTimer() / 1000 % 12 * 30;
+        Dial.band(dc, angle, angle + 30 + _quality * 80, 0.44, 0.50);
     }
 }
 
-// BACK returns to Tactical, a hold to the watch face.
 class PositionDelegate extends ToolDelegate {
     private var _view as PositionView;
 
     function initialize(view as PositionView) {
-        ToolDelegate.initialize();
+        ToolDelegate.initialize(Tools.POSITION);
         _view = view;
     }
 
-    function onKey(keyEvent as KeyEvent) as Boolean {
-        if (keyEvent.getKey() == WatchUi.KEY_ENTER) {
-            _view.measure();
-            return true;
-        }
-        return ToolDelegate.onKey(keyEvent);
+    function act() as Void {
+        _view.measure();
     }
 }

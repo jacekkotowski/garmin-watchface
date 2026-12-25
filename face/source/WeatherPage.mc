@@ -1,13 +1,17 @@
+import Toybox.Activity;
 import Toybox.Graphics;
 import Toybox.Lang;
 import Toybox.System;
 import Toybox.Time;
 import Toybox.Weather;
 
-// Temperature now, the next change in the sky, and the pressure trend. Around
-// them the next 12 hours as colored blocks, each at its own place on the clock.
+// The next 12 hours as colored blocks, each at its own place on the clock, around
+// two numbers: the temperature and the air pressure. No words: colors can be read
+// without glasses. The numbers are also what a ballistic app asks for.
 class WeatherPage {
     private enum Sky { CLEAR, CLOUD, RAIN, SNOW, STORM, FOG }
+
+    private const NIGHT_COLOR = 0x555555;
 
     private var _pressure as PressureTrend;
 
@@ -16,32 +20,28 @@ class WeatherPage {
     }
 
     function draw(dc as Dc) as Void {
-        drawHours(dc);
-
-        var now = Weather.getCurrentConditions();
+        var now = WeatherNow.read();
         var temperature = now == null ? null : now.temperature;
         if (now == null || temperature == null) {
-            Dial.color(dc, Graphics.COLOR_WHITE);
-            Dial.text(dc, 0.5, 0.42, Dial.fitText(dc, "No weather", 0.70, 0.10), "No weather");
-            Dial.text(dc, 0.5, 0.58, Dial.fitText(dc, "Open phone app", 0.70, 0.10), "Open phone app");
-            return;
+            // Nothing usable from the phone. The barometer still works.
+            Dial.color(dc, Graphics.COLOR_LT_GRAY);
+            Dial.text(dc, 0.5, 0.38, Dial.fitText(dc, "No phone", 0.76, 0.15, Dial.REGULAR), "No phone");
+        } else {
+            drawHours(dc, skyOf(now.condition));
+            drawTemperature(dc, temperature);
         }
-
-        var sky = skyOf(now.condition);
-        drawTemperature(dc, temperature);
-        drawNextChange(dc, sky);
         drawPressure(dc);
     }
 
-    // Rain, snow or a storm that starts within three hours, as text and color
-    // for the time screen. Null when there is nothing to warn about.
-    function warning() as [String, Number]? {
-        var conditions = Weather.getCurrentConditions();
+    // Rain, snow or a storm that starts within three hours: its symbol and the
+    // seconds until then. Null when there is nothing to warn about.
+    function warning() as [Symbols.Symbol, Number]? {
         var hours = Weather.getHourlyForecast();
-        if (conditions == null || hours == null) {
+        if (hours == null) {
             return null;
         }
-        var current = skyOf(conditions.condition);
+        var present = WeatherNow.read();
+        var current = skyOf(present == null ? null : present.condition);
         var wet = current == RAIN || current == SNOW || current == STORM;
         var now = Time.now().value();
         for (var i = 0; i < hours.size(); i++) {
@@ -52,54 +52,40 @@ class WeatherPage {
             var sky = skyOf(hours[i].condition);
             // Already wet: only a coming storm is news.
             if ((sky == STORM && current != STORM) || (!wet && (sky == RAIN || sky == SNOW))) {
-                var hour = Time.Gregorian.info(at, Time.FORMAT_SHORT).hour;
-                return [nameOf(sky) + " " + hourLabel(hour), colorOf(sky)] as [String, Number];
+                var symbol = sky == STORM ? Symbols.STORM : (sky == SNOW ? Symbols.SNOW : Symbols.RAIN);
+                return [symbol, at.value() - now] as [Symbols.Symbol, Number];
             }
         }
         return null;
     }
 
-    // For example "Rain 13h": the first hour that differs from now.
-    private function drawNextChange(dc as Dc, current as Sky) as Void {
-        var label = "No change";
-        var color = Graphics.COLOR_WHITE as Number;
-        var hours = Weather.getHourlyForecast();
-        if (hours == null) {
+    // The real pressure at this spot, as needed for ballistics, not the value
+    // corrected to sea level. The arrow shows where it has gone in three hours.
+    private function drawPressure(dc as Dc) as Void {
+        var pascals = stationPressure();
+        if (pascals == null) {
             return;
         }
-        var now = Time.now().value();
-        for (var i = 0; i < hours.size(); i++) {
-            var at = hours[i].forecastTime;
-            var sky = skyOf(hours[i].condition);
-            if (at != null && at.value() > now && at.value() <= now + 11 * 3600 && sky != current) {
-                label = nameOf(sky) + " " + hourLabel(Time.Gregorian.info(at, Time.FORMAT_SHORT).hour);
-                color = colorOf(sky);
-                break;
-            }
-        }
-        Dial.color(dc, color);
-        Dial.text(dc, 0.5, 0.615, Dial.fitText(dc, label, 0.70, 0.11), label);
-    }
-
-    private function hourLabel(hour as Number) as String {
-        if (System.getDeviceSettings().is24Hour) {
-            return hour + "h";
-        }
-        return (hour % 12 == 0 ? 12 : hour % 12) + (hour < 12 ? "am" : "pm");
-    }
-
-    private function drawPressure(dc as Dc) as Void {
+        var label = (pascals / 100).format("%.0f");
+        var font = Dial.fitNumber(dc, label, 0.40, 0.16, Dial.REGULAR);
         var change = _pressure.delta();
-        var font = Dial.fitText(dc, "10 hPa", 0.42, 0.095);
+        var moving = change != null && change.abs() >= _pressure.STEADY_HPA;
         Dial.color(dc, Graphics.COLOR_WHITE);
-        if (change == null) {
-            Dial.text(dc, 0.5, 0.77, font, "-- hPa");
-        } else if (change.abs() < _pressure.STEADY_HPA) {
-            Dial.text(dc, 0.5, 0.77, font, "Steady");
-        } else {
-            Dial.text(dc, 0.56, 0.77, font, change.abs().format("%.0f") + " hPa");
-            _pressure.drawArrow(dc, dc.getWidth() * 0.34, dc.getHeight() * 0.77, dc.getWidth() * 0.05);
+        Dial.text(dc, moving ? 0.58 : 0.5, 0.70, font, label);
+        if (moving) {
+            var w = dc.getWidth();
+            _pressure.drawArrow(dc, w * 0.49 - dc.getTextWidthInPixels(label, font) / 2,
+                dc.getHeight() * 0.70, w * 0.14);
         }
+    }
+
+    // Pascals, null without a barometer.
+    private function stationPressure() as Float? {
+        var activity = Activity.getActivityInfo();
+        if (activity != null && activity.ambientPressure != null) {
+            return activity.ambientPressure;
+        }
+        return null;
     }
 
     // Forecast for each clock position (0 = 12 o'clock) over exactly 12 hours,
@@ -128,19 +114,32 @@ class WeatherPage {
         return (value + (value < 0 ? -0.5 : 0.5)).toNumber();
     }
 
-    private function drawHours(dc as Dc) as Void {
+    // The block of the present hour is wider. Dry hours after dark are dark gray,
+    // so the edge also shows how long the daylight lasts.
+    private function drawHours(dc as Dc, current as Sky) as Void {
         var skies = hourSkies();
+        var hour = System.getClockTime().hour;
+        skies[hour % 12] = current;
+        var sunrise = Daylight.sunrise();
+        var sunset = Daylight.sunset();
         for (var i = 0; i < 12; i++) {
-            var sky = skies[i];
-            if (sky != null) {
-                Dial.color(dc, colorOf(sky));
-                Dial.band(dc, i * 30 - 13, i * 30 + 13, 0.43, 0.50);
+            var at = (hour + i) % 24;
+            var angle = at % 12 * 30;
+            var sky = skies[at % 12];
+            if (sky == null) {
+                continue;
+            }
+            var middle = at * 3600 + 1800;
+            var dark = sunrise != null && sunset != null && (middle < sunrise || middle > sunset);
+            Dial.color(dc, dark && (sky == CLEAR || sky == CLOUD) ? NIGHT_COLOR : colorOf(sky));
+            var inner = i == 0 ? 0.35 : 0.42;
+            Dial.band(dc, angle - 13, angle + 13, inner, 0.50);
+            if (sky == FOG) {
+                // Hollow, like something you cannot quite see.
+                Dial.color(dc, Graphics.COLOR_BLACK);
+                Dial.band(dc, angle - 13, angle + 13, inner + 0.025, 0.475);
             }
         }
-        // White pointer: the hour it is now.
-        var clock = System.getClockTime();
-        Dial.color(dc, Graphics.COLOR_WHITE);
-        Dial.wedge(dc, (clock.hour % 12) * 30 + clock.min * 0.5, 0.42, 0.36, 6);
     }
 
     // The degree and minus signs are drawn by hand because number fonts are
@@ -148,29 +147,18 @@ class WeatherPage {
     private function drawTemperature(dc as Dc, celsius as Numeric) as Void {
         var degrees = localDegrees(celsius);
         var label = degrees.abs().toString();
-        var font = Dial.fitNumber(dc, label, 0.54, 0.26);
+        var font = Dial.fitNumber(dc, label, 0.50, 0.29, Dial.REGULAR);
         var w = dc.getWidth();
         var half = dc.getTextWidthInPixels(label, font) / 2;
-        var y = dc.getHeight() * 0.36;
+        var y = dc.getHeight() * 0.38;
 
         Dial.color(dc, Graphics.COLOR_WHITE);
         dc.drawText(w / 2, y, font, label, Dial.CENTERED);
         dc.setPenWidth(w / 60);
-        dc.drawCircle(w / 2 + half + w * 0.045, y - w * 0.10, w * 0.028);
+        dc.drawCircle(w / 2 + half + w * 0.045, y - w * 0.115, w * 0.028);
         dc.setPenWidth(1);
         if (degrees < 0) {
             dc.fillRectangle(w / 2 - half - w * 0.10, y - w * 0.015, w * 0.08, w * 0.03);
-        }
-    }
-
-    private function nameOf(sky as Sky) as String {
-        switch (sky) {
-            case CLEAR: return "Clear";
-            case RAIN: return "Rain";
-            case SNOW: return "Snow";
-            case STORM: return "Storm";
-            case FOG: return "Fog";
-            default: return "Cloud";
         }
     }
 
@@ -180,7 +168,6 @@ class WeatherPage {
             case RAIN: return 0x00AAFF;
             case SNOW: return 0xFFFFFF;
             case STORM: return 0xFF00AA;
-            case FOG: return 0x555555;
             default: return 0xAAAAAA;
         }
     }

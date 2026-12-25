@@ -6,7 +6,7 @@ You need: a computer, your phone with the **Connect IQ** app, and your Garmin lo
 Use the **same Garmin account** everywhere.
 
 There are **two** uploads: **Calm Dial** (the watch face) and **Calm Tools**
-(Tactical and the pulse timer). The face needs both.
+(pulse, breathing, compass and position). The face needs both.
 
 ---
 
@@ -73,16 +73,17 @@ Title: **Calm Dial (beta)** · Icon: `icon-calm-dial.png` · Pictures: `screen-t
 
 > A calm, large-print watch face. The hour and minutes stand where the hands would
 > point. The third hand shows heart rate: green up to your limit, red above. Hold the
-> bottom for weather. Hold the top for Tactical or the centre for the pulse timer
-> (both need Calm Tools).
+> bottom for weather. Hold the top for the compass or the centre for the pulse timer
+> (both need Calm Tools). A small symbol warns of rain, snow, storm and nightfall.
 
 ### Text for Calm Tools
 
 Title: **Calm Tools (beta)** · Icon: `icon-calm-tools.png` · Pictures: `screen-pulse.png`, `screen-tactical.png`
 
-> Companion to Calm Dial. A 60-second pulse timer with very large seconds, and a
-> compass with bearing, wind, temperature, station pressure and GPS position. A timer only, not a medical
-> device. Wind and temperature are area forecasts, not measurements.
+> Companion to Calm Dial, in very large print. A 60-second pulse timer that also works out
+> the rate when you press START on every beat, slow breathing with vibration, a compass with
+> wind and a direction you can mark, and your GPS position. A timer only, not a medical
+> device. Wind is an area forecast, not a measurement.
 
 If the form asks about personal data: both apps show data on the watch only. They
 send nothing and store nothing.
@@ -117,6 +118,8 @@ A beta says **pending** forever. That is normal.
 | Middle | Pulse seconds, already counting |
 | Bottom | Weather |
 
+Then, in the tools, press DOWN: Pulse, Breathe, Tactical, Position. BACK returns to the time.
+
 To change the heart limit: Connect IQ app on the phone > Calm Dial > **Settings**.
 
 ---
@@ -127,6 +130,7 @@ To change the heart limit: Connect IQ app on the phone > Calm Dial > **Settings*
 | --- | --- |
 | No **Install** button | The phone's Connect IQ app must use the same Garmin account as the upload. |
 | The link does not open the Connect IQ app | Email the link to yourself and open it from the email. If it starts with `apps-developer.garmin.com`, change that to `apps.garmin.com`. |
+| Nothing happens when you hold | Touch is off. Hold **DOWN** and **START** together to switch it on. |
 | Top and middle do not open | Install Calm Tools. Both files must be made with the **same key**. |
 | The export says a device is missing | SDK Manager > Devices > download fēnix 7. |
 | **IQ!** on the watch | The app crashed. Tell Claude which area you held. |

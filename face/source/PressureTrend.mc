@@ -9,7 +9,7 @@ import Toybox.Time;
 // 1 hPa per 8 m, so the trend is only meaningful at a constant altitude.
 class PressureTrend {
     const CHANGE_HPA = 3.0; // From here on, tell the wearer.
-    const STEADY_HPA = 1.0;
+    const STEADY_HPA = 1.0; // Below this there is no arrow at all.
 
     private const PERIOD_S = 3 * 3600;
     private const MIN_SPAN_S = 2 * 3600;
@@ -36,15 +36,18 @@ class PressureTrend {
         return change != null && change.abs() >= CHANGE_HPA;
     }
 
-    // Upright arrow: down in blue for falling, up in yellow for rising.
+    // Down for falling, up for rising. Gray for a slow change; blue like rain or
+    // orange like the sun when it is fast enough to change the weather.
     function drawArrow(dc as Dc, x as Float, y as Float, size as Float) as Void {
         var change = delta();
         if (change == null) {
             return;
         }
-        var s = size * (change < 0 ? 1 : -1);
-        Dial.color(dc, change < 0 ? 0x00AAFF : 0xFFFF00);
-        dc.fillPolygon([[x - size, y - s * 0.8], [x + size, y - s * 0.8], [x, y + s]] as Array<Graphics.Point2D>);
+        var s = change < 0 ? size : -size;
+        Dial.color(dc, !isChanging() ? Graphics.COLOR_LT_GRAY as Number : (change < 0 ? 0x00AAFF : 0xFFAA00));
+        dc.fillPolygon([
+            [x - size * 0.5, y - s * 0.4], [x + size * 0.5, y - s * 0.4], [x, y + s * 0.45]
+        ] as Array<Graphics.Point2D>);
     }
 
     private function read() as Float? {

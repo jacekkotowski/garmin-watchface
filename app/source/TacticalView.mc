@@ -3,58 +3,125 @@ import Toybox.Lang;
 import Toybox.Math;
 import Toybox.Sensor;
 import Toybox.System;
-import Toybox.Timer;
-import Toybox.Weather;
 import Toybox.WatchUi;
 
-// Bearing and wind. The top of the watch is the direction you aim at,
-// and has a fixed white mark. The blue arrow points outward, to where the wind
-// comes from relative to that aim. The red mark is north.
-class TacticalView extends WatchUi.View {
+// Bearing and wind. The top of the watch is the direction you aim at, and has a
+// fixed white mark. The blue arrow points outward, to where the wind comes from
+// relative to that aim; the blue number is its speed. The red mark is north.
+// START marks the present direction in green. When you face it again, the whole
+// edge turns green and the watch vibrates.
+class TacticalView extends ToolView {
     private const WIND_COLOR = 0x00AAFF;
+    private const MARK_COLOR = 0x00AA00;
+    // On course within 3 degrees, lost again beyond 6, so that it does not flicker.
+    private const ON_COURSE = 3;
+    private const OFF_COURSE = 6;
+    private const WARM_UP_MS = 3000; // The compass may need a moment.
+    private const READ_WIND_MS = 60000;
 
-    private var _timer as Timer.Timer = new Timer.Timer();
+    private var _shownAt as Number = 0;
+    private var _heading as Number?;
+    private var _onCourse as Boolean = false;
+    private var _windReadAt as Number = 0;
+    private var _windFrom as Number?;
+    private var _windSpeed as Float?;
 
     function initialize() {
-        View.initialize();
+        ToolView.initialize(200);
     }
 
     function onShow() as Void {
-        _timer.start(method(:onTick), 200, true);
+        _shownAt = System.getTimer();
+        _heading = readHeading();
+        readWind();
+        ToolView.onShow();
     }
 
-    function onHide() as Void {
-        _timer.stop();
-    }
-
-    function onTick() as Void {
+    function toggleMark() as Void {
+        if (Tools.mark == null && _heading == null) {
+            return; // No direction to mark yet.
+        }
+        Tools.mark = Tools.mark == null ? _heading : null;
+        _onCourse = true;
+        Tools.buzz(100, 100);
         WatchUi.requestUpdate();
+    }
+
+    private function readWind() as Void {
+        _windReadAt = System.getTimer();
+        var now = WeatherNow.read();
+        _windFrom = now == null ? null : now.windBearing;
+        _windSpeed = now == null ? null : now.windSpeed;
+    }
+
+    function tick() as Void {
+        if (System.getTimer() - _windReadAt > READ_WIND_MS) {
+            readWind();
+        }
+        _heading = readHeading();
+        var turn = turnToMark();
+        if (turn != null) {
+            if (!_onCourse && turn.abs() <= ON_COURSE) {
+                _onCourse = true;
+                Tools.buzz(100, 200);
+            } else if (turn.abs() > OFF_COURSE) {
+                _onCourse = false;
+            }
+        }
+        WatchUi.requestUpdate();
+    }
+
+    // 0..359, null without a compass.
+    private function readHeading() as Number? {
+        var radians = Sensor.getInfo().heading;
+        if (radians == null) {
+            return null;
+        }
+        var heading = Math.round(Math.toDegrees(radians)).toNumber() % 360;
+        return heading < 0 ? heading + 360 : heading;
+    }
+
+    // Degrees from the aim to the marked direction: -180..179, null without a mark.
+    private function turnToMark() as Number? {
+        var mark = Tools.mark;
+        var heading = _heading;
+        return mark == null || heading == null ? null : (mark - heading + 540) % 360 - 180;
     }
 
     function onUpdate(dc as Dc) as Void {
         Dial.clear(dc);
-        var now = Weather.getCurrentConditions();
-        var radians = Sensor.getInfo().heading;
-
-        Dial.color(dc, Graphics.COLOR_WHITE);
-        if (radians == null) {
-            Dial.text(dc, 0.5, 0.47, Dial.fitText(dc, "No compass", 0.60, 0.14), "No compass");
-        } else {
-            var heading = Math.round(Math.toDegrees(radians)).toNumber() % 360;
-            if (heading < 0) {
-                heading += 360;
-            }
-            Dial.text(dc, 0.5, 0.47, Dial.fitText(dc, "360°", 0.55, 0.21), heading + "°");
-            drawMarks(dc, heading, now == null ? null : now.windBearing);
+        var heading = _heading;
+        if (heading != null) {
+            drawMark(dc);
+            // Three digits, as bearings are spoken.
+            Dial.color(dc, Graphics.COLOR_WHITE);
+            Dial.text(dc, 0.5, 0.45, Dial.fitNumber(dc, "000", 0.56, 0.25, Dial.REGULAR), heading.format("%03d"));
+            drawArrows(dc, heading);
+        } else if (System.getTimer() - _shownAt > WARM_UP_MS) {
+            Dial.color(dc, Graphics.COLOR_LT_GRAY);
+            Dial.text(dc, 0.5, 0.45, Dial.fitText(dc, "No compass", 0.80, 0.16, Dial.REGULAR), "No compass");
         }
+        drawWindSpeed(dc);
+    }
 
-        drawWindSpeed(dc, now == null ? null : now.windSpeed);
+    private function drawMark(dc as Dc) as Void {
+        var turn = turnToMark();
+        if (turn == null) {
+            return;
+        }
+        Dial.color(dc, MARK_COLOR);
+        if (_onCourse) {
+            Dial.band(dc, 0, 360, 0.45, 0.50);
+        } else {
+            Dial.band(dc, turn - 9, turn + 9, 0.42, 0.50);
+        }
     }
 
     // The white mark is narrower than the red one, so both show when aiming north.
-    private function drawMarks(dc as Dc, heading as Number, windFrom as Number?) as Void {
+    private function drawArrows(dc as Dc, heading as Number) as Void {
         Dial.color(dc, Graphics.COLOR_RED);
         Dial.wedge(dc, -heading, 0.50, 0.435, 12);
+        var windFrom = _windFrom;
         if (windFrom != null) {
             Dial.color(dc, WIND_COLOR);
             // Arrowhead with a notched back, so that it reads in one direction only.
@@ -70,47 +137,28 @@ class TacticalView extends WatchUi.View {
         Dial.wedge(dc, 0, 0.50, 0.435, 6);
     }
 
-    private function drawWindSpeed(dc as Dc, speed as Float?) as Void {
-        Dial.color(dc, WIND_COLOR);
+    // In m/s, or mph on a watch set to miles. No unit: it never changes.
+    private function drawWindSpeed(dc as Dc) as Void {
+        var speed = _windSpeed;
         if (speed == null) {
-            Dial.text(dc, 0.5, 0.70, Dial.fitText(dc, "No wind data", 0.42, 0.10), "No wind data");
             return;
         }
         var metric = System.getDeviceSettings().distanceUnits == System.UNIT_METRIC;
         var value = Math.round(metric ? speed : speed * 2.237).toNumber().toString();
-        var unit = metric ? "m/s" : "mph";
-        var valueFont = Dial.fitNumber(dc, value, 0.32, 0.15);
-        var unitFont = Dial.fitText(dc, "mph", 0.18, 0.075);
-
-        // Number and unit side by side, centered as one.
-        var gap = dc.getWidth() * 0.02;
-        var valueWidth = dc.getTextWidthInPixels(value, valueFont);
-        var left = (dc.getWidth() - valueWidth - gap - dc.getTextWidthInPixels(unit, unitFont)) / 2;
-        var justify = Graphics.TEXT_JUSTIFY_LEFT | Graphics.TEXT_JUSTIFY_VCENTER;
-        dc.drawText(left, dc.getHeight() * 0.70, valueFont, value, justify);
-        dc.drawText(left + valueWidth + gap, dc.getHeight() * 0.73, unitFont, unit, justify);
+        Dial.color(dc, WIND_COLOR);
+        Dial.text(dc, 0.5, 0.72, Dial.fitNumber(dc, "00", 0.26, 0.17, Dial.REGULAR), value);
     }
 }
 
 class TacticalDelegate extends ToolDelegate {
-    // Kept, so that a fresh position is still there next time.
-    private var _position as PositionView = new PositionView();
+    private var _view as TacticalView;
 
-    function initialize() {
-        ToolDelegate.initialize();
+    function initialize(view as TacticalView) {
+        ToolDelegate.initialize(Tools.TACTICAL);
+        _view = view;
     }
 
-    // START shows temperature, pressure and GPS position.
-    function onKey(keyEvent as KeyEvent) as Boolean {
-        if (keyEvent.getKey() == WatchUi.KEY_ENTER) {
-            WatchUi.pushView(_position, new PositionDelegate(_position), WatchUi.SLIDE_IMMEDIATE);
-            return true;
-        }
-        return ToolDelegate.onKey(keyEvent);
-    }
-
-    function switchTool() as Void {
-        var health = new HealthView(false);
-        WatchUi.switchToView(health, new HealthDelegate(health), WatchUi.SLIDE_IMMEDIATE);
+    function act() as Void {
+        _view.toggleMark();
     }
 }

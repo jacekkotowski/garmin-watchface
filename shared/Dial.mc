@@ -58,16 +58,18 @@ module Dial {
     // Largest font in which the sample fits: width and capital height are
     // fractions of the screen. Watches with scalable fonts get the exact size,
     // others the nearest smaller built-in font.
-    function fitText(dc as Dc, sample as String, width as Float, capHeight as Float) as Graphics.FontType {
-        var font = scaled(dc, sample, width, capHeight);
+    function fitText(dc as Dc, sample as String, width as Float, capHeight as Float,
+            weight as Weight) as Graphics.FontType {
+        var font = scaled(dc, sample, width, capHeight, weight);
         return font != null ? font : builtIn(dc, [
             Graphics.FONT_LARGE, Graphics.FONT_MEDIUM, Graphics.FONT_SMALL, Graphics.FONT_TINY
         ] as Array<Graphics.FontDefinition>, sample, width, capHeight);
     }
 
     // Same, for digits only: the built-in number fonts have no letters.
-    function fitNumber(dc as Dc, sample as String, width as Float, capHeight as Float) as Graphics.FontType {
-        var font = scaled(dc, sample, width, capHeight);
+    function fitNumber(dc as Dc, sample as String, width as Float, capHeight as Float,
+            weight as Weight) as Graphics.FontType {
+        var font = scaled(dc, sample, width, capHeight, weight);
         return font != null ? font : builtIn(dc, [
             Graphics.FONT_NUMBER_THAI_HOT, Graphics.FONT_NUMBER_HOT,
             Graphics.FONT_NUMBER_MEDIUM, Graphics.FONT_NUMBER_MILD,
@@ -75,33 +77,42 @@ module Dial {
         ] as Array<Graphics.FontDefinition>, sample, width, capHeight);
     }
 
-    const FACE = "RobotoCondensedBold";
+    // For an eye that is out of focus the regular weight is easier to read than
+    // bold: the holes in 0, 6, 8 and 9 stay open. Bold is for the hour, which is
+    // huge, and for black on a bright background.
+    enum Weight { REGULAR, BOLD }
+
     const REFERENCE_SIZE = 100;
-    const CAP_RATIO = 0.71; // Capital height of the face relative to its size.
+    const CAP_RATIO = 0.71; // Capital height of both weights relative to their size.
 
     // Loading a font is slow, so every size is loaded once.
     var fonts as Dictionary<Number, Graphics.VectorFont> = {} as Dictionary<Number, Graphics.VectorFont>;
 
-    function scaled(dc as Dc, sample as String, width as Float, capHeight as Float) as Graphics.VectorFont? {
-        var reference = load(REFERENCE_SIZE);
+    function scaled(dc as Dc, sample as String, width as Float, capHeight as Float,
+            weight as Weight) as Graphics.VectorFont? {
+        var reference = load(REFERENCE_SIZE, weight);
         if (reference == null) {
             return null;
         }
         var byWidth = dc.getWidth() * width * REFERENCE_SIZE / dc.getTextWidthInPixels(sample, reference);
         var byHeight = dc.getHeight() * capHeight / CAP_RATIO;
         var size = (byWidth < byHeight ? byWidth : byHeight).toNumber();
-        return load(size - size % 2);
+        return load(size - size % 2, weight);
     }
 
-    function load(size as Number) as Graphics.VectorFont? {
+    function load(size as Number, weight as Weight) as Graphics.VectorFont? {
         if (!(Graphics has :getVectorFont)) {
             return null;
         }
-        var font = fonts[size];
+        var key = size * 2 + (weight == BOLD ? 1 : 0);
+        var font = fonts[key];
         if (font == null) {
-            font = Graphics.getVectorFont({ :face => FACE, :size => size });
+            font = Graphics.getVectorFont({
+                :face => weight == BOLD ? "RobotoCondensedBold" : "RobotoCondensedRegular",
+                :size => size
+            });
             if (font != null) {
-                fonts[size] = font;
+                fonts[key] = font;
             }
         }
         return font;
