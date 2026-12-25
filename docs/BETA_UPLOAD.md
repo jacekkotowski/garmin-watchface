@@ -5,8 +5,9 @@ Only you can see a beta. For the standard **fēnix 7** (47 mm).
 You need: a computer, your phone with the **Connect IQ** app, and your Garmin login.
 Use the **same Garmin account** everywhere.
 
-There are **two** uploads: **Calm Dial** (the watch face) and **Calm Tools**
-(pulse, breathing, compass and position). The face needs both.
+There are **three** uploads: **Calm Dial** (the watch face), **Calm Tools** (pulse,
+breathing, compass and position) and **Calm Run** (running with walking breaks). The
+face needs Calm Tools. Calm Run works alone: skip it if you do not need it.
 
 ---
 
@@ -36,7 +37,7 @@ https://github.com/jacekkotowski/garmin-watchface/archive/refs/heads/claude/inte
 
 ---
 
-## Part 2. Make the two upload files
+## Part 2. Make the three upload files
 
 **1.** In Visual Studio Code: **File > Open Folder**. Open the folder **face**
 (not the whole project).
@@ -48,7 +49,9 @@ https://github.com/jacekkotowski/garmin-watchface/archive/refs/heads/claude/inte
 
 **4.** Do the same with the folder **app** (open **source > CalmToolsApp.mc**).
 
-Now you have two .iq files. The beta settings are already in the project.
+**5.** And with the folder **run** (open **source > CalmRunApp.mc**).
+
+Now you have three .iq files. The beta settings are already in the project.
 
 ---
 
@@ -65,7 +68,7 @@ box, stop and do not submit.
 **4.** Fill in the form with the text below. Pictures are in the project's **store**
 folder. If Garmin wants another picture size, tell Claude which.
 
-**5.** Submit. Then do it all again with the .iq file made from **app**.
+**5.** Submit. Then do it all again with the .iq files made from **app** and **run**.
 
 ### Text for Calm Dial
 
@@ -85,24 +88,34 @@ Title: **Calm Tools (beta)** · Icon: `icon-calm-tools.png` · Pictures: `screen
 > wind and a direction you can mark, and your GPS position. A timer only, not a medical
 > device. Wind is an area forecast, not a measurement.
 
-If the form asks about personal data: both apps show data on the watch only. They
-send nothing and store nothing.
+### Text for Calm Run
+
+Title: **Calm Run (beta)** · Icon: `icon-calm-run.png` · Pictures: `screen-run-set.png`, `screen-run.png`
+
+> Running with walking breaks, in very large print. Set the time to run and the time to
+> walk with UP and DOWN, then START. Green means run, orange means walk, with a different
+> vibration for each, so you do not have to look. The times can be changed during the run.
+> Records the run with distance and heart rate, and a lap for every part.
+
+If the form asks about personal data: Calm Dial and Calm Tools show data on the watch
+only. They send nothing and store nothing. Calm Run records your position and heart rate
+as a run in your own Garmin Connect, like the watch's own Run app, and nowhere else.
 
 ---
 
 ## Part 4. Install
 
 **1.** If you copied test files by USB before, connect the watch and delete
-**CalmDial.prg** and **CalmTools.prg** from **GARMIN / Apps**. Otherwise you will
-have two of each. The names may have changed on the watch; if you do not see them,
-remove the two apps on the watch itself.
+**CalmDial.prg**, **CalmTools.prg** and **CalmRun.prg** from **GARMIN / Apps**. Otherwise
+you will have two of each. The names may have changed on the watch; if you do not see
+them, remove the apps on the watch itself.
 
 **2.** On your **phone**, open https://apps.garmin.com/developer/dashboard and log in.
 
 **3.** Open **Calm Tools**. If there is a **Download** button, use it. If not, open the
 app's own page; the phone should pass you to the Connect IQ app. Press **Install**.
 
-**4.** Do the same with **Calm Dial**.
+**4.** Do the same with **Calm Dial** and **Calm Run**.
 
 **5.** Sync the watch and choose Calm Dial as your watch face.
 
@@ -120,6 +133,9 @@ A beta says **pending** forever. That is normal.
 
 Then, in the tools, press DOWN: Pulse, Breathe, Tactical, Position. BACK returns to the time.
 
+For Calm Run press START on the time screen and find it in the list. You should see
+**Run 4:00**.
+
 To change the heart limit: Connect IQ app on the phone > Calm Dial > **Settings**.
 
 ---
@@ -131,9 +147,9 @@ To change the heart limit: Connect IQ app on the phone > Calm Dial > **Settings*
 | No **Install** button | The phone's Connect IQ app must use the same Garmin account as the upload. |
 | The link does not open the Connect IQ app | Email the link to yourself and open it from the email. If it starts with `apps-developer.garmin.com`, change that to `apps.garmin.com`. |
 | Nothing happens when you hold | Touch is off. Hold **DOWN** and **START** together to switch it on. |
-| Top and middle do not open | Install Calm Tools. Both files must be made with the **same key**. |
+| Top and middle do not open | Install Calm Tools. It must be made with the **same key** as Calm Dial. |
 | The export says a device is missing | SDK Manager > Devices > download fēnix 7. |
-| **IQ!** on the watch | The app crashed. Tell Claude which area you held. |
+| **IQ!** on the watch | The app crashed. Tell Claude what you pressed or held. |
 
 ---
 

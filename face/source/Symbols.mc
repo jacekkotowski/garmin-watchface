@@ -13,7 +13,7 @@ module Symbols {
             case RAIN:
                 Dial.color(dc, 0x00AAFF);
                 dc.fillCircle(x, y + 0.17 * s, 0.33 * s);
-                shape(dc, x, y, s, [[0.0, -0.5], [0.31, 0.06], [-0.31, 0.06]] as Array<Array<Float> >);
+                Dial.shape(dc, x, y, s, [[0.0, -0.5], [0.31, 0.06], [-0.31, 0.06]] as Array<Array<Float> >);
                 break;
             case SNOW:
                 Dial.color(dc, Graphics.COLOR_WHITE);
@@ -27,7 +27,7 @@ module Symbols {
                 break;
             case STORM:
                 Dial.color(dc, 0xFF00AA);
-                shape(dc, x, y, s, [[0.12, -0.5], [-0.34, 0.1], [-0.03, 0.1], [-0.12, 0.5], [0.34, -0.1],
+                Dial.shape(dc, x, y, s, [[0.12, -0.5], [-0.34, 0.1], [-0.03, 0.1], [-0.12, 0.5], [0.34, -0.1],
                     [0.03, -0.1]] as Array<Array<Float> >);
                 break;
             case DUSK:
@@ -43,13 +43,5 @@ module Symbols {
                 Dial.color(dc, Graphics.COLOR_BLACK);
                 dc.fillRectangle(x - 0.24 * s, y - 0.18 * s, 0.5 * s, 0.36 * s);
         }
-    }
-
-    function shape(dc as Dc, x as Float, y as Float, s as Float, outline as Array<Array<Float> >) as Void {
-        var points = new Array<Graphics.Point2D>[outline.size()];
-        for (var i = 0; i < outline.size(); i++) {
-            points[i] = [x + outline[i][0] * s, y + outline[i][1] * s];
-        }
-        dc.fillPolygon(points);
     }
 }

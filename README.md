@@ -1,7 +1,8 @@
 # Calm Dial
 
 A Garmin watch face for people who want to relax and need everything **big**,
-plus a small companion app, Calm Tools, that it opens for you.
+plus two small apps: **Calm Tools**, which it opens for you, and **Calm Run**, for
+running with walking breaks.
 
 ![Preview](docs/preview.png)
 
@@ -10,6 +11,8 @@ plus a small companion app, Calm Tools, that it opens for you.
 **The edge says where or when. The middle says how much.** Every screen follows that.
 
 ## The rules
+
+For the time and the tools. [Run](#run) has its own.
 
 | | |
 | --- | --- |
@@ -112,6 +115,37 @@ Why not box breathing (4-4-4-4)? In a [study of 40 students](https://pmc.ncbi.nl
 after hard intervals, box breathing left the pulse about 10 beats higher than six breaths a
 minute. Recovery time was the same.
 
+## Run
+
+Run a while, walk a while, and again: the Galloway way. A separate app, **Calm Run**. Open
+it with START from the watch's own app list, where you can move it up like Calm Tools.
+
+1. **Run 4:00.** UP: longer. DOWN: shorter. START.
+2. **Walk 1:00.** The same. START, and you are off.
+
+The watch remembers both times: next time START, START is enough. The ▶ on the second
+screen turns green, with a vibration, when the satellites are found. You can go before
+that, but the first part of the distance may be missing.
+
+| You see | You feel | It means |
+| --- | --- | --- |
+| Green | Three short vibrations | Run |
+| Orange | One long vibration | Walk |
+
+At every change the whole screen has that color for three seconds. After that the ring is
+the time left in this part, and the number tells it exactly.
+
+| | |
+| --- | --- |
+| **UP / DOWN** | Another number: time left, distance, heart rate, total time. The ring stays. |
+| **START** | Pause, and go on. |
+| **BACK** | The time of day for a few seconds. In a pause: end. The red *End?* wants BACK once more, then the run is saved and you see a tick. |
+| **Hold UP** | Set new times, also in the middle of a run. They count from that moment, running first. |
+
+The run is saved in Garmin Connect, with a lap for every run and every walk. Less than a
+minute is not kept. If you forget to end it, a pause of one hour saves the run and closes
+the app. Touch does nothing here: sweat, rain or a sleeve cannot change anything.
+
 ## Made for weak eyes
 
 Every screen was tested through simulated optical blur, at reading distance:
@@ -130,10 +164,15 @@ Every screen was tested through simulated optical blur, at reading distance:
   off there and the last reading freezes, so it lives in the app.
 - **Pressure also changes with height**, about 1 hPa per 8 m. After climbing or
   descending, the arrow may be about the hill and not the weather.
-- During a recorded run Garmin shows its own screens, not a watch face.
+- During a recorded activity the watch shows that app's screens, not a watch face.
+- Garmin's own Run app can also [remind you to walk](https://www8.garmin.com/manuals/webhelp/GUID-C001C335-A8EC-4A41-AB0E-BAC434259F92/EN-US/GUID-E9B4413D-28EB-4054-8622-5CCD3F4571D2.html).
+  Calm Run is for reading it without glasses and changing the times in a few presses.
+- It is unclear whether Garmin counts a run recorded by an added app for VO2 max and
+  training status.
 - The limit of 120 on the time screen is a setting; in Breathe it is fixed.
 - Forerunner 255/255S have no touch screen: open Calm Tools from the app list.
-  vívoactive 5 reports no pressure history.
+  vívoactive 5 reports no pressure history. Calm Run needs the UP and DOWN buttons, so
+  there is no version for Venu and vívoactive.
 
 ## Build and install
 
@@ -141,27 +180,28 @@ Install the [Connect IQ SDK Manager](https://developer.garmin.com/connect-iq/sdk
 it an SDK and the files for your watch. Make a developer key (VS Code, Monkey C
 extension: *Generate a Developer Key*) and keep it out of git.
 
-Build **both** projects with the **same key**, or the face cannot open the tools:
+Build all projects with the **same key**, or the face cannot open the tools:
 
 ```sh
 (cd face && monkeyc -f monkey.jungle -d fenix7 -y /path/to/developer_key -o ../bin/CalmDial.prg)
 (cd app  && monkeyc -f monkey.jungle -d fenix7 -y /path/to/developer_key -o ../bin/CalmTools.prg)
+(cd run  && monkeyc -f monkey.jungle -d fenix7 -y /path/to/developer_key -o ../bin/CalmRun.prg)
 ```
 
-For another watch replace `fenix7` (IDs are in `face/manifest.xml`; the 7S, 7X and Pro
-models have their own). Connect it by USB and
-copy both files to `GARMIN/Apps/`.
+For another watch replace `fenix7` (IDs are in each `manifest.xml`; the 7S, 7X and Pro
+models have their own). Connect it by USB and copy the files to `GARMIN/Apps/`.
 
 The heart limit is a phone setting. If a copied-over face does not show its
 settings, change `HeartLimit` in `face/resources/settings/properties.xml` and rebuild.
 
 To install from the phone without a cable, as a private beta, follow
-[docs/BETA_UPLOAD.md](docs/BETA_UPLOAD.md). `beta.jungle` and `manifest-beta.xml` in both
-projects are for that: separate app ids, fēnix 7 only. VS Code uses them by default
+[docs/BETA_UPLOAD.md](docs/BETA_UPLOAD.md). `beta.jungle` and `manifest-beta.xml` in each
+project are for that: separate app ids, fēnix 7 only. VS Code uses them by default
 (`.vscode/settings.json`).
 
 ## Layout of the code
 
 - `face/` – watch face: time, heart rate, Weather
 - `app/` – Calm Tools: Pulse, Breathe, Tactical, Position
-- `shared/` – drawing helpers used by both
+- `run/` – Calm Run: running with walking breaks
+- `shared/` – drawing helpers and weather used by more than one of them

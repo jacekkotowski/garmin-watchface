@@ -23,7 +23,7 @@ label{display:block;margin:16px 0}#keys{display:grid;grid-template-columns:repea
 <label>Turn your wrist (compass)<input id="hd" type="range" min="0" max="359" value="30"></label>
 <p>Drawn preview. Weather, wind, position and sunset (15:40) are sample values.</p></main>
 <script>
-// Mirrors the geometry in face/, app/ and shared/. Fonts: Roboto Condensed Bold and Regular (SIL OFL 1.1), as on a fenix 7.
+// Mirrors the geometry in face/, app/, run/ and shared/. Fonts: Roboto Condensed Bold and Regular (SIL OFL 1.1), as on a fenix 7.
 const LIMIT=120,SUNRISE=460,SUNSET=940;
 function dial(cv){const g=cv.getContext('2d'),w=cv.width,h=w/2,R=a=>(a-90)*Math.PI/180;
  const pt=(a,r)=>[h+w*r*Math.cos(R(a)),h+w*r*Math.sin(R(a))];
@@ -99,35 +99,61 @@ function pulse(d,s){d.clear();const ms=s.ms||0,sec=Math.floor(ms/1000),a=ms*.006
  d.text(.5,n?.46:.5,d.fit('00',.56,.34),''+sec);for(let i=0;i<n;i++)d.disc(.41+i*.09,.74,.032)}
 const EASE=x=>(1-Math.cos(Math.PI*x))/2;
 function breathe(d,s){d.clear();const t=(s.phase||0)%10000,r=.13+.33*(t<4000?EASE(t/4000):1-EASE((t-4000)/6000)),hi=s.hr>LIMIT;d.col(hi?'#a00':'#050');d.band(0,360,.475,.5);d.col(hi?'#f00':'#0a0');d.disc(.5,.5,r)}
-const VIEWS={home,weather,compass,position,pulse,breathe};window.render=(cv,v,s)=>VIEWS[v](dial(cv),s);
+// Calm Run. q: screen, times and draft [run, walk] in seconds, walk (which one), left (seconds), flash, page, gps, km, t (seconds).
+const RUN='#0f0',WALK='#fa0',time=t=>{const m=Math.floor(t/60)%60,x=String(Math.floor(t)%60).padStart(2,'0');return t<3600?m+':'+x:Math.floor(t/3600)+':'+String(m).padStart(2,'0')+':'+x};
+const beside=(a,e,o)=>d=>d.at(...d.pt(a,.43).map(v=>v/d.w),e,o),sign={longer:beside(270,.11,[[0,-.42],[.5,.42],[-.5,.42]]),shorter:beside(240,.11,[[0,.42],[.5,-.42],[-.5,-.42]]),go:beside(60,.12,[[-.4,-.5],[.5,0],[-.4,.5]]),end:beside(120,.1,[[-.5,-.5],[.5,-.5],[.5,.5],[-.5,.5]])};
+function run(d,s){const q=s.q,c=q.walk?WALK:RUN,name=q.walk?'Walk':'Run',word=(t,k)=>{d.col(k);d.text(.5,.77,d.fit('Walk',.42,.14),t)},
+ number=(t,x=.5,y=.46,W=.7,H=.32)=>{d.col('#fff');d.text(x,y,d.fit(t,W,H),t)},fill=k=>{d.col(k);d.disc(.5,.5,.5);d.col('#000')};d.clear();
+ if(q.screen=='set'){d.col(c);d.band(75,225,.44,.5);d.band(285,405,.44,.5);word(name,c);number(time(q.draft[+q.walk]),.51,.475,.62,.27);sign.longer(d);sign.shorter(d);d.col(!q.walk?'#fff':q.gps?RUN:'#aaa');sign.go(d)}
+ else if(q.screen=='pause'){number(q.km.toFixed(2),.45,.36,.62,.21);number(time(q.t),.45,.64,.62,.21);d.col(RUN);sign.go(d);d.col('#f00');sign.end(d)}
+ else if(q.screen=='end'){fill('#f00');d.text(.45,.5,d.fit('End?',.64,.42,1),'End?',1);sign.go(d);sign.end(d)}
+ else if(q.screen=='saved'){fill(RUN);d.at(.5,.52,.6,[[-.5,.02],[-.36,-.12],[-.12,.12],[.36,-.38],[.5,-.24],[-.12,.4]])}
+ else if(q.flash){fill(c);d.text(.5,.5,d.fit('Walk',.8,.42,1),name,1)}
+ else{const L=q.times[+q.walk];d.col(c);d.band(Math.floor(360*(L-q.left)/L),360,.44,.5);
+  if(q.clock){const H=Math.floor(s.min/60)+':',M=String(s.min%60).padStart(2,'0'),e=d.fit('00:00',.74,.32);d.col('#fff');d.text(.5-d.width(M,e)/2,.5,e,H);d.col(WALK);d.text(.5+d.width(H,e)/2,.5,e,M)}
+  else if(q.page==1){number(q.km.toFixed(2));word('km','#aaa')}else if(q.page==2){number(''+s.hr);word('/min','#aaa')}else if(q.page==3){number(time(q.t));word('total','#aaa')}
+  else{number(time(q.left));word(name,c)}}}
+const VIEWS={home,weather,compass,position,pulse,breathe,run};window.render=(cv,v,s)=>VIEWS[v](dial(cv),s);
 const $=i=>document.getElementById(i),now=new Date(),st={v:'home',hr:72,min:now.getHours()*60+now.getMinutes(),head:30,mark:null,hpa:0,batt:60,ms:0,run:0,beats:[]};
 const T={home:['Time and heart','White: hour. Orange: minutes. The hand is your heart: green is calm, red is above 120. The free space shows one thing: rain, dark, pressure, or the date.<br>Hold the top: Tactical. Hold the middle: Pulse. Hold the bottom: Weather.'],
  weather:['Weather','The edge is the next 12 hours, the wide block is now. Blue: rain. Orange: sun. Light grey: cloud. Dark grey: dark outside. Below: air pressure, with an arrow when it changes. Hold to return.'],
  pulse:['Pulse','Count beats and multiply when the screen turns yellow. Or press START on every beat: after four presses the rate appears.'],
  breathe:['Breathe','In while the circle grows, out while it shrinks. Red: heart above 120. Green: calm. START begins with a breath in.'],
  compass:['Tactical','The number is your bearing. Blue: where the wind comes from, and its speed. Red: north. START marks this direction in green; the whole edge turns green when you face it again.'],
- position:['Position','Latitude above, longitude below. START measures again.']};
-const NAME={home:'Time',weather:'Weather',pulse:'Pulse',breathe:'Breathe',compass:'Tactical',position:'Position'},LOOP=['pulse','breathe','compass','position'];
+ position:['Position','Latitude above, longitude below. START measures again.'],
+ run:['Run',{set:'First the time to run, then the time to walk.<br>UP: longer. DOWN: shorter.<br>START: next, then go.',run:'Green: run. Orange: walk. The ring is the time left. Here it goes 10 times faster.<br>UP, DOWN: another number.<br>START: pause. BACK: time of day.<br>Hold UP: new times.',pause:'Distance and time.<br>START: go on. BACK: end.',end:'BACK: end and save.<br>START: go on.',saved:'Saved.'}]};
+const NAME={home:'Time',weather:'Weather',pulse:'Pulse',breathe:'Breathe',compass:'Tactical',position:'Position',run:'Run'},LOOP=['pulse','breathe','compass','position'];
 $('t').value=st.min;Object.keys(NAME).forEach(v=>{const b=document.createElement('button');b.textContent=NAME[v];b.onclick=()=>go(v);b.id='b-'+v;$('nav').append(b)});
 function count(){st.run=performance.now();st.ms=0;st.beats=[];st.rate=0}
-function go(v,start){st.v=v;st.run=0;st.ms=0;st.beats=[];st.rate=0;st.since=performance.now();st.fix=false;if(start)count();draw()}
+function go(v,start){st.v=v;st.run=0;st.ms=0;st.beats=[];st.rate=0;st.since=performance.now();st.fix=false;if(v=='run')st.q={screen:'set',times:[240,60],draft:[240,60],walk:false,page:0,t:0,from:0,km:0};if(start)count();draw()}
 function beat(){const t=performance.now(),b=st.beats,l=b[b.length-1];if(l&&t-l<250)return;if(l&&t-l>10000){b.length=0;st.rate=0}b.push(t);if(b.length>8)b.shift();
  if(b.length>3){const g=b.slice(1).map((x,i)=>x-b[i]).sort((x,y)=>x-y),n=g.length;st.rate=Math.round(120000/(g[(n-1)>>1]+g[n>>1]))}}
-function key(k){const i=LOOP.indexOf(st.v);if(k=='BACK'){go('home');return}if(i<0)return;
+const STEPS=[10,15,20,30,45,60,75,90,120,150,180,210,240,270,300,360,420,480,540,600,720,900,1200,1500,1800];
+function runKey(k){const q=st.q,now=performance.now(),step=t=>(k=='UP'?STEPS.find(x=>x>t):STEPS.findLast(x=>x<t))||t,part=()=>{q.screen='run';q.changed=q.last=now;q.clock=0;q.walk=(q.t-q.from)%(q.times[0]+q.times[1])>=q.times[0]};
+ if(q.screen=='saved'){go('home');return}
+ if(q.screen=='set'){if(k=='UP'||k=='DOWN')q.draft[+q.walk]=step(q.draft[+q.walk]);else if(k=='START'){if(q.walk){q.times=[...q.draft];q.from=q.t;q.open=1;part()}else q.walk=true}
+  else if(k=='BACK'){if(q.walk)q.walk=false;else if(q.open)part();else{go('home');return}}}
+ else if(k=='MENU'){q.screen='set';q.walk=false;q.draft=[...q.times]}
+ else if(q.screen=='run'){if(k=='START')q.screen='pause';else if(k=='BACK')q.clock=now;else{if(!q.clock)q.page=(q.page+(k=='UP'?3:1))%4;q.clock=0}}
+ else if(k=='START')part();else if(k=='BACK'){q.screen=q.screen=='pause'?'end':'saved';q.changed=now}else q.screen='pause';draw()}
+function runTime(){const q=st.q,now=performance.now();q.gps=now-st.since>4000;if(q.screen=='saved'&&now-q.changed>3000){go('home');return false}if(q.screen!='run')return true;
+ const s=(now-q.last)/100;q.last=now;q.t+=s;q.km+=s*(q.walk?.0015:.003);const c=(q.t-q.from)%(q.times[0]+q.times[1]),w=c>=q.times[0];if(w!=q.walk){q.walk=w;q.changed=now}
+ q.left=Math.ceil((w?q.times[1]:0)+q.times[0]-c);q.flash=now-q.changed<1500;if(q.clock&&now-q.clock>6000)q.clock=0;return true}
+function key(k){if(st.v=='run'){runKey(k);return}const i=LOOP.indexOf(st.v);if(k=='BACK'){go('home');return}if(i<0)return;
  if(k=='UP')go(LOOP[(i+3)%4]);else if(k=='DOWN')go(LOOP[(i+1)%4]);
  else if(st.v=='pulse'){const l=st.beats[st.beats.length-1];st.run||(l&&performance.now()-l<10000)?beat():count()}else if(st.v=='compass')st.mark=st.mark==null?st.head:null;else st.since=performance.now(),st.fix=false;draw()}
-['UP','DOWN','START','BACK'].forEach(k=>{const b=document.createElement('button');b.textContent=k;b.id='k-'+k;b.onpointerdown=()=>key(k);$('keys').append(b)});
-let frame=0;function draw(){cancelAnimationFrame(frame);const t=performance.now()-st.since;if(st.run){st.ms=performance.now()-st.run;if(st.ms>=60000){st.ms=60000;st.run=0}}
+['UP','DOWN','START','BACK'].forEach(k=>{const b=document.createElement('button');b.textContent=k;b.id='k-'+k;let wait;if(k=='UP'){b.onpointerdown=()=>{if(st.v!='run'){key(k);return}wait=setTimeout(()=>{wait=0;key('MENU')},600)};b.onpointerup=()=>{if(wait){clearTimeout(wait);wait=0;key(k)}};b.onpointerleave=()=>{clearTimeout(wait);wait=0}}else b.onpointerdown=()=>key(k);$('keys').append(b)});
+let frame=0;function draw(){cancelAnimationFrame(frame);if(st.v=='run'&&!runTime())return;const t=performance.now()-st.since;if(st.run){st.ms=performance.now()-st.run;if(st.ms>=60000){st.ms=60000;st.run=0}}
  st.taps=st.beats.length;st.phase=t;if(st.v=='position'){st.sec=Math.floor(t/1000);st.quality=Math.min(2,st.sec);st.fix=t>3500}
- render($('c'),st.v,st);$('title').textContent=T[st.v][0];$('help').innerHTML=T[st.v][1];$('hrv').textContent=st.hr;$('pv').textContent=st.hpa;
- $('tv').textContent=Math.floor(st.min/60)+':'+String(st.min%60).padStart(2,'0');Object.keys(NAME).forEach(v=>$('b-'+v).setAttribute('aria-pressed',v==st.v));if(st.run||st.v=='breathe'||(st.v=='position'&&!st.fix))frame=requestAnimationFrame(draw)}
+ render($('c'),st.v,st);$('title').textContent=T[st.v][0];$('help').innerHTML=st.v=='run'?T.run[1][st.q.screen]:T[st.v][1];$('hrv').textContent=st.hr;$('pv').textContent=st.hpa;
+ $('tv').textContent=Math.floor(st.min/60)+':'+String(st.min%60).padStart(2,'0');Object.keys(NAME).forEach(v=>$('b-'+v).setAttribute('aria-pressed',v==st.v));if(st.run||st.v=='breathe'||st.v=='run'||(st.v=='position'&&!st.fix))frame=requestAnimationFrame(draw)}
 let hold,held;$('c').oncontextmenu=e=>e.preventDefault();
 $('c').onpointerdown=e=>{const r=$('c').getBoundingClientRect(),y=(e.clientY-r.top)/r.height;held=0;
- hold=setTimeout(()=>{held=1;if(st.run)return;st.v!='home'?go('home'):y<.35?go('compass'):y>.65?go('weather'):go('pulse',1)},500)};
+ hold=setTimeout(()=>{held=1;if(st.run||st.v=='run')return;st.v!='home'?go('home'):y<.35?go('compass'):y>.65?go('weather'):go('pulse',1)},500)};
 $('c').onpointerleave=$('c').onpointercancel=()=>clearTimeout(hold);
 $('c').onpointerup=()=>{clearTimeout(hold);if(!held&&st.v=='pulse'&&!st.run&&!st.ms){count();draw()}};
 const home1=()=>{if(st.v!='home')go('home');else draw()};
-$('hr').oninput=e=>{st.hr=+e.target.value;st.v=='breathe'?draw():home1()};$('t').oninput=e=>{st.min=+e.target.value;home1()};$('hp').oninput=e=>{st.hpa=+e.target.value;st.v=='weather'?draw():home1()};
+$('hr').oninput=e=>{st.hr=+e.target.value;st.v=='breathe'||st.v=='run'?draw():home1()};$('t').oninput=e=>{st.min=+e.target.value;st.v=='run'?draw():home1()};$('hp').oninput=e=>{st.hpa=+e.target.value;st.v=='weather'?draw():home1()};
 $('rn').onchange=e=>{st.rain=e.target.checked;st.v=='weather'?draw():home1()};$('bt').onchange=e=>{st.batt=e.target.checked?8:60;home1()};$('hd').oninput=e=>{st.head=+e.target.value;if(st.v!='compass')go('compass');else draw()};
 Promise.all([document.fonts.load('700 20px RC'),document.fonts.load('400 20px RC')]).then(()=>go('home'),()=>go('home'));
 </script></html>

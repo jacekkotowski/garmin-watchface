@@ -2,7 +2,7 @@ import Toybox.Graphics;
 import Toybox.Lang;
 import Toybox.Math;
 
-// Drawing helpers shared by the watch face and the tools app.
+// Drawing helpers shared by the watch face and both apps.
 // Angles are clock angles: degrees clockwise from 12 o'clock.
 // Radii are fractions of the screen width.
 module Dial {
@@ -53,6 +53,16 @@ module Dial {
             point(dc, angle - halfAngle, base),
             point(dc, angle + halfAngle, base)
         ] as Array<Graphics.Point2D>);
+    }
+
+    // Any other shape. x, y and size are in pixels, the outline in parts of the
+    // size, measured from the middle.
+    function shape(dc as Dc, x as Float, y as Float, size as Float, outline as Array<Array<Float> >) as Void {
+        var points = new Array<Graphics.Point2D>[outline.size()];
+        for (var i = 0; i < outline.size(); i++) {
+            points[i] = [x + outline[i][0] * size, y + outline[i][1] * size];
+        }
+        dc.fillPolygon(points);
     }
 
     // Largest font in which the sample fits: width and capital height are
