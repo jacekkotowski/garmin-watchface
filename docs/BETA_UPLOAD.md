@@ -74,8 +74,8 @@ folder. If Garmin wants another picture size, tell Claude which.
 
 Title: **Calm Dial (beta)** · Icon: `icon-calm-dial.png` · Pictures: `screen-time.png`, `screen-weather.png`
 
-> A calm, large-print watch face. The hour and minutes stand where the hands would
-> point. When all is well, that is all. A third hand comes when your heart is fast: green up
+> A calm, large-print watch face. Two short hands with the hour and the minutes at their
+> tips. When all is well, that is all. A third hand comes when your heart is fast: green up
 > to your limit, red above. A symbol warns of rain, snow, storm and nightfall. Hold the
 > bottom for weather. Hold the top for the compass or the centre for the pulse timer
 > (both need Calm Tools).
@@ -85,8 +85,8 @@ Title: **Calm Dial (beta)** · Icon: `icon-calm-dial.png` · Pictures: `screen-t
 Title: **Calm Tools (beta)** · Icon: `icon-calm-tools.png` · Pictures: `screen-pulse.png`, `screen-tactical.png`
 
 > Companion to Calm Dial, in very large print. A 60-second timer for another person's
-> pulse that also works out the rate when you press START on every beat, slow breathing
-> with vibration, a compass with wind and a direction you can mark, and your GPS position.
+> pulse that also works out the rate when you press START on every beat, and shows it in a
+> heart that beats the same way, slow breathing with vibration, a compass with wind and a direction you can mark, and your GPS position.
 > A timer only, not a medical device. Wind is an area forecast, not a measurement.
 
 ### Text for Calm Run

@@ -31,22 +31,22 @@ ten minutes without a button (after an hour while a direction is marked).
 START together to [switch it on or off](https://www8.garmin.com/manuals/webhelp/GUID-C001C335-A8EC-4A41-AB0E-BAC434259F92/EN-US/GUID-61B722DC-5449-4A15-9C9C-BF80B5A8AE8D.html),
 or hold UP > *System* > *Touch*.
 
-**With gloves or wet hands**, without touching the screen: put Calm Tools on top of the
-watch's own app list (hold UP > *Activities & Apps* > Calm Tools > *Reorder*). Then START,
-START opens it and the pulse count runs. Hot keys cannot open added apps.
+**With gloves or wet hands**, without touching the screen: put Calm Tools, the
+yellow heart, on top of the watch's own app list (hold UP > *Activities & Apps* > Calm Tools >
+*Reorder*). Then START, START opens it and the pulse count runs. Hot keys cannot open added
+apps.
 
 ## Time
 
-White number = hour, orange number = minutes. They stand where the hands of an analog watch
-would point: the minutes outside, the hour nearer to the middle. When the minutes need the
-room, the hour gives way a little; it glides through the day and never jumps. The white and
-the orange light on the edge show both hands exactly, with long marks every 5 minutes and
-short ones every minute. The rest of the edge is dark.
+White = hour, orange = minutes. Two short hands, and at the tip of each one its number, big,
+at the edge. Only the marks beside the numbers are lit, long ones every 5 minutes and short
+ones every minute; the rest stays black. A number never lies under a hand: where one passes,
+the number moves aside.
 
 When all is well, that is all. Two things come only when you need them:
 
-**The heart hand** comes when your heart reaches 100 and leaves when it is calm again, below
-95. One beat is one minute mark. It climbs on the left, **green**, to 120 at the top. Above
+**The heart hand** is long, and passes behind the time. It comes when your heart reaches 100
+and leaves when it is calm again, below 95. One beat is one minute mark. It climbs on the left, **green**, to 120 at the top. Above
 120 it is **red**, and so are the marks on the edge: 150 is at the bottom, 180 at the top
 again.
 
@@ -63,7 +63,7 @@ again.
 ## Weather
 
 The edge is the next 12 hours, each between its own mark on the clock and the next. The
-white light is now, in the same place as on the time screen.
+white pointer is now, where the hour hand is on the time screen.
 
 - **Thick is wet:** blue rain, white snow, pink storm. Thick and hollow: fog.
 - **Thin is dry:** orange sun, light grey cloud. **Dark grey: dark outside**, so you also see
@@ -79,11 +79,13 @@ app so.
 
 ## Tactical
 
-Hold the watch flat with the white mark (12 o'clock) towards the target. The large number is
-your bearing. The blue arrow points outward, to where the wind comes from **relative to the
-target** (at 3 o'clock: full wind from the right); the blue number is its speed in m/s (mph
-on a watch set to miles). A 0 without an arrow: no wind. The red mark is north. The number
-stands still until you have turned by 2 degrees, so it does not flicker.
+Hold the watch flat with the white pointer (12 o'clock) towards the target. The large number
+is your bearing. The blue arrow points outward, to where the wind comes from **relative to
+the target** (at 3 o'clock: full wind from the right); the blue number is its speed in m/s
+(mph on a watch set to miles). A 0 without an arrow: no wind. The red pointer is north; when
+you aim north, it shows below the white one. The compass marks, short every 5 degrees and
+long every 30, are lit only near your aim. Everything stands still until you have turned by
+2 degrees, so it does not flicker.
 
 **START marks the direction you face**, in green. Walk around something, then turn until the
 whole edge is green: you are back on it, within 3 degrees. The watch also vibrates, so you
@@ -114,9 +116,16 @@ Two ways, without choosing one:
   and 60 s (**x1**): multiply your count by that number. Until then it shows no number that
   could mix with yours. The seconds fill the screen like a cake, and the yellow marks are
   where the signals come.
-- **Press START on every beat** (or every breath). Each press is a dot. After four the big
-  yellow number appears: their beats in one minute. No counting, no arithmetic, and no more
-  signals. It uses the middle one of the last gaps, so one missed press does not spoil it.
+- **Press START on every beat** (or every breath). Each press is a dot. After four **their
+  heart** appears, big and yellow, and in it their beats in one minute. No counting, no
+  arithmetic, and no more signals. It uses the middle one of the last gaps, so one missed
+  press does not spoil it.
+
+**Their heart beats the way you pressed.** Compare it with the pulse under your fingers: if
+both stay together, the number is right. If not, press on, and it follows you. Ten seconds
+after the last press it stands still, because the watch does not feel their heart: a still
+heart is only what you measured before. Breaths (below 40 a minute) are a number without a
+heart.
 
 Yellow is always the other person. Your own heart is green or red.
 
@@ -178,6 +187,8 @@ Every screen was tested through simulated optical blur, at reading distance:
 - **Thin digits beat bold ones.** When blurred, the holes in bold 0, 6, 8 and 9 close up.
   Regular weight kept them 3 to 18% easier to tell apart at the same size. Only
   the hour is bold: it is big enough, and it should be seen first.
+- **Hands and marks are for style and direction.** Nothing has to be read from them: the
+  number beside them says it.
 - **What matters most is an area, not a sign:** the whole screen turns yellow, the
   whole edge turns green.
 
