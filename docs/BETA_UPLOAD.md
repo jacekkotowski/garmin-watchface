@@ -78,23 +78,25 @@ Title: **Calm Dial (beta)** · Icon: `icon-calm-dial.png` · Pictures: `screen-t
 > orange one for the minutes, each with its number beside it, and only the marks near them
 > lit. When all is well, that is all. A third hand comes when your heart is fast: green up
 > to your limit, red above. A symbol warns of rain, snow, storm and nightfall. Hold the
-> bottom for weather. Hold the top for the compass or the centre for the pulse timer
+> bottom for weather: the next 12 hours as marks around a thin ring with the temperature
+> and the air pressure. Hold the top for the compass or the centre for the pulse timer
 > (both need Calm Tools).
 
 ### Text for Calm Tools
 
 Title: **Calm Tools (beta)** · Icon: `icon-calm-tools.png` · Pictures: `screen-pulse.png`, `screen-tactical.png`
 
-> Companion to Calm Dial, in very large print. A 60-second timer for another person's
-> pulse that also works out the rate when you press START on every beat, and shows it in a
-> heart that beats the same way, slow breathing with vibration, a compass with wind and a direction you can mark, and your GPS position.
+> Companion to Calm Dial, in large print. A 60-second timer for another person's pulse that
+> also works out the rate when you press START on every beat, and shows it in a heart that
+> beats the same way. Slow breathing with vibration. A compass with the wind and a direction
+> you can mark. Your GPS position.
 > A timer only, not a medical device. Wind is an area forecast, not a measurement.
 
 ### Text for Calm Run
 
 Title: **Calm Run (beta)** · Icon: `icon-calm-run.png` · Pictures: `screen-run-set.png`, `screen-run.png`
 
-> Running with walking breaks, in very large print. Set the time to run and the time to
+> Running with walking breaks, in large print. Set the time to run and the time to
 > walk with UP and DOWN, then START. Green means run, orange means walk, with a different
 > vibration for each, so you do not have to look. The times can be changed during the run.
 > Records the run with distance and heart rate, and a lap for every part.

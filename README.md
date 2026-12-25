@@ -11,7 +11,10 @@ running with walking breaks.
 **One thing leads. Everything else waits until it has something to say.** When all is well
 you see only the time.
 
-**The edge says where or when. The middle says how much.** Every screen follows that.
+**The edge says where or when. The middle says how much.** On the time screen each number
+stands beside its hand. On the others the numbers stand in the middle, mostly inside one thin
+ring, and hands and marks stay outside it: nothing ever covers a number. Only the marks near
+a hand are lit, and the ring takes a color when something happens.
 
 ## The rules
 
@@ -65,50 +68,64 @@ marks on the edge: 150 is at the bottom, 180 at the top again.
 
 ## Weather
 
-The edge is the next 12 hours, each between its own mark on the clock and the next. The
-white pointer is now, where the hour hand is on the time screen.
+The white hand is now, where the hour hand is on the time screen. Ahead of it lie the next 12
+hours, each between its long mark and the next. What comes soon is bright, what comes later
+is dimmer.
 
-- **Thick is wet:** blue rain, white snow, pink storm. Thick and hollow: fog.
-- **Thin is dry:** orange sun, light grey cloud. **Dark grey: dark outside**, so you also see
-  how long the daylight lasts.
-- **Thin blue, white or pink: perhaps.** Rain or snow below 50%, a storm below 30%. These
-  give no sign on the time screen.
+- **Thick marks are wet:** blue rain, white snow, pink storm, each with its symbol. Broken
+  marks: fog.
+- **Thin orange marks: sun.** They end where it gets dark.
+- **Nothing: clouds or night.** Only near the hand a few marks are lit.
+- **Very thin blue, white or pink: perhaps.** Rain or snow below 50%, a storm below 30%.
+  These give no sign on the time screen.
+- **No marks at all, not even the long ones:** the forecast ends there.
 
-In the middle: temperature, and air pressure. The pressure stays grey while it is steady. A
-grey arrow means a small change; from 3 hPa in 3 hours the number is white and the arrow blue
-(falling) or orange (rising). It is measured by the watch and is the real pressure where you
-stand (station pressure), not the sea-level value from weather reports. Tell your ballistic
-app so.
+In the ring: temperature, and below it the air pressure. The ring says when the weather will
+change:
+
+| The ring | It means |
+| --- | --- |
+| Grey | Steady. A small grey arrow at its edge: a slow change |
+| **Blue**, arrow down | Falling by 3 hPa or more in 3 hours: bad weather is likely |
+| **Orange**, arrow up | Rising by 3 hPa or more |
+
+The pressure is measured by the watch and is the real pressure where you stand (station
+pressure), not the sea-level value from weather reports. Tell your ballistic app so.
 
 ## Tactical
 
-Hold the watch flat with the white pointer (12 o'clock) towards the target. The large number
-is your bearing. The blue arrow points outward, to where the wind comes from **relative to
-the target** (at 3 o'clock: full wind from the right); the blue number is its speed in m/s
-(mph on a watch set to miles). A 0 without an arrow: no wind. The red pointer is north; when
-you aim north, it shows below the white one. The compass marks, short every 5 degrees and
-long every 30, are lit only near your aim. Everything stands still until you have turned by
-2 degrees, so it does not flicker.
+Hold the watch flat with the white hand (12 o'clock) towards the target.
 
-**START marks the direction you face**, in green. Walk around something, then turn until the
-whole edge is green: you are back on it, within 3 degrees. The watch also vibrates, so you
+| | |
+| --- | --- |
+| **White** | Your aim. The large number is its bearing. |
+| **Blue** | The hand points outward, to where the wind comes from **relative to the target** (at 3 o'clock: full wind from the right). The number is its speed in m/s (mph on a watch set to miles). A 0 without a hand: no wind. |
+| **Red** | North. When you aim at it, the marks above the white hand are red. |
+| **Green** | The direction you marked. |
+
+Each hand lights up the marks near it, short ones every 5 degrees and long ones every 30; the
+rest stays black. Everything stands still until you have turned by 2 degrees, so it does not
+flicker.
+
+**START marks the direction you face.** Walk around something, then turn until the ring and
+all marks are green: you are back on it, within 3 degrees. The watch also vibrates, so you
 can do it without looking. START again removes the mark.
 
 - **Wind and temperature are an area forecast from the phone, not measurements.** For a
   real shot use a wind meter. Weather services give the direction wind comes *from*;
   Garmin does not document it, so check it outdoors once.
 - **You never see an old value as if it were new.** Without the phone the watch goes on with
-  the forecast it already has. When that runs out, the blue arrow disappears and Weather
-  says *No phone*.
+  the forecast it already has. When that runs out, the blue hand disappears and Weather
+  shows a crossed-out phone instead of the temperature.
 - Heading is relative to true north. Calibrate the compass and keep the watch away from
   the rifle and other steel.
 
 ## Position
 
-Latitude on top, longitude below, in the largest digits that fit, to read out over the
-phone. While GPS is searching, an orange arc moves along the edge and grows with the
-signal; a vibration tells you when it is done. Then GPS switches off. START measures
-again, and so does opening the page when the position is over 2 minutes old.
+Latitude on top, longitude below, to read out over the phone. While GPS is searching, an
+orange hand goes round, and the light behind it gets longer with the signal; a vibration
+tells you when it is done. Then GPS switches off. START measures again, and so does opening
+the page when the position is over 2 minutes old.
 
 ## Pulse
 
@@ -117,18 +134,18 @@ Two ways, without choosing one:
 
 - **Count in your head.** The watch vibrates and turns yellow at 15 s (**x4**), 30 s (**x2**)
   and 60 s (**x1**): multiply your count by that number. Until then it shows no number that
-  could mix with yours. The seconds fill the screen like a cake, and the yellow marks are
-  where the signals come.
-- **Press START on every beat** (or every breath). Each press is a dot. After four **their
-  heart** appears, big and yellow, and in it their beats in one minute. No counting, no
+  could mix with yours. A long yellow hand counts the seconds and leaves a trail of light;
+  the three thick marks are where the signals come.
+- **Press START on every beat** (or every breath). Each press lights a lamp. The fourth one
+  brings **their heart**, big and yellow, and in it their beats in one minute. No counting, no
   arithmetic, and no more signals. It uses the middle one of the last gaps, so one missed
   press does not spoil it.
 
 **Their heart beats the way you pressed.** Compare it with the pulse under your fingers: if
 both stay together, the number is right. If not, press on, and it follows you. Ten seconds
 after the last press it stands still, because the watch does not feel their heart: a still
-heart is only what you measured before. Breaths (below 40 a minute) are a number without a
-heart.
+heart is only what you measured before. Breaths (below 40 a minute) are a number in a plain
+ring, without a heart.
 
 Yellow is always the other person. Your own heart is green or red.
 
@@ -138,11 +155,10 @@ device.
 
 ## Breathe
 
-For yourself. There is only a circle. In while it grows, out while it shrinks: 4 seconds in,
-6 out, six breaths a minute. One vibration means in, two short ones mean out, so your eyes
-are free.
-The circle is **red while your heart is above 120 and green below** (grey: no pulse reading
-yet). START begins with a breath in.
+For yourself. There is only a ring of light. In while it grows, out while it shrinks: 4
+seconds in, 6 out, six breaths a minute. One vibration means in, two short ones mean out, so
+your eyes are free. The ring is **red while your heart is above 120 and green below** (grey:
+no pulse reading yet). START begins with a breath in.
 
 Why not box breathing (4-4-4-4)? In a [study of 40 students](https://pmc.ncbi.nlm.nih.gov/articles/PMC12622787/)
 after hard intervals, box breathing left the pulse about 10 beats higher than six breaths a
@@ -165,12 +181,12 @@ that, but the first part of the distance may be missing.
 | Green | Three short vibrations | Run |
 | Orange | One long vibration | Walk |
 
-At every change the whole screen has that color for three seconds. After that the ring is
-the time left in this part, and the number tells it exactly.
+At every change the whole screen has that color for three seconds. After that the marks at
+the edge are the time left in this part, and the number tells it exactly.
 
 | | |
 | --- | --- |
-| **UP / DOWN** | Another number: time left, distance, your heart (with a heart sign, red above 120), total time. The ring stays. |
+| **UP / DOWN** | Another number: time left, distance, your heart (with a heart sign, red above 120), total time. The marks stay. |
 | **START** | Pause, and go on. |
 | **BACK** | The time of day for a few seconds. In a pause: end. The red *End?* wants BACK once more, then the run is saved and you see a tick. |
 | **Hold UP** | Set new times, also in the middle of a run. They count from that moment, running first. |
@@ -185,15 +201,17 @@ Every screen was tested through simulated optical blur, at reading distance:
 
 - **One big thing on each screen**, and no running numbers where you have to count, aim or
   breathe.
-- **No words where a color, a shape or one number will do.** The smallest letters are 4.2 mm
-  high on a fēnix 7, the time is 4 to 5 mm, and in the tools the numbers go up to 14 mm.
+- **No words where a color, a shape or one number will do.** On a fēnix 7 the number that
+  leads is 5 to 10 mm high (on the time screen 4 to 5 mm, with the hands), the one below it 4 mm,
+  and the smallest letters 3.6 mm.
 - **Thin digits beat bold ones.** When blurred, the holes in bold 0, 6, 8 and 9 close up.
   Regular weight kept them 3 to 18% easier to tell apart at the same size. Only
   the hour is bold: it should be seen first, and its hand says the same.
 - **The hands say it first, the numbers exactly.** The hands are so long and bright that
-  they show the time even when the numbers are too blurred to read.
+  they show the time even when the numbers are too blurred to read. The same shape is north,
+  the wind and the present hour on the other screens.
 - **What matters most is an area, not a sign:** the whole screen turns yellow, the
-  whole edge turns green.
+  whole edge and the ring turn green.
 
 ## Limits to know about
 
