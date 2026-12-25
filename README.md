@@ -55,7 +55,7 @@ again.
 | You see | It means |
 | --- | --- |
 | Red battery, 8% | Charge the watch (below 10%) |
-| Drop, snow star or lightning, 2h | Rain, snow or a storm starts in 2 hours (warns 3 hours ahead) |
+| Drop, snow star or lightning, 2h | Rain, snow or a storm is likely in 2 hours (warns 3 hours ahead) |
 | Moon, 35 | Dark in 35 minutes (shown for the last hour before sunset) |
 | Arrow | Air pressure changed by 3 hPa or more in 3 hours. Blue down: falling, bad weather is likely. Orange up: rising |
 | Nothing | Nothing to report |
@@ -68,6 +68,8 @@ white light is now, in the same place as on the time screen.
 - **Thick is wet:** blue rain, white snow, pink storm. Thick and hollow: fog.
 - **Thin is dry:** orange sun, light grey cloud. **Dark grey: dark outside**, so you also see
   how long the daylight lasts.
+- **Thin blue, white or pink: perhaps.** Rain or snow below 50%, a storm below 30%. These
+  give no sign on the time screen.
 
 In the middle: temperature, and air pressure. The pressure stays grey while it is steady. A
 grey arrow means a small change; from 3 hPa in 3 hours the number is white and the arrow blue
@@ -183,8 +185,9 @@ Every screen was tested through simulated optical blur, at reading distance:
 
 - **The compass cannot be on the watch face itself.** Garmin switches the sensor
   off there and the last reading freezes, so it lives in the app.
-- **Pressure also changes with height**, about 1 hPa per 8 m. After climbing or
-  descending, the arrow may be about the hill and not the weather.
+- **Pressure also changes with height**, about 1 hPa per 8 m. The watch takes away whatever
+  your climb or descent could explain, so that a hill is not taken for a storm. On a hilly
+  day the arrow therefore comes late or not at all.
 - During a recorded activity the watch shows that app's screens, not a watch face.
 - Garmin's own Run app can also [remind you to walk](https://www8.garmin.com/manuals/webhelp/GUID-C001C335-A8EC-4A41-AB0E-BAC434259F92/EN-US/GUID-E9B4413D-28EB-4054-8622-5CCD3F4571D2.html).
   Calm Run is for reading it without glasses and changing the times in a few presses.

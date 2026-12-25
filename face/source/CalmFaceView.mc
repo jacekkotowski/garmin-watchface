@@ -5,6 +5,7 @@ import Toybox.Graphics;
 import Toybox.Lang;
 import Toybox.Math;
 import Toybox.System;
+import Toybox.Time;
 import Toybox.WatchUi;
 
 // Home screen: the hour and minute stand as big numbers where the hands of an
@@ -32,6 +33,7 @@ class CalmFaceView extends WatchUi.WatchFace {
     // lower, so that it does not come and go all the time.
     private const HAND_COMES = 20;
     private const HAND_GOES = 25;
+    private const HEART_FRESH_S = 300;
     private const WEATHER_MS = 60000;
     private const MESSAGE_MS = 5000;
     private const LOW_BATTERY = 10; // Percent; below it one digit is enough, so it can be big.
@@ -460,11 +462,13 @@ class CalmFaceView extends WatchUi.WatchFace {
         if (activity != null && activity.currentHeartRate != null) {
             return activity.currentHeartRate;
         }
-        // Fall back to the most recent recorded sample.
+        // Fall back to the most recent recorded sample, but not to an old one: a watch
+        // on the table has no heart rate.
         var sample = ActivityMonitor.getHeartRateHistory(1, true).next();
-        if (sample != null && sample.heartRate != ActivityMonitor.INVALID_HR_SAMPLE) {
-            return sample.heartRate;
+        if (sample == null || sample.heartRate == ActivityMonitor.INVALID_HR_SAMPLE) {
+            return null;
         }
-        return null;
+        var when = sample.when;
+        return when != null && Time.now().value() - when.value() < HEART_FRESH_S ? sample.heartRate : null;
     }
 }

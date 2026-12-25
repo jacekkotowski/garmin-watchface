@@ -4,13 +4,17 @@ import Toybox.SensorHistory;
 import Toybox.System;
 import Toybox.Time;
 
-// Air pressure change over the last three hours, in hPa. Falling pressure
-// usually means worsening weather. Climbing also lowers pressure, by roughly
-// 1 hPa per 8 m, so the trend is only meaningful at a constant altitude.
+// Air pressure change over the last three hours, in hPa, as far as it comes from the
+// weather. Falling pressure usually means worsening weather. But a climb lowers it as
+// well, so whatever the change in height could explain is taken away: better no arrow
+// than a hill taken for a storm.
 class PressureTrend {
     const CHANGE_HPA = 3.0; // From here on, tell the wearer.
     const STEADY_HPA = 1.0; // Below this there is no arrow at all.
 
+    // One meter is 0.12 hPa at sea level and less higher up. A little more than that,
+    // to be on the safe side.
+    private const HPA_PER_METER = 0.13;
     private const PERIOD_S = 3 * 3600;
     private const MIN_SPAN_S = 2 * 3600;
     private const REFRESH_MS = 300000;
@@ -54,25 +58,45 @@ class PressureTrend {
         if (!(Toybox has :SensorHistory) || !(SensorHistory has :getPressureHistory)) {
             return null;
         }
-        var newest = firstSample(SensorHistory.ORDER_NEWEST_FIRST);
-        var oldest = firstSample(SensorHistory.ORDER_OLDEST_FIRST);
+        var period = new Time.Duration(PERIOD_S);
+        var pressure = change(
+            SensorHistory.getPressureHistory({ :period => period, :order => SensorHistory.ORDER_NEWEST_FIRST }),
+            SensorHistory.getPressureHistory({ :period => period, :order => SensorHistory.ORDER_OLDEST_FIRST }));
+        if (pressure == null || pressure[1] < MIN_SPAN_S) {
+            return null;
+        }
+        var total = pressure[0] / 100; // Pascal to hPa.
+        var rest = total.abs();
+        if (SensorHistory has :getElevationHistory) {
+            var height = change(
+                SensorHistory.getElevationHistory({ :period => period, :order => SensorHistory.ORDER_NEWEST_FIRST }),
+                SensorHistory.getElevationHistory({ :period => period, :order => SensorHistory.ORDER_OLDEST_FIRST }));
+            if (height != null) {
+                // Garmin does not say whether the pressure record is already corrected for
+                // height. Taking the height away without its sign is right in both cases.
+                rest -= height[0].abs() * HPA_PER_METER;
+            }
+        }
+        if (rest <= 0) {
+            return 0.0;
+        }
+        // Scaled to exactly three hours.
+        return (total < 0 ? -rest : rest) * PERIOD_S / pressure[1];
+    }
+
+    // Newest minus oldest value, and the seconds between them.
+    private function change(newestFirst as SensorHistory.SensorHistoryIterator,
+            oldestFirst as SensorHistory.SensorHistoryIterator) as [Float, Number]? {
+        var newest = firstSample(newestFirst);
+        var oldest = firstSample(oldestFirst);
         if (newest == null || oldest == null) {
             return null;
         }
-        var span = newest[0] - oldest[0];
-        if (span < MIN_SPAN_S) {
-            return null;
-        }
-        // Pascal to hPa, scaled to exactly three hours.
-        return ((newest[1] - oldest[1]) / 100.0 * PERIOD_S / span).toFloat();
+        return [newest[1] - oldest[1], newest[0] - oldest[0]];
     }
 
-    // [seconds, pascals] of the first valid sample.
-    private function firstSample(order as SensorHistory.Order) as [Number, Float]? {
-        var samples = SensorHistory.getPressureHistory({
-            :period => new Time.Duration(PERIOD_S),
-            :order => order
-        });
+    // [seconds, value] of the first valid sample.
+    private function firstSample(samples as SensorHistory.SensorHistoryIterator) as [Number, Float]? {
         var sample = samples.next();
         while (sample != null) {
             var data = sample.data;

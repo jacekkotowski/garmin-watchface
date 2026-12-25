@@ -7,12 +7,17 @@ import Toybox.Weather;
 
 // The next 12 hours around the edge, each between its mark on the clock and the next,
 // and two numbers: the temperature and the air pressure. Dry hours are a thin line,
-// so rain, snow, a storm or fog stands out. No words: colors can be read without
-// glasses. The numbers are also what a ballistic app asks for.
+// so rain, snow, a storm or fog stands out. A thin line in the color of rain: perhaps.
+// No words: colors can be read without glasses. The numbers are also what a ballistic
+// app asks for.
 class WeatherPage {
     private enum Sky { CLEAR, CLOUD, RAIN, SNOW, STORM, FOG }
 
     private const NIGHT_COLOR = 0x555555;
+    // Rain and snow count from an even chance on, in percent. A storm is dangerous
+    // and counts earlier.
+    private const LIKELY = 50;
+    private const STORM_LIKELY = 30;
 
     private var _pressure as PressureTrend;
 
@@ -28,7 +33,7 @@ class WeatherPage {
             Dial.color(dc, Graphics.COLOR_LT_GRAY);
             Dial.text(dc, 0.5, 0.38, Dial.fitText(dc, "No phone", 0.76, 0.15, Dial.REGULAR), "No phone");
         } else {
-            drawHours(dc, skyOf(now.condition));
+            drawHours(dc, now);
             drawTemperature(dc, temperature);
         }
         drawPressure(dc);
@@ -42,8 +47,8 @@ class WeatherPage {
             return null;
         }
         var present = WeatherNow.read();
-        var current = skyOf(present == null ? null : present.condition);
-        var wet = current == RAIN || current == SNOW || current == STORM;
+        var current = present == null ? CLOUD : skyOf(present.condition);
+        var wet = present != null && isWet(present);
         var now = Time.now().value();
         for (var i = 0; i < hours.size(); i++) {
             var at = hours[i].forecastTime;
@@ -52,7 +57,7 @@ class WeatherPage {
             }
             var sky = skyOf(hours[i].condition);
             // Already wet: only a coming storm is news.
-            if ((sky == STORM && current != STORM) || (!wet && (sky == RAIN || sky == SNOW))) {
+            if (isWet(hours[i]) && (!wet || (sky == STORM && current != STORM))) {
                 var symbol = sky == STORM ? Symbols.STORM : (sky == SNOW ? Symbols.SNOW : Symbols.RAIN);
                 return [symbol, at.value() - now] as [Symbols.Symbol, Number];
             }
@@ -90,21 +95,33 @@ class WeatherPage {
         return null;
     }
 
+    // Rain, snow or a storm that is there or likely enough to count.
+    private function isWet(weather as Weather.CurrentConditions or Weather.HourlyForecast) as Boolean {
+        var sky = skyOf(weather.condition);
+        if (sky != RAIN && sky != SNOW && sky != STORM) {
+            return false;
+        }
+        // What is there now is certain, and a forecast without a number is taken at its
+        // word. So is one with a 0, which would contradict itself.
+        var chance = weather instanceof Weather.HourlyForecast ? weather.precipitationChance : null;
+        return chance == null || chance == 0 || chance >= (sky == STORM ? STORM_LIKELY : LIKELY);
+    }
+
     // Forecast for each clock position (0 = 12 o'clock) over exactly 12 hours,
     // so that no position is used twice.
-    private function hourSkies() as Array<Sky?> {
+    private function hourForecasts() as Array<Weather.HourlyForecast?> {
         var now = Time.now().value();
-        var skies = new Array<Sky?>[12];
+        var places = new Array<Weather.HourlyForecast?>[12];
         var hours = Weather.getHourlyForecast();
         if (hours != null) {
             for (var i = 0; i < hours.size(); i++) {
                 var at = hours[i].forecastTime;
                 if (at != null && at.value() > now - 3600 && at.value() <= now + 11 * 3600) {
-                    skies[Time.Gregorian.info(at, Time.FORMAT_SHORT).hour % 12] = skyOf(hours[i].condition);
+                    places[Time.Gregorian.info(at, Time.FORMAT_SHORT).hour % 12] = hours[i];
                 }
             }
         }
-        return skies;
+        return places;
     }
 
     // Rounded, in the unit set on the watch.
@@ -119,25 +136,25 @@ class WeatherPage {
     // The white light is now: it stands where the hour has it on the time screen, and
     // what is still to come lies ahead of it. Dry hours after dark are dark gray, so the
     // edge also shows how long the daylight lasts.
-    private function drawHours(dc as Dc, current as Sky) as Void {
-        var skies = hourSkies();
+    private function drawHours(dc as Dc, present as Weather.CurrentConditions or Weather.HourlyForecast) as Void {
+        var forecasts = hourForecasts();
         var clock = System.getClockTime();
         var hour = clock.hour;
-        skies[hour % 12] = current;
         var sunrise = Daylight.sunrise();
         var sunset = Daylight.sunset();
         for (var i = 0; i < 12; i++) {
             var at = (hour + i) % 24;
             var angle = at % 12 * 30;
-            var sky = skies[at % 12];
-            if (sky == null) {
+            var weather = i == 0 ? present : forecasts[at % 12];
+            if (weather == null) {
                 continue;
             }
+            var sky = skyOf(weather.condition);
             var middle = at * 3600 + 1800;
             var dark = sunrise != null && sunset != null && (middle < sunrise || middle > sunset);
             var dry = sky == CLEAR || sky == CLOUD;
             Dial.color(dc, dark && dry ? NIGHT_COLOR : colorOf(sky));
-            Dial.band(dc, angle + 2, angle + 28, dry ? 0.47 : 0.41, 0.50);
+            Dial.band(dc, angle + 2, angle + 28, sky == FOG || isWet(weather) ? 0.41 : 0.47, 0.50);
             if (sky == FOG) {
                 // Hollow, like something you cannot quite see.
                 Dial.color(dc, Graphics.COLOR_BLACK);
