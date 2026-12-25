@@ -86,11 +86,11 @@ class SetView extends WatchUi.View {
         Dial.clear(dc);
         var color = Screen.partColor(_walk);
         // The marks leave room for the signs beside the buttons.
-        Screen.ring(dc, 78, 228, color);
-        Screen.ring(dc, 288, 402, color);
+        Dial.marks(dc, 78, 228, color);
+        Dial.marks(dc, 288, 402, color);
         Screen.word(dc, Screen.partName(_walk), color);
         Dial.color(dc, Graphics.COLOR_WHITE);
-        var time = Screen.duration(_times[_walk ? 1 : 0]);
+        var time = Dial.duration(_times[_walk ? 1 : 0]);
         Dial.text(dc, 0.51, 0.475, Dial.fitNumber(dc, time, 0.56, 0.23, Dial.REGULAR), time);
         Signs.longer(dc);
         Signs.shorter(dc);

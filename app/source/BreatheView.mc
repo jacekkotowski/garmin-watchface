@@ -61,8 +61,7 @@ class BreatheView extends ToolView {
         return (System.getTimer() - _startedAt) % BREATH_MS;
     }
 
-    function onUpdate(dc as Dc) as Void {
-        Dial.clear(dc);
+    function draw(dc as Dc) as Void {
         var time = elapsed();
         // 0 = empty, 1 = full, slowing down at both ends like a real breath.
         var part = time < IN_MS ? time / IN_MS.toFloat() : 1 - (time - IN_MS) / (BREATH_MS - IN_MS).toFloat();
@@ -86,7 +85,7 @@ class BreatheDelegate extends ToolDelegate {
     private var _view as BreatheView;
 
     function initialize(view as BreatheView) {
-        ToolDelegate.initialize(Tools.BREATHE);
+        ToolDelegate.initialize(Tools.BREATHE, view);
         _view = view;
     }
 

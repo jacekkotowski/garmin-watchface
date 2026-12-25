@@ -59,14 +59,15 @@ class CalmFaceView extends WatchUi.WatchFace {
     private var _minuteSize as [Float, Float] = [0.0, 0.0] as [Float, Float];
     // Points along both hands that numbers keep away from: [x, y, room around it].
     private var _hands as Array<Array<Float> > = [] as Array<Array<Float> >;
-    // One note in the free space: a symbol with a short number, or the pressure
-    // arrow (no text). No size: nothing to say. It stands at this clock angle.
+    // One note in the free space: a symbol, most of them with a short number, or the
+    // pressure arrow (no symbol). No size: nothing to say. It stands at this clock angle.
     private var _noteSize as [Float, Float]? = null;
     private var _noteAngle as Number? = null;
     private var _noteSymbol as Symbols.Symbol? = null;
     private var _noteText as String? = null;
     private var _noteFont as Graphics.FontType = Graphics.FONT_SMALL;
     private var _pressure as PressureTrend = new PressureTrend();
+    private var _stress as Stress = new Stress();
     private var _weather as WeatherPage = new WeatherPage(_pressure);
 
     function initialize() {
@@ -197,6 +198,7 @@ class CalmFaceView extends WatchUi.WatchFace {
     // Decides what the free space says, the most urgent first. Returns its size, or
     // null when there is nothing to say.
     private function chooseNote(dc as Dc) as [Float, Float]? {
+        _noteSymbol = null;
         _noteText = null;
         var stats = System.getSystemStats();
         if (stats.battery < LOW_BATTERY && !stats.charging) {
@@ -210,7 +212,14 @@ class CalmFaceView extends WatchUi.WatchFace {
         if (daylight != null && daylight <= 3600) {
             return symbolNote(dc, Symbols.DUSK, timeLeft(daylight));
         }
-        return _pressure.isChanging() ? [0.20, 0.17] as [Float, Float] : null;
+        if (_pressure.isChanging()) {
+            return [0.20, 0.17] as [Float, Float];
+        }
+        if (_stress.isHigh()) {
+            _noteSymbol = Symbols.BREATH; // Breathe.
+            return [0.16, 0.16] as [Float, Float];
+        }
+        return null;
     }
 
     private function symbolNote(dc as Dc, symbol as Symbols.Symbol, text as String) as [Float, Float] {
@@ -239,8 +248,12 @@ class CalmFaceView extends WatchUi.WatchFace {
         var y = at[1] * dc.getHeight();
         var symbol = _noteSymbol;
         var text = _noteText;
-        if (symbol == null || text == null) {
+        if (symbol == null) {
             _pressure.drawArrow(dc, at[0] * w, y, size[1] * w * 1.2);
+            return;
+        }
+        if (text == null) {
+            Symbols.draw(dc, symbol, at[0] * w, y, size[1] * w);
             return;
         }
         // The symbol fills a square on the left, the number the rest.

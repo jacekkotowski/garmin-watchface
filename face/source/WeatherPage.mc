@@ -50,7 +50,7 @@ class WeatherPage {
         if (temperature == null) {
             drawNoPhone(dc, y);
         } else {
-            drawTemperature(dc, temperature, y);
+            drawTemperature(dc, temperature, y, freezes(hours));
         }
         if (pascals != null) {
             drawPressure(dc, pascals);
@@ -139,6 +139,18 @@ class WeatherPage {
         }
         next[0] = present;
         return next;
+    }
+
+    // Now or in one of the hours on the dial? From the number 0 on.
+    private function freezes(hours as Array<Conditions?>) as Boolean {
+        for (var i = 0; i < hours.size(); i++) {
+            var hour = hours[i];
+            var temperature = hour == null ? null : hour.temperature;
+            if (temperature != null && temperature < 0.5) {
+                return true;
+            }
+        }
+        return false;
     }
 
     // Rounded, in the unit set on the watch.
@@ -268,8 +280,8 @@ class WeatherPage {
     }
 
     // Digits, and the signs around them. Those are drawn by hand, because number fonts are
-    // not guaranteed to contain them. All of it together stands in the middle.
-    private function drawTemperature(dc as Dc, celsius as Numeric, y as Float) as Void {
+    // not guaranteed to contain them. All of it together stands in the middle. Blue is frost.
+    private function drawTemperature(dc as Dc, celsius as Numeric, y as Float, isFrosty as Boolean) as Void {
         var degrees = localDegrees(celsius);
         var label = degrees.abs().toString();
         var isNegative = degrees < 0;
@@ -279,7 +291,7 @@ class WeatherPage {
         var x = w * (isNegative ? 0.505 : 0.475);
         var middle = dc.getHeight() * y;
 
-        Dial.color(dc, Graphics.COLOR_WHITE);
+        Dial.color(dc, isFrosty ? 0x00AAFF : Graphics.COLOR_WHITE as Number);
         dc.drawText(x, middle, font, label, Dial.CENTERED);
         dc.setPenWidth(Math.round(w * 0.012).toNumber());
         dc.drawCircle(x + half + w * 0.028, middle - w * 0.073, w * 0.019);

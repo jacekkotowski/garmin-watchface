@@ -6,7 +6,7 @@ import Toybox.Math;
 // shape and color long before a word of the same size can be read.
 // x and y are the center in pixels, s is the height in pixels.
 module Symbols {
-    enum Symbol { RAIN, SNOW, STORM, DUSK, BATTERY }
+    enum Symbol { RAIN, SNOW, STORM, DUSK, BREATH, BATTERY }
 
     function draw(dc as Dc, symbol as Symbol, x as Float, y as Float, s as Float) as Void {
         switch (symbol) {
@@ -35,6 +35,16 @@ module Symbols {
                 dc.fillCircle(x, y, 0.46 * s);
                 Dial.color(dc, Graphics.COLOR_BLACK);
                 dc.fillCircle(x + 0.2 * s, y - 0.1 * s, 0.38 * s);
+                break;
+            case BREATH:
+                // The ring of Breathe.
+                Dial.color(dc, 0x005500);
+                dc.setPenWidth(Math.round(0.26 * s).toNumber());
+                dc.drawCircle(x, y, 0.38 * s);
+                Dial.color(dc, 0x00AA00);
+                dc.setPenWidth(Math.round(0.12 * s).toNumber());
+                dc.drawCircle(x, y, 0.38 * s);
+                dc.setPenWidth(1);
                 break;
             default:
                 Dial.color(dc, 0xFF0000);

@@ -1,6 +1,7 @@
 import Toybox.Graphics;
 import Toybox.Lang;
 import Toybox.Math;
+import Toybox.System;
 
 // Drawing helpers shared by the watch face and the apps.
 // Angles are clock angles: degrees clockwise from 12 o'clock.
@@ -114,6 +115,19 @@ module Dial {
         }
     }
 
+    // Sixty marks, bolder than the others: something that runs out, or all is well. Drawn
+    // between two clock angles.
+    function marks(dc as Dc, from as Number, to as Number, value as Number) as Void {
+        color(dc, value);
+        for (var i = (from + 5) / 6; i * 6 < to; i++) {
+            if (i % 5 == 0) {
+                bar(dc, i * 6, 0.43, 0.50, 0.022);
+            } else {
+                bar(dc, i * 6, 0.455, 0.50, 0.014);
+            }
+        }
+    }
+
     // Light on the marks: bright, half as bright, dark.
     const WHITE = [0xFFFFFF, 0xAAAAAA, 0x555555] as Array<Number>;
     const ORANGE = [0xFFAA00, 0xAA5500, 0x555555] as Array<Number>;
@@ -177,6 +191,18 @@ module Dial {
         ] as Array<Graphics.Point2D>);
     }
 
+    // The same heart, filled.
+    function fullHeart(dc as Dc, x as Float, y as Float, size as Float) as Void {
+        var h = dc.getWidth() * size;
+        var cx = dc.getWidth() * x;
+        var cy = dc.getHeight() * y;
+        dc.fillCircle(cx - 0.235 * h, cy - 0.17 * h, 0.27 * h);
+        dc.fillCircle(cx + 0.235 * h, cy - 0.17 * h, 0.27 * h);
+        shape(dc, cx, cy, h, [
+            [-0.3, -0.17], [0.3, -0.17], [0.4366, 0.0095], [0.0, 0.5], [-0.4366, 0.0095]
+        ] as Array<Array<Float> >);
+    }
+
     // Any other shape. x, y and size are in pixels, the outline in parts of the
     // size, measured from the middle.
     function shape(dc as Dc, x as Float, y as Float, size as Float, outline as Array<Array<Float> >) as Void {
@@ -185,6 +211,50 @@ module Dial {
             points[i] = [x + outline[i][0] * size, y + outline[i][1] * size];
         }
         dc.fillPolygon(points);
+    }
+
+    // The whole screen in one color with one black word: too big to miss. The sample keeps
+    // the size the same for every word.
+    function shout(dc as Dc, value as String, sample as String, width as Float, background as Number) as Void {
+        color(dc, background);
+        dc.fillCircle(dc.getWidth() / 2, dc.getHeight() / 2, dc.getWidth() / 2);
+        color(dc, Graphics.COLOR_BLACK);
+        text(dc, 0.5, 0.5, fitText(dc, sample, width, 0.36, BOLD), value);
+    }
+
+    // All green and a tick: done.
+    function done(dc as Dc) as Void {
+        marks(dc, 0, 360, 0x00AA00);
+        ring(dc, 0x00AA00, THICK);
+        color(dc, 0x00FF00);
+        shape(dc, dc.getWidth() * 0.5, dc.getHeight() * 0.525, dc.getWidth() * 0.30, [
+            [-0.5, 0.02], [-0.36, -0.12], [-0.12, 0.12], [0.36, -0.38], [0.5, -0.24], [-0.12, 0.4]
+        ] as Array<Array<Float> >);
+    }
+
+    // The time of day comes for a moment when BACK is pressed while something runs.
+    const CLOCK_MS = 5900;
+
+    // As on the watch face: twelve hours, white hour, orange minutes.
+    function clock(dc as Dc) as Void {
+        var now = System.getClockTime();
+        var hour = now.hour % 12 == 0 ? 12 : now.hour % 12;
+        var left = hour + ":";
+        var right = now.min.format("%02d");
+        var font = fitNumber(dc, "00:00", 0.62, 0.26, REGULAR);
+        var width = dc.getWidth().toFloat();
+        var leftWidth = dc.getTextWidthInPixels(left, font) / width;
+        var rightWidth = dc.getTextWidthInPixels(right, font) / width;
+        color(dc, Graphics.COLOR_WHITE);
+        text(dc, 0.5 - rightWidth / 2, 0.5, font, left);
+        color(dc, 0xFFAA00);
+        text(dc, 0.5 + leftWidth / 2, 0.5, font, right);
+    }
+
+    // 4:05, 12:30, and from one hour 1:02:30.
+    function duration(seconds as Number) as String {
+        var text = (seconds / 60 % 60).format(seconds < 3600 ? "%d" : "%02d") + ":" + (seconds % 60).format("%02d");
+        return seconds < 3600 ? text : (seconds / 3600) + ":" + text;
     }
 
     // Largest font in which the sample fits: width and capital height are
