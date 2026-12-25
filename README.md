@@ -8,6 +8,9 @@ running with walking breaks.
 
 *Drawn preview, not simulator screenshots, in the font a fēnix 7 uses. Open `docs/preview.html` in a browser to try it.*
 
+**One thing leads. Everything else waits until it has something to say.** When all is well
+you see only the time.
+
 **The edge says where or when. The middle says how much.** Every screen follows that.
 
 ## The rules
@@ -34,15 +37,20 @@ START opens it and the pulse count runs. Hot keys cannot open added apps.
 
 ## Time
 
-- White number = hour, orange number = minutes. Each stands where that hand of
-  an analog watch would point; the marks on the edge show the exact position.
-- The third hand = heart rate. It makes two laps, one beat per minute mark: a
-  **dark green** lap from 60 (top) through 90 (bottom) to 120 (top), then a **red** lap from
-  120 through 150 (bottom) to 180 (top). The numbers always stay in front of it.
-- Edge marks: long every 5 minutes, short every minute. They glow only
-  where the hands point; the rest of the edge is dark.
-- The free space says **one thing**, the most urgent. Next to a symbol, *2h* is hours and a
-  bare number is minutes:
+White number = hour, orange number = minutes. They stand where the hands of an analog watch
+would point: the minutes outside, the hour nearer to the middle. When the minutes need the
+room, the hour gives way a little; it glides through the day and never jumps. The white and
+the orange light on the edge show both hands exactly, with long marks every 5 minutes and
+short ones every minute. The rest of the edge is dark.
+
+When all is well, that is all. Two things come only when you need them:
+
+**The heart hand** comes when your heart reaches 100 and leaves when it is calm again, below
+95. One beat is one minute mark. It climbs on the left, **green**, to 120 at the top. Above
+120 it is **red**, and so are the marks on the edge: 150 is at the bottom, 180 at the top
+again.
+
+**One sign**, the most urgent. *2h* is hours, a bare number is minutes:
 
 | You see | It means |
 | --- | --- |
@@ -50,24 +58,30 @@ START opens it and the pulse count runs. Hot keys cannot open added apps.
 | Drop, snow star or lightning, 2h | Rain, snow or a storm starts in 2 hours (warns 3 hours ahead) |
 | Moon, 35 | Dark in 35 minutes (shown for the last hour before sunset) |
 | Arrow | Air pressure changed by 3 hPa or more in 3 hours. Blue down: falling, bad weather is likely. Orange up: rising |
-| Grey number | Nothing to report. This is the date |
+| Nothing | Nothing to report |
 
 ## Weather
 
-The edge is the next 12 hours, each at its own place on the clock. The wide block is now.
-Blue: rain. White: snow. Pink: storm. Orange: sun. Light grey: cloud. Hollow: fog.
-**Dark grey: dark outside**, so you also see how long the daylight lasts.
+The edge is the next 12 hours, each between its own mark on the clock and the next. The
+white light is now, in the same place as on the time screen.
 
-In the middle: temperature, and air pressure with an arrow when it is changing. The
-pressure is measured by the watch and is the real pressure where you stand (station
-pressure), not the sea-level value from weather reports. Tell your ballistic app so.
+- **Thick is wet:** blue rain, white snow, pink storm. Thick and hollow: fog.
+- **Thin is dry:** orange sun, light grey cloud. **Dark grey: dark outside**, so you also see
+  how long the daylight lasts.
+
+In the middle: temperature, and air pressure. The pressure stays grey while it is steady. A
+grey arrow means a small change; from 3 hPa in 3 hours the number is white and the arrow blue
+(falling) or orange (rising). It is measured by the watch and is the real pressure where you
+stand (station pressure), not the sea-level value from weather reports. Tell your ballistic
+app so.
 
 ## Tactical
 
 Hold the watch flat with the white mark (12 o'clock) towards the target. The large number is
 your bearing. The blue arrow points outward, to where the wind comes from **relative to the
 target** (at 3 o'clock: full wind from the right); the blue number is its speed in m/s (mph
-on a watch set to miles). The red mark is north.
+on a watch set to miles). A 0 without an arrow: no wind. The red mark is north. The number
+stands still until you have turned by 2 degrees, so it does not flicker.
 
 **START marks the direction you face**, in green. Walk around something, then turn until the
 whole edge is green: you are back on it, within 3 degrees. The watch also vibrates, so you
@@ -91,14 +105,18 @@ again, and so does opening the page when the position is over 2 minutes old.
 
 ## Pulse
 
-Get your fingers on the pulse and hold the middle of the screen. Two ways, without
-choosing one:
+For **another person**. Get your fingers on their pulse and hold the middle of the screen.
+Two ways, without choosing one:
 
 - **Count in your head.** The watch vibrates and turns yellow at 15 s (**x4**), 30 s (**x2**)
-  and 60 s (**x1**): multiply your count by that number.
-- **Press START on every beat** (or every breath). After four presses the rate itself
-  appears. No counting, no arithmetic. It uses the middle one of the last gaps, so one
-  missed press does not spoil it.
+  and 60 s (**x1**): multiply your count by that number. Until then it shows no number that
+  could mix with yours. The seconds fill the screen like a cake, and the yellow marks are
+  where the signals come.
+- **Press START on every beat** (or every breath). Each press is a dot. After four the big
+  yellow number appears: their beats in one minute. No counting, no arithmetic, and no more
+  signals. It uses the middle one of the last gaps, so one missed press does not spoil it.
+
+Yellow is always the other person. Your own heart is green or red.
 
 While counting, touch is ignored: rain or a sleeve cannot add a beat or close it. The
 count also goes on behind a message from the phone. This is only a timer, not a medical
@@ -106,8 +124,9 @@ device.
 
 ## Breathe
 
-For yourself. In while the circle grows, out while it shrinks: 4 seconds in, 6 out, six
-breaths a minute. One vibration means in, two short ones mean out, so your eyes are free.
+For yourself. There is only a circle. In while it grows, out while it shrinks: 4 seconds in,
+6 out, six breaths a minute. One vibration means in, two short ones mean out, so your eyes
+are free.
 The circle is **red while your heart is above 120 and green below** (grey: no pulse reading
 yet). START begins with a breath in.
 
@@ -137,7 +156,7 @@ the time left in this part, and the number tells it exactly.
 
 | | |
 | --- | --- |
-| **UP / DOWN** | Another number: time left, distance, heart rate, total time. The ring stays. |
+| **UP / DOWN** | Another number: time left, distance, your heart (with a heart sign, red above 120), total time. The ring stays. |
 | **START** | Pause, and go on. |
 | **BACK** | The time of day for a few seconds. In a pause: end. The red *End?* wants BACK once more, then the run is saved and you see a tick. |
 | **Hold UP** | Set new times, also in the middle of a run. They count from that moment, running first. |
@@ -150,6 +169,8 @@ the app. Touch does nothing here: sweat, rain or a sleeve cannot change anything
 
 Every screen was tested through simulated optical blur, at reading distance:
 
+- **One big thing on each screen**, and no running numbers where you have to count, aim or
+  breathe.
 - **No words where a color, a shape or one number will do.** The smallest letters are 4.2 mm
   high on a fēnix 7; most numbers are 5 to 14 mm.
 - **Thin digits beat bold ones.** When blurred, the holes in bold 0, 6, 8 and 9 close up.
@@ -169,7 +190,9 @@ Every screen was tested through simulated optical blur, at reading distance:
   Calm Run is for reading it without glasses and changing the times in a few presses.
 - It is unclear whether Garmin counts a run recorded by an added app for VO2 max and
   training status.
-- The limit of 120 on the time screen is a setting; in Breathe it is fixed.
+- The limit of 120 on the time screen is a setting. The heart hand comes 20 beats below it.
+  In Breathe and Run it is fixed.
+- There is no date on the time screen.
 - Forerunner 255/255S have no touch screen: open Calm Tools from the app list.
   vívoactive 5 reports no pressure history. Calm Run needs the UP and DOWN buttons, so
   there is no version for Venu and vívoactive.

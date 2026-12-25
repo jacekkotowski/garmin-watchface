@@ -75,18 +75,19 @@ folder. If Garmin wants another picture size, tell Claude which.
 Title: **Calm Dial (beta)** · Icon: `icon-calm-dial.png` · Pictures: `screen-time.png`, `screen-weather.png`
 
 > A calm, large-print watch face. The hour and minutes stand where the hands would
-> point. The third hand shows heart rate: green up to your limit, red above. Hold the
+> point. When all is well, that is all. A third hand comes when your heart is fast: green up
+> to your limit, red above. A symbol warns of rain, snow, storm and nightfall. Hold the
 > bottom for weather. Hold the top for the compass or the centre for the pulse timer
-> (both need Calm Tools). A small symbol warns of rain, snow, storm and nightfall.
+> (both need Calm Tools).
 
 ### Text for Calm Tools
 
 Title: **Calm Tools (beta)** · Icon: `icon-calm-tools.png` · Pictures: `screen-pulse.png`, `screen-tactical.png`
 
-> Companion to Calm Dial, in very large print. A 60-second pulse timer that also works out
-> the rate when you press START on every beat, slow breathing with vibration, a compass with
-> wind and a direction you can mark, and your GPS position. A timer only, not a medical
-> device. Wind is an area forecast, not a measurement.
+> Companion to Calm Dial, in very large print. A 60-second timer for another person's
+> pulse that also works out the rate when you press START on every beat, slow breathing
+> with vibration, a compass with wind and a direction you can mark, and your GPS position.
+> A timer only, not a medical device. Wind is an area forecast, not a measurement.
 
 ### Text for Calm Run
 
@@ -128,7 +129,7 @@ A beta says **pending** forever. That is normal.
 | Hold | You should see |
 | --- | --- |
 | Top | Tactical |
-| Middle | Pulse seconds, already counting |
+| Middle | Pulse, already counting |
 | Bottom | Weather |
 
 Then, in the tools, press DOWN: Pulse, Breathe, Tactical, Position. BACK returns to the time.

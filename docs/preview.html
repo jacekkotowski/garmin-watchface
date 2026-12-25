@@ -51,54 +51,56 @@ const ICON={
 const ICOL={rain:'#0af',snow:'#fff',storm:'#f0a',dusk:'#aaa',battery:'#f00'};
 function arrow(d,x,y,z,up,c){d.col(c);const s=up?-1:1;d.at(x,y,z,[[-.5,-.4*s],[.5,-.4*s],[0,.45*s]])}
 const place=(a,b,L)=>{const t=a*Math.PI/180,x=Math.sin(t),y=-Math.cos(t),B=(Math.abs(x)*b[0]+Math.abs(y)*b[1])/2,r=Math.sqrt(B*B-(b[0]**2+b[1]**2)/4+L*L)-B;return[.5+r*x,.5+r*y]};
-const over=(p,a,q,b)=>Math.abs(p[0]-q[0])<(a[0]+b[0])/2+.02&&Math.abs(p[1]-q[1])<(a[1]+b[1])/2+.02;
-const toHand=(c,a)=>{if(a==null)return 9;const t=a*Math.PI/180,x=Math.sin(t),y=-Math.cos(t),u=c[0]-.5,v=c[1]-.5,k=Math.max(0,Math.min(.49,u*x+v*y));return(u-k*x)**2+(v-k*y)**2};
-function arrange(ha,ma,hb,mb,db,hand){let g=ma-ha,h,m,t=null,best=0;if(g>180)g-=360;if(g<=-180)g+=360;const k=g<0?-1:1;
- for(let p=0;p<126;p+=3){h=place(ha-k*p*.4,hb,.45);m=place(ma+k*p*.6,mb,.45);if(!over(h,hb,m,mb))break}
- for(let a=0;a<360;a+=10){const c=place(a,db,.43);if(over(c,db,h,hb)||over(c,db,m,mb))continue;const n=Math.min((c[0]-h[0])**2+(c[1]-h[1])**2,(c[0]-m[0])**2+(c[1]-m[1])**2,toHand(c,hand));if(n>best){best=n;t=c}}return{h,m,t}}
-// One message in the free space, the most urgent one first. Size: [width, height].
+const over=(p,a,q,b)=>Math.abs(p[0]-q[0])<(a[0]+b[0])/2+.01&&Math.abs(p[1]-q[1])<(a[1]+b[1])/2+.01,apart=(a,b)=>{a=Math.abs(a-b)%360;return a>180?360-a:a};
+const toHand=(c,a)=>{if(a==null)return 9;const t=a*Math.PI/180,x=Math.sin(t),y=-Math.cos(t),u=c[0]-.5,v=c[1]-.5,k=Math.max(0,Math.min(.49,u*x+v*y));return(u-k*x)**2+2.5*(v-k*y)**2};
+// Long hand, short hand: the minute stands where its hand points, the hour nearer to the middle, and gives way when the minute comes too close.
+function arrange(ha,ma,hb,mb){const m=place(ma,mb,.45),h=place(ha,hb,.37),x=h[0]-m[0],y=h[1]-m[1],p=((Math.abs(x)/((hb[0]+mb[0])/2+.02))**8+(Math.abs(y)/((hb[1]+mb[1])/2+.02))**8)**.125;return{m,h:p<1?[m[0]+x/p,m[1]+y/p]:h}}
+// Clock angle of the note: where it was, as long as that is free, else the farthest free place.
+function noteAt(o,hb,mb,nb,ha,ma,hand,old){const free=a=>{const c=place(a,nb,.47);return apart(a,ha)>35&&apart(a,ma)>35&&!over(c,nb,o.h,hb)&&!over(c,nb,o.m,mb)};if(old!=null&&free(old))return old;let t=null,best=0;
+ for(let a=0;a<360;a+=5){if(!free(a))continue;const c=place(a,nb,.47),q=p=>(c[0]-p[0])**2+2.5*(c[1]-p[1])**2,n=Math.min(q(o.h),q(o.m),3*toHand(c,hand));if(n>best){best=n;t=a}}return t}
+// One note in the free space, the most urgent one first, or none. Size: [width, height].
 const NOTE=.14;
 function note(s){const left=SUNSET-s.min;
  if(s.batt<10)return{icon:'battery',text:s.batt+'%'};
  if(s.rain)return{icon:s.sky||'rain',text:'2h'};
  if(left>0&&left<=60)return{icon:'dusk',text:left>=60?'1h':''+Math.ceil(left/5)*5};
- if(Math.abs(s.hpa)>=3)return{arrow:s.hpa,size:[.2,.17]};
- return{date:'24',size:[.22,.15]}}
+ return Math.abs(s.hpa)>=3?{arrow:s.hpa,size:[.2,.17]}:null}
 function home(d,s){d.clear();const m=s.min%60,H=Math.floor(s.min/60)%24,ma=m*6,ha=H%12*30+m/2,ht=''+H,mt=String(m).padStart(2,'0'),n=note(s),
- hh=H<10?.34:.28,he=d.fit(H<10?'0':'00',.42,hh,1),me=d.fit('00',.3,.2),te=n.icon?d.fit(n.text,.2,NOTE):0;
- if(n.icon)n.size=[NOTE+.01+d.width(n.text,te),NOTE];
- const o=arrange(ha,ma,[d.width(ht,he,1),hh],[d.width(mt,me),.2],n.size,Math.max(-360,Math.min(360,(s.hr-LIMIT)*6))),hi=s.hr>LIMIT,D=(a,b)=>{a=Math.abs(a-b);return a>180?360-a:a};
- for(let i=0;i<60;i++){const n=Math.min(D(i*6,ma),D(i*6,ha));if(n>36)continue;d.col((hi?['#f00','#a00']:['#0a0','#050'])[n<=18?0:1]);i%5?d.bar(i*6,.478,.5,.014):d.bar(i*6,.455,.5,.035)}
+ hh=H<10?.38:.3,he=d.fit(H<10?'0':'00',.45,hh,1),me=d.fit('00',.3,.2),te=n&&n.icon?d.fit(n.text,.2,NOTE):0,hb=[d.width(ht,he,1),hh],mb=[d.width(mt,me),.2],o=arrange(ha,ma,hb,mb),
+ up=s.up=s.hr>=LIMIT-(s.up?25:20),hi=s.hr>LIMIT,a=Math.max(-360,Math.min(360,(s.hr-LIMIT)*6));
+ for(let i=0;i<60;i++){const x=apart(i*6,ma),y=apart(i*6,ha),k=Math.min(x,y);if(k>24)continue;d.col(hi?(k<=12?'#f00':'#a00'):k>12?'#555':x<=y?'#a50':'#aaa');i%5?d.bar(i*6,.478,.5,.014):d.bar(i*6,.455,.5,.035)}
  d.col('#fff');d.bar(ha,.45,.5,.06);d.col('#fa0');d.bar(ma,.45,.5,.04);
- const a=Math.max(-360,Math.min(360,(s.hr-LIMIT)*6)),shape=(o,g)=>{const t=a*Math.PI/180,L=[],R=[];o.forEach(([r,h])=>{const p=d.pt(a,r),x=(h+g)*d.w*Math.cos(t),y=(h+g)*d.w*Math.sin(t);L.push([p[0]-x,p[1]-y]);R.unshift([p[0]+x,p[1]+y])});d.poly(L.concat(R))},stem=[[0,.026],[.16,.032]],blade=[[.15,.032],[.31,.056],[.49,0]];
- d.col('#000');shape(stem,.012);shape(blade,.012);d.col('#555');shape(stem,0);d.disc(.5,.5,.045);d.col(hi?'#f00':'#0a0');shape(blade,0);if(!hi){d.col('#050');shape([[.165,.018],[.31,.04],[.45,0]],0)}d.col('#000');d.disc(.5,.5,.02);
- const num=(x,y,e,c,v,b)=>{d.col('#000');for(let i=0;i<8;i++)d.text(x+.016*Math.cos(i*Math.PI/4),y+.016*Math.sin(i*Math.PI/4),e,v,b);d.col(c);d.text(x,y,e,v,b)};
- if(o.t){const[x,y]=o.t,[w,h]=n.size;
+ if(up){const shape=(o,g)=>{const t=a*Math.PI/180,L=[],R=[];o.forEach(([r,h])=>{const p=d.pt(a,r),x=(h+g)*d.w*Math.cos(t),y=(h+g)*d.w*Math.sin(t);L.push([p[0]-x,p[1]-y]);R.unshift([p[0]+x,p[1]+y])});d.poly(L.concat(R))},stem=[[0,.026],[.16,.032]],blade=[[.15,.032],[.31,.056],[.49,0]];
+  d.col('#000');shape(stem,.012);shape(blade,.012);d.col('#555');shape(stem,0);d.disc(.5,.5,.045);d.col(hi?'#f00':'#0a0');shape(blade,0);if(!hi){d.col('#050');shape([[.165,.018],[.31,.04],[.45,0]],0)}d.col('#000');d.disc(.5,.5,.02)}
+ const num=(x,y,e,c,v,b)=>{if(up){d.col('#000');for(let i=0;i<8;i++)d.text(x+.016*Math.cos(i*Math.PI/4),y+.016*Math.sin(i*Math.PI/4),e,v,b)}d.col(c);d.text(x,y,e,v,b)};
+ if(n&&n.icon)n.size=[NOTE+.01+d.width(n.text,te),NOTE];s.at=n?noteAt(o,hb,mb,n.size,ha,ma,up?a:null,s.at):null;
+ if(s.at!=null){const[w,h]=n.size,[x,y]=place(s.at,n.size,.47);
   if(n.arrow)arrow(d,x,y,h*1.2,n.arrow>0,n.arrow>0?'#fa0':'#0af');
-  else if(n.date)num(x,y,d.fit('00',w,h),'#aaa',n.date);
-  else{const ix=x-w/2+NOTE/2;d.col('#000');d.disc(ix,y,NOTE*.62);d.col(ICOL[n.icon]);ICON[n.icon](d,ix,y,h);num(x+w/2-d.width(n.text,te)/2,y,te,s.nc||'#fff',n.text)}}
- num(o.m[0],o.m[1],me,'#fa0',mt);num(o.h[0],o.h[1],he,'#fff',ht,1)}
+  else{const ix=x-w/2+NOTE/2;d.col('#000');d.disc(ix,y,NOTE*.62);d.col(ICOL[n.icon]);ICON[n.icon](d,ix,y,h);num(x+w/2-d.width(n.text,te)/2,y,te,'#fff',n.text)}}
+ num(o.m[0],o.m[1],me,'#fa0',mt);if(up){d.col('#000');d.rect(o.h[0]-hb[0]/2,o.h[1]-hh/2-.016,hb[0],hh+.032)}num(o.h[0],o.h[1],he,'#fff',ht,1)}
 const SKY={sun:'#fa0',cloud:'#aaa',rain:'#0af',snow:'#fff',storm:'#f0a'},FC=['cloud','cloud','rain','rain','rain','cloud','cloud','sun','sun','sun','cloud','cloud'];
-function weather(d,s){d.clear();const H=Math.floor(s.min/60);FC.forEach((k,i)=>{const h=(H+i)%24,t=h*60+30,dark=t<SUNRISE||t>SUNSET;if(k=='rain'&&!s.rain)k='sun';
-  d.col(dark&&(k=='sun'||k=='cloud')?'#555':SKY[k]);d.band(h%12*30-13,h%12*30+13,i?.42:.35,.5)});
- const t='4',e=d.fit(t,.5,.29),q=d.width(t,e)/2;d.col('#fff');d.text(.5,.38,e,t);d.g.lineWidth=d.w/60;d.g.beginPath();d.g.arc((.545+q)*d.w,.265*d.w,.028*d.w,0,7);d.g.stroke();
- const p='994',pe=d.fit(p,.4,.16),pw=d.width(p,pe),up=s.hpa>0,big=Math.abs(s.hpa)>=3,some=Math.abs(s.hpa)>=1;d.col('#fff');d.text(some?.58:.5,.70,pe,p);
- if(some)arrow(d,.58-pw/2-.09,.70,.14,up,big?(up?'#fa0':'#0af'):'#aaa')}
+// Every hour lies between its mark and the next. Dry ones are thin; the white light is now.
+function weather(d,s){d.clear();const H=Math.floor(s.min/60)%24,now=H%12*30+s.min%60/2;FC.forEach((k,i)=>{const h=(H+i)%24,t=h*60+30,dark=t<SUNRISE||t>SUNSET,a=h%12*30;if(k=='rain'&&!s.rain)k='sun';
+  const dry=k=='sun'||k=='cloud';d.col(dark&&dry?'#555':SKY[k]);d.band(a+2,a+28,dry?.47:.41,.5)});d.col('#000');d.bar(now,.38,.5,.075);d.col('#fff');d.bar(now,.4,.5,.045);
+ const t='4',e=d.fit(t,.5,.31),q=d.width(t,e)/2;d.col('#fff');d.text(.5,.39,e,t);d.g.lineWidth=d.w/60;d.g.beginPath();d.g.arc((.545+q)*d.w,.275*d.w,.028*d.w,0,7);d.g.stroke();
+ const p='994',pe=d.fit(p,.4,.16),pw=d.width(p,pe),up=s.hpa>0,big=Math.abs(s.hpa)>=3,some=Math.abs(s.hpa)>=1;d.col(big?'#fff':'#aaa');d.text(some?.58:.5,.71,pe,p);
+ if(some)arrow(d,.58-pw/2-.09,.71,.14,up,big?(up?'#fa0':'#0af'):'#aaa')}
 function compass(d,s){d.clear();const g=s.mark==null?null:((s.mark-s.head+540)%360)-180,on=g!=null&&Math.abs(g)<=3;
  if(g!=null){d.col('#0a0');on?d.band(0,360,.45,.5):d.band(g-9,g+9,.42,.5)}
  d.col('#fff');d.text(.5,.45,d.fit('000',.56,.25),String(s.head).padStart(3,'0'));
- d.col('#f00');d.wedge(-s.head,.5,.435,12);d.col('#0af');const w=270-s.head;d.poly([d.pt(w,.49),d.pt(w+13,.335),d.pt(w,.375),d.pt(w-13,.335)]);
- d.col('#fff');d.wedge(0,.5,.435,6);d.col('#0af');d.text(.5,.72,d.fit('00',.26,.17),'5')}
+ d.col('#f00');d.wedge(-s.head,.5,.435,12);d.col('#0af');const w=270-s.head,v=s.wind===undefined?5:s.wind;if(v)d.poly([d.pt(w,.49),d.pt(w+13,.335),d.pt(w,.375),d.pt(w-13,.335)]);
+ d.col('#fff');d.wedge(0,.5,.435,6);d.col('#0af');d.text(.5,.72,d.fit('00',.26,.17),''+v)}
 function position(d,s){d.clear();if(!s.fix){d.col('#fa0');d.text(.5,.5,d.fit('GPS',.6,.22),'GPS');const a=(s.sec||0)*30;d.band(a,a+30+(s.quality||0)*80,.44,.5);return}
  const f=d.fit('50.0000',.86,.18);d.col('#aaa');d.text(.5,.14,d.fit('N',.3,.13),'N');d.text(.5,.86,d.fit('E',.3,.13),'E');d.col('#fff');d.text(.5,.365,f,'50.0000');d.text(.5,.635,f,'20.0000')}
-function pulse(d,s){d.clear();const ms=s.ms||0,sec=Math.floor(ms/1000),a=ms*.006,hit=[15,30,60].find(m=>sec>=m&&sec<m+2),n=s.taps||0;
- if(hit&&!s.rate){d.col('#ff0');d.disc(.5,.5,.5);d.col('#000');d.text(.5,.5,d.fit('x4',.8,.42,1),'x'+60/hit,1);return}
- d.col('#05a');d.band(0,a,.4,.5);d.col('#aaa');for(let i=0;i<12;i++)d.bar(i*30,i%3?.45:.42,.5,i%3?.025:.04);d.col('#ff0');d.bar(a,.38,.5,.05);d.col('#fff');
- if(s.rate){d.text(.5,.44,d.fit('000',.6,.3),''+s.rate);d.col('#aaa');d.text(.5,.70,d.fit('/min',.36,.13),'/min');return}
- if(!s.run&&!ms){d.at(.52,.5,.34,[[-.42,-.5],[.5,0],[-.42,.5]]);return}
- d.text(.5,n?.46:.5,d.fit('00',.56,.34),''+sec);for(let i=0;i<n;i++)d.disc(.41+i*.09,.74,.032)}
+// The seconds fill the screen like a cake; the marks are where the yellow signals come. The rate is yellow: the other person's heart.
+function pulse(d,s){d.clear();const ms=s.ms||0,sec=Math.floor(ms/1000),hit=[15,30,60].find(m=>sec>=m&&sec<m+2),n=s.taps||0;
+ if(s.rate){d.col('#ff0');d.text(.5,.5,d.fit('000',.78,.38),''+s.rate);return}
+ if(hit){d.col('#ff0');d.disc(.5,.5,.5);d.col('#000');d.text(.5,.5,d.fit('x4',.8,.42,1),'x'+60/hit,1);return}
+ if(!s.run&&!ms){d.col('#fff');d.at(.52,.5,.34,[[-.42,-.5],[.5,0],[-.42,.5]]);return}
+ const P=[d.pt(0,0)];for(let i=0;i<=sec;i++)P.push(d.pt(i*6,.5));d.col('#05a');d.poly(P);d.col('#aa0');for(const a of[0,90,180])d.bar(a,.42,.5,.05);d.col('#ff0');d.bar(sec*6,0,.5,.05);
+ for(let i=0;i<n;i++){d.col('#000');d.disc(.31+i*.19,.5,.085);d.col('#fff');d.disc(.31+i*.19,.5,.07)}}
 const EASE=x=>(1-Math.cos(Math.PI*x))/2;
-function breathe(d,s){d.clear();const t=(s.phase||0)%10000,r=.13+.33*(t<4000?EASE(t/4000):1-EASE((t-4000)/6000)),hi=s.hr>LIMIT;d.col(hi?'#a00':'#050');d.band(0,360,.475,.5);d.col(hi?'#f00':'#0a0');d.disc(.5,.5,r)}
+function breathe(d,s){d.clear();const t=(s.phase||0)%10000,r=.13+.35*(t<4000?EASE(t/4000):1-EASE((t-4000)/6000));d.col(s.hr>LIMIT?'#f00':'#0a0');d.disc(.5,.5,r)}
 // Calm Run. q: screen, times and draft [run, walk] in seconds, walk (which one), left (seconds), flash, page, gps, km, t (seconds).
 const RUN='#0f0',WALK='#fa0',time=t=>{const m=Math.floor(t/60)%60,x=String(Math.floor(t)%60).padStart(2,'0');return t<3600?m+':'+x:Math.floor(t/3600)+':'+String(m).padStart(2,'0')+':'+x};
 const beside=(a,e,o)=>d=>d.at(...d.pt(a,.43).map(v=>v/d.w),e,o),sign={longer:beside(270,.11,[[0,-.42],[.5,.42],[-.5,.42]]),shorter:beside(240,.11,[[0,.42],[.5,-.42],[-.5,-.42]]),go:beside(60,.12,[[-.4,-.5],[.5,0],[-.4,.5]]),end:beside(120,.1,[[-.5,-.5],[.5,-.5],[.5,.5],[-.5,.5]])};
@@ -111,14 +113,14 @@ function run(d,s){const q=s.q,c=q.walk?WALK:RUN,name=q.walk?'Walk':'Run',word=(t
  else if(q.flash){fill(c);d.text(.5,.5,d.fit('Walk',.8,.42,1),name,1)}
  else{const L=q.times[+q.walk];d.col(c);d.band(Math.floor(360*(L-q.left)/L),360,.44,.5);
   if(q.clock){const H=Math.floor(s.min/60)+':',M=String(s.min%60).padStart(2,'0'),e=d.fit('00:00',.74,.32);d.col('#fff');d.text(.5-d.width(M,e)/2,.5,e,H);d.col(WALK);d.text(.5+d.width(H,e)/2,.5,e,M)}
-  else if(q.page==1){number(q.km.toFixed(2));word('km','#aaa')}else if(q.page==2){number(''+s.hr);word('/min','#aaa')}else if(q.page==3){number(time(q.t));word('total','#aaa')}
-  else{number(time(q.left));word(name,c)}}}
+  else if(q.page==1){number(q.km.toFixed(2));word('km','#aaa')}else if(q.page==2){number(''+s.hr);const y=.77,z=.17;d.col(s.hr>LIMIT?'#f00':'#0a0');d.disc(.5-.235*z,y-.17*z,.27*z);d.disc(.5+.235*z,y-.17*z,.27*z);d.at(.5,y,z,[[-.3,-.17],[.3,-.17],[.465,-.03],[0,.5],[-.465,-.03]])}else if(q.page==3){number(time(q.t));word('total','#aaa')}
+  else number(time(q.left),.5,.5,.76,.38)}}
 const VIEWS={home,weather,compass,position,pulse,breathe,run};window.render=(cv,v,s)=>VIEWS[v](dial(cv),s);
 const $=i=>document.getElementById(i),now=new Date(),st={v:'home',hr:72,min:now.getHours()*60+now.getMinutes(),head:30,mark:null,hpa:0,batt:60,ms:0,run:0,beats:[]};
-const T={home:['Time and heart','White: hour. Orange: minutes. The hand is your heart: green is calm, red is above 120. The free space shows one thing: rain, dark, pressure, or the date.<br>Hold the top: Tactical. Hold the middle: Pulse. Hold the bottom: Weather.'],
- weather:['Weather','The edge is the next 12 hours, the wide block is now. Blue: rain. Orange: sun. Light grey: cloud. Dark grey: dark outside. Below: air pressure, with an arrow when it changes. Hold to return.'],
- pulse:['Pulse','Count beats and multiply when the screen turns yellow. Or press START on every beat: after four presses the rate appears.'],
- breathe:['Breathe','In while the circle grows, out while it shrinks. Red: heart above 120. Green: calm. START begins with a breath in.'],
+const T={home:['Time','White: hour. Orange: minutes. When all is well, that is all. From a pulse of 100 your heart comes as a hand: green, above 120 red. A sign comes when rain, the dark or a change of air pressure is near, or the battery is almost empty.<br>Hold the top: Tactical. Hold the middle: Pulse. Hold the bottom: Weather.'],
+ weather:['Weather','The edge is the next 12 hours, the white light is now. Thick blue: rain. Thin lines are dry: orange sun, light grey cloud, dark grey dark outside. Below: air pressure, with an arrow when it changes. Hold to return.'],
+ pulse:['Pulse','For another person. Count the beats in your head and multiply when the screen turns yellow. Or press START on every beat: after four presses the yellow number is their pulse.'],
+ breathe:['Breathe','In while the circle grows, out while it shrinks. Red: your heart is above 120. Green: calm. START begins with a breath in.'],
  compass:['Tactical','The number is your bearing. Blue: where the wind comes from, and its speed. Red: north. START marks this direction in green; the whole edge turns green when you face it again.'],
  position:['Position','Latitude above, longitude below. START measures again.'],
  run:['Run',{set:'First the time to run, then the time to walk.<br>UP: longer. DOWN: shorter.<br>START: next, then go.',run:'Green: run. Orange: walk. The ring is the time left. Here it goes 10 times faster.<br>UP, DOWN: another number.<br>START: pause. BACK: time of day.<br>Hold UP: new times.',pause:'Distance and time.<br>START: go on. BACK: end.',end:'BACK: end and save.<br>START: go on.',saved:'Saved.'}]};
