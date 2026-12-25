@@ -97,6 +97,31 @@ module Dial {
         dc.fillPolygon(points);
     }
 
+    // Outline of a heart around its middle: two arcs and two straight sides. Sizes and
+    // the width of the line are parts of the screen width.
+    function heart(dc as Dc, x as Float, y as Float, size as Float, line as Float) as Void {
+        var w = dc.getWidth();
+        var pen = Math.round(w * line);
+        var h = w * size;
+        var cx = w * x;
+        var cy = dc.getHeight() * y;
+        dc.setPenWidth(pen.toNumber());
+        dc.drawArc(cx + 0.235 * h, cy - 0.17 * h, 0.27 * h, Graphics.ARC_CLOCKWISE, 150, 318);
+        dc.drawArc(cx - 0.235 * h, cy - 0.17 * h, 0.27 * h, Graphics.ARC_CLOCKWISE, 222, 30);
+        dc.setPenWidth(1);
+        dc.fillCircle(cx, cy - 0.303 * h, pen / 2);
+        // The sides leave the arcs here, and meet at the tip.
+        var sideX = 0.4366 * h;
+        var sideY = cy + 0.0095 * h;
+        var tip = cy + 0.5 * h;
+        var a = 0.3735 * pen;
+        var b = 0.3325 * pen;
+        dc.fillPolygon([
+            [cx + sideX + a, sideY + b], [cx, tip + 0.752 * pen], [cx - sideX - a, sideY + b],
+            [cx - sideX + a, sideY - b], [cx, tip - 0.752 * pen], [cx + sideX - a, sideY - b]
+        ] as Array<Graphics.Point2D>);
+    }
+
     // Any other shape. x, y and size are in pixels, the outline in parts of the
     // size, measured from the middle.
     function shape(dc as Dc, x as Float, y as Float, size as Float, outline as Array<Array<Float> >) as Void {

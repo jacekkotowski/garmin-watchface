@@ -9,10 +9,13 @@ import Toybox.WatchUi;
 // - Count in your head. The watch vibrates and turns yellow at 15, 30 and 60
 //   seconds, with the number to multiply by. Until then it shows no number: one that
 //   counts seconds gets in the way of the one in your head.
-// - Press START on every beat. After four presses the rate itself appears. It is
-//   yellow, like everything about the other person; your own heart is green or red.
+// - Press START on every beat. After four presses the rate itself appears, in a
+//   heart that beats in the rhythm of the presses: compare it with the pulse under
+//   your finger. It is yellow, like everything about the other person; your own heart
+//   is green or red.
 class HealthView extends ToolView {
     private const YELLOW = 0xFFFF00;
+    private const DIM_YELLOW = 0xAAAA00;
     private const CUE_SECONDS = 2;
     private const MARKS = [15, 30, 60] as Array<Number>;
     // Gaps between two beats that can be real: 240 to 6 per minute.
@@ -20,6 +23,7 @@ class HealthView extends ToolView {
     private const MAX_GAP_MS = 10000;
     private const BEATS_KEPT = 8;
     private const BEATS_NEEDED = 4;
+    private const SLOWEST_HEART = 40; // Per minute. Anything slower is breathing.
 
     private var _startedAt as Number?;
     private var _elapsed as Number = 0; // milliseconds
@@ -27,12 +31,14 @@ class HealthView extends ToolView {
     private var _lastSecond as Number = -1;
     private var _beats as Array<Number> = [] as Array<Number>;
     private var _rate as Number?;
+    private var _gap as Number = MAX_GAP_MS;
+    private var _beating as Boolean = false;
 
     private var _autoStart as Boolean;
 
     // autoStart: begin counting as soon as the screen appears.
     function initialize(autoStart as Boolean) {
-        ToolView.initialize(100);
+        ToolView.initialize(50);
         _autoStart = autoStart;
     }
 
@@ -107,8 +113,11 @@ class HealthView extends ToolView {
             _beats = _beats.slice(1, null) as Array<Number>;
         }
         if (_beats.size() >= BEATS_NEEDED) {
-            _rate = Math.round(60000.0 / middleGap()).toNumber();
+            var gap = middleGap();
+            _gap = gap.toNumber();
+            _rate = Math.round(60000.0 / gap).toNumber();
         }
+        _beating = isBeating();
         WatchUi.requestUpdate();
     }
 
@@ -131,27 +140,48 @@ class HealthView extends ToolView {
         return (gaps[(n - 1) / 2] + gaps[n / 2]) / 2.0;
     }
 
-    // Redraws only once a second, which leaves the watch free to notice each press
-    // at the right moment.
-    function tick() as Void {
-        var startedAt = _startedAt;
-        if (startedAt == null) {
-            return;
+    // Their heart beats from the last press on, a third of the time, as a real one
+    // does. It stands still as soon as a press would no longer count as the next beat:
+    // it must not look as if the watch still felt it.
+    private function isBeating() as Boolean {
+        var rate = _rate;
+        if (rate == null || rate < SLOWEST_HEART) {
+            return false;
         }
-        _elapsed = System.getTimer() - startedAt;
+        var since = System.getTimer() - _beats[_beats.size() - 1];
+        return since < MAX_GAP_MS && since % _gap * 3 < _gap;
+    }
+
+    // Redraws only for a new second or a beat, which leaves the watch free to notice
+    // each press at the right moment.
+    function tick() as Void {
+        var beating = isBeating();
+        if (beating != _beating) {
+            _beating = beating;
+            WatchUi.requestUpdate();
+        }
+        var startedAt = _startedAt;
+        if (startedAt != null) {
+            count(System.getTimer() - startedAt);
+        }
+    }
+
+    private function count(elapsed as Number) as Void {
+        _elapsed = elapsed;
         var late = _elapsed - MARKS[_nextMark] * 1000;
         if (late >= 0) {
             _nextMark++;
             var last = _nextMark == MARKS.size();
-            // A late signal, after something else had the screen, would give a wrong
-            // count: better none, and at the end the sign for "start" again.
+            // Whoever has the rate already needs no signal to multiply. And a late one,
+            // after something else had the screen, would give a wrong count: better
+            // none, and at the end the sign for "start" again.
+            var known = _rate != null;
             var onTime = late < 500;
-            // Whoever has the rate already needs no signal to multiply.
-            if (onTime && _rate == null) {
+            if (onTime && !known) {
                 Tools.buzz(100, last ? 1200 : 600);
             }
             if (last) {
-                _elapsed = onTime ? 60000 : 0;
+                _elapsed = onTime || known ? 60000 : 0;
                 _startedAt = null;
             }
         }
@@ -169,8 +199,7 @@ class HealthView extends ToolView {
         var multiplier = currentMultiplier(seconds);
 
         if (rate != null) {
-            Dial.color(dc, YELLOW);
-            Dial.text(dc, 0.5, 0.5, Dial.fitNumber(dc, "000", 0.78, 0.38, Dial.REGULAR), rate.toString());
+            drawRate(dc, rate);
         } else if (multiplier != null) {
             // Too big to miss from the corner of the eye.
             Dial.color(dc, YELLOW);
@@ -188,6 +217,22 @@ class HealthView extends ToolView {
         }
     }
 
+    private function drawRate(dc as Dc, rate as Number) as Void {
+        if (rate < SLOWEST_HEART) {
+            Dial.color(dc, YELLOW);
+            Dial.text(dc, 0.5, 0.5, Dial.fitNumber(dc, "00", 0.78, 0.38, Dial.REGULAR), rate.toString());
+            return;
+        }
+        Dial.color(dc, _beating ? YELLOW : DIM_YELLOW);
+        Dial.heart(dc, 0.5, 0.52, 0.86, _beating ? 0.05 : 0.03);
+        Dial.color(dc, YELLOW);
+        if (rate < 100) {
+            Dial.text(dc, 0.5, 0.46, Dial.fitNumber(dc, "00", 0.48, 0.33, Dial.REGULAR), rate.toString());
+        } else {
+            Dial.text(dc, 0.5, 0.44, Dial.fitNumber(dc, "000", 0.56, 0.275, Dial.REGULAR), rate.toString());
+        }
+    }
+
     // The seconds fill the screen like a cake: a quarter is x4, a half x2, all of it
     // x1. The three marks are where the yellow signals come.
     private function drawSeconds(dc as Dc, seconds as Number) as Void {
@@ -199,12 +244,12 @@ class HealthView extends ToolView {
             Dial.color(dc, 0x0055AA);
             dc.fillPolygon(cake);
         }
-        Dial.color(dc, 0xAAAA00);
+        Dial.color(dc, DIM_YELLOW);
         for (var i = 0; i < 3; i++) {
             Dial.bar(dc, i * 90, 0.42, 0.50, 0.05);
         }
-        Dial.color(dc, YELLOW);
-        Dial.bar(dc, seconds * 6, 0.0, 0.50, 0.05);
+        Dial.hand(dc, seconds * 6, 0.11, 0.44, 0.05, YELLOW);
+        Dial.hub(dc, YELLOW);
     }
 
     // One dot for each press noticed so far, always at the same three places.
