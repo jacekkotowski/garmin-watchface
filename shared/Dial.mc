@@ -55,6 +55,48 @@ module Dial {
         ] as Array<Graphics.Point2D>);
     }
 
+    // Hand of a sport watch: gray stem, blade with a shoulder and a sharp point. A
+    // black edge keeps it apart from what it covers. half: half its width at the shoulder.
+    function hand(dc as Dc, angle as Numeric, stem as Float, length as Float, half as Float, value as Number) as Void {
+        var neck = half * 0.6;
+        var shoulder = stem + (length - stem) * 0.42;
+        color(dc, Graphics.COLOR_BLACK);
+        along(dc, angle, [[0.0, neck], [stem, neck], [shoulder, half], [length, 0.0]] as Array<Array<Float> >, 0.01);
+        color(dc, Graphics.COLOR_DK_GRAY);
+        along(dc, angle, [[0.0, neck], [stem + 0.01, neck]] as Array<Array<Float> >, 0.0);
+        color(dc, value);
+        along(dc, angle, [[stem, neck], [shoulder, half], [length, 0.0]] as Array<Array<Float> >, 0.0);
+    }
+
+    // The ring in the middle that holds the hands.
+    function hub(dc as Dc, value as Number) as Void {
+        var w = dc.getWidth();
+        var y = dc.getHeight() / 2;
+        color(dc, Graphics.COLOR_BLACK);
+        dc.fillCircle(w / 2, y, w * 0.048);
+        color(dc, value);
+        dc.fillCircle(w / 2, y, w * 0.036);
+        color(dc, Graphics.COLOR_BLACK);
+        dc.fillCircle(w / 2, y, w * 0.02);
+    }
+
+    // Shape mirrored along a clock angle, made of pairs [radius, half width], and wider
+    // by a margin.
+    function along(dc as Dc, angle as Numeric, outline as Array<Array<Float> >, margin as Float) as Void {
+        var a = Math.toRadians(angle);
+        var n = outline.size();
+        var points = new Array<Graphics.Point2D>[n * 2];
+        for (var i = 0; i < n; i++) {
+            var p = point(dc, angle, outline[i][0]);
+            var half = (outline[i][1] + margin) * dc.getWidth();
+            var x = half * Math.cos(a);
+            var y = half * Math.sin(a);
+            points[i] = [p[0] - x, p[1] - y];
+            points[n * 2 - 1 - i] = [p[0] + x, p[1] + y];
+        }
+        dc.fillPolygon(points);
+    }
+
     // Any other shape. x, y and size are in pixels, the outline in parts of the
     // size, measured from the middle.
     function shape(dc as Dc, x as Float, y as Float, size as Float, outline as Array<Array<Float> >) as Void {
