@@ -7,15 +7,15 @@ import Toybox.System;
 import Toybox.WatchUi;
 
 // Slow breathing, six breaths a minute: in for 4 seconds while the circle grows,
-// out for 6 while it shrinks. One vibration means in, two short ones mean out, so
-// it also works without looking. Red above 120 beats per minute, green below:
-// breathe until it is green. Gray without a pulse.
+// out for 6 while it shrinks. Nothing else is on the screen. One vibration means in,
+// two short ones mean out, so it also works without looking. Red above 120 beats per
+// minute, green below: breathe until it is green. Gray without a pulse.
 class BreatheView extends ToolView {
     private const IN_MS = 4000;
     private const BREATH_MS = 10000;
     private const HEART_LIMIT = 120;
     private const SMALL = 0.13;
-    private const LARGE = 0.46;
+    private const LARGE = 0.48;
 
     private var _startedAt as Number = 0;
     private var _in as Boolean = false;
@@ -67,16 +67,7 @@ class BreatheView extends ToolView {
         var part = time < IN_MS ? time / IN_MS.toFloat() : 1 - (time - IN_MS) / (BREATH_MS - IN_MS).toFloat();
         var full = (1 - Math.cos(Math.PI * part)) / 2;
         var rate = Sensor.getInfo().heartRate;
-        var edge = 0x555555;
-        var circle = 0xAAAAAA;
-        if (rate != null) {
-            edge = rate > HEART_LIMIT ? 0xAA0000 : 0x005500;
-            circle = rate > HEART_LIMIT ? 0xFF0000 : 0x00AA00;
-        }
-
-        Dial.color(dc, edge);
-        Dial.band(dc, 0, 360, 0.475, 0.50);
-        Dial.color(dc, circle);
+        Dial.color(dc, rate == null ? 0xAAAAAA : (rate > HEART_LIMIT ? 0xFF0000 : 0x00AA00));
         dc.fillCircle(dc.getWidth() / 2, dc.getHeight() / 2, dc.getWidth() * (SMALL + (LARGE - SMALL) * full));
     }
 }

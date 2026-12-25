@@ -7,7 +7,8 @@ import Toybox.WatchUi;
 
 // Bearing and wind. The top of the watch is the direction you aim at, and has a
 // fixed white mark. The blue arrow points outward, to where the wind comes from
-// relative to that aim; the blue number is its speed. The red mark is north.
+// relative to that aim; the blue number is its speed. No wind, no arrow. The red mark
+// is north.
 // START marks the present direction in green. When you face it again, the whole
 // edge turns green and the watch vibrates.
 class TacticalView extends ToolView {
@@ -16,11 +17,16 @@ class TacticalView extends ToolView {
     // On course within 3 degrees, lost again beyond 6, so that it does not flicker.
     private const ON_COURSE = 3;
     private const OFF_COURSE = 6;
+    // The number and the arrows move only when the direction has changed by this many
+    // degrees, so they stand still when you do. They are never more than 1 off.
+    private const STILL = 2;
+    private const CALM = 0.5; // Meters per second, shown as 0.
     private const WARM_UP_MS = 3000; // The compass may need a moment.
     private const READ_WIND_MS = 60000;
 
     private var _shownAt as Number = 0;
     private var _heading as Number?;
+    private var _shown as Number?;
     private var _onCourse as Boolean = false;
     private var _windReadAt as Number = 0;
     private var _windFrom as Number?;
@@ -33,6 +39,7 @@ class TacticalView extends ToolView {
     function onShow() as Void {
         _shownAt = System.getTimer();
         _heading = readHeading();
+        _shown = _heading;
         readWind();
         ToolView.onShow();
     }
@@ -50,15 +57,21 @@ class TacticalView extends ToolView {
     private function readWind() as Void {
         _windReadAt = System.getTimer();
         var now = WeatherNow.read();
-        _windFrom = now == null ? null : now.windBearing;
-        _windSpeed = now == null ? null : now.windSpeed;
+        var speed = now == null ? null : now.windSpeed;
+        _windSpeed = speed;
+        _windFrom = now == null || (speed != null && speed < CALM) ? null : now.windBearing;
     }
 
     function tick() as Void {
         if (System.getTimer() - _windReadAt > READ_WIND_MS) {
             readWind();
         }
-        _heading = readHeading();
+        var heading = readHeading();
+        var shown = _shown;
+        _heading = heading;
+        if (heading == null || shown == null || difference(heading, shown).abs() >= STILL) {
+            _shown = heading;
+        }
         var turn = turnToMark();
         if (turn != null) {
             if (!_onCourse && turn.abs() <= ON_COURSE) {
@@ -85,12 +98,17 @@ class TacticalView extends ToolView {
     private function turnToMark() as Number? {
         var mark = Tools.mark;
         var heading = _heading;
-        return mark == null || heading == null ? null : (mark - heading + 540) % 360 - 180;
+        return mark == null || heading == null ? null : difference(mark, heading);
+    }
+
+    // The shorter way from one direction to another: -180..179.
+    private function difference(to as Number, from as Number) as Number {
+        return (to - from + 540) % 360 - 180;
     }
 
     function onUpdate(dc as Dc) as Void {
         Dial.clear(dc);
-        var heading = _heading;
+        var heading = _shown;
         if (heading != null) {
             drawMark(dc);
             // Three digits, as bearings are spoken.
