@@ -71,6 +71,18 @@ module Dial {
         dc.fillCircle(w / 2, y, w * 0.02);
     }
 
+    // The white pointer at the edge: where you aim, or the present hour. From the inside
+    // out, as pairs [radius, half width].
+    const HERE = [[0.38, 0.022], [0.43, 0.04], [0.50, 0.0]] as Array<Array<Float> >;
+
+    // Pointer on a black edge, so that it never runs together with what it covers.
+    function pointer(dc as Dc, angle as Numeric, outline as Array<Array<Float> >, value as Number) as Void {
+        color(dc, Graphics.COLOR_BLACK);
+        along(dc, angle, outline, 0.012);
+        color(dc, value);
+        along(dc, angle, outline, 0.0);
+    }
+
     // Shape mirrored along a clock angle, made of pairs [radius, half width], and wider
     // by a margin.
     function along(dc as Dc, angle as Numeric, outline as Array<Array<Float> >, margin as Float) as Void {

@@ -26,7 +26,6 @@ class TacticalView extends ToolView {
     private const READ_WIND_MS = 60000;
     // Pointers from the inside out, as pairs [radius, half width]. The red one is the
     // longest, so that it still shows below the white one when you aim north.
-    private const AIM = [[0.38, 0.019], [0.426, 0.034], [0.50, 0.0]] as Array<Array<Float> >;
     private const NORTH = [[0.33, 0.025], [0.395, 0.045], [0.50, 0.0]] as Array<Array<Float> >;
     // With a notched back, so that it reads in one direction only.
     private const WIND = [[0.375, 0.0], [0.326, 0.075], [0.49, 0.0]] as Array<Array<Float> >;
@@ -122,12 +121,12 @@ class TacticalView extends ToolView {
             // Three digits, as bearings are spoken.
             Dial.color(dc, Graphics.COLOR_WHITE);
             Dial.text(dc, 0.5, 0.46, Dial.fitNumber(dc, "000", 0.56, 0.25, Dial.REGULAR), heading.format("%03d"));
-            drawPointer(dc, -heading, NORTH, Graphics.COLOR_RED);
+            Dial.pointer(dc, -heading, NORTH, Graphics.COLOR_RED);
             var windFrom = _windFrom;
             if (windFrom != null) {
-                drawPointer(dc, windFrom - heading, WIND, WIND_COLOR);
+                Dial.pointer(dc, windFrom - heading, WIND, WIND_COLOR);
             }
-            drawPointer(dc, 0, AIM, Graphics.COLOR_WHITE);
+            Dial.pointer(dc, 0, Dial.HERE, Graphics.COLOR_WHITE);
         } else if (System.getTimer() - _shownAt > WARM_UP_MS) {
             Dial.color(dc, Graphics.COLOR_LT_GRAY);
             Dial.text(dc, 0.5, 0.46, Dial.fitText(dc, "No compass", 0.80, 0.16, Dial.REGULAR), "No compass");
@@ -169,14 +168,6 @@ class TacticalView extends ToolView {
         } else {
             Dial.band(dc, turn - 9, turn + 9, 0.42, 0.50);
         }
-    }
-
-    // On a black edge, so that two pointers never run together.
-    private function drawPointer(dc as Dc, angle as Number, outline as Array<Array<Float> >, color as Number) as Void {
-        Dial.color(dc, Graphics.COLOR_BLACK);
-        Dial.along(dc, angle, outline, 0.012);
-        Dial.color(dc, color);
-        Dial.along(dc, angle, outline, 0.0);
     }
 
     // In m/s, or mph on a watch set to miles. No unit: it never changes.

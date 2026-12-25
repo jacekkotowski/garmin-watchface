@@ -70,6 +70,8 @@ function note(s){const left=SUNSET-s.min;
 // Hand of a sport watch: gray stem, blade with a shoulder and a sharp point, on a black edge. half: half its width at the shoulder.
 function along(d,a,P,g=0){const t=a*Math.PI/180,L=[],R=[];P.forEach(([r,h])=>{const p=d.pt(a,r),x=(h+g)*d.w*Math.cos(t),y=(h+g)*d.w*Math.sin(t);L.push([p[0]-x,p[1]-y]);R.unshift([p[0]+x,p[1]+y])});d.poly(L.concat(R))}
 function hand(d,a,stem,L,half,c){const n=half*.6,q=stem+(L-stem)*.42,blade=[[stem,n],[q,half],[L,0]];d.col('#000');along(d,a,[[0,n],...blade],.01);d.col('#555');along(d,a,[[0,n],[stem+.01,n]]);d.col(c);along(d,a,blade)}
+// The white pointer at the edge is where you aim, or the present hour. All pointers run from the inside out and have a black edge.
+const HERE=[[.38,.022],[.43,.04],[.5,0]],pointer=(d,a,P,c)=>{d.col('#000');along(d,a,P,.012);d.col(c);along(d,a,P)};
 function hub(d,c){d.col('#000');d.disc(.5,.5,.048);d.col(c);d.disc(.5,.5,.036);d.col('#000');d.disc(.5,.5,.02)}
 function home(d,s){d.clear();const m=s.min%60,H=Math.floor(s.min/60)%24,ma=m*6,ha=H%12*30+m/2,ht=''+H,mt=String(m).padStart(2,'0'),n=note(s),
  hh=H<10?.265:.23,he=d.fit(H<10?'0':'00',.45,hh,1),me=d.fit('00',.3,.165),te=n&&n.icon?d.fit(n.text,.2,NOTE):0,hb=[d.width(ht,he,1),hh],mb=[d.width(mt,me),.165],o=arrange(ha,ma,hb,mb),
@@ -88,19 +90,19 @@ function home(d,s){d.clear();const m=s.min%60,H=Math.floor(s.min/60)%24,ma=m*6,h
   else{const ix=x-w/2+NOTE/2;d.col(ICOL[n.icon]);ICON[n.icon](d,ix,y,h);num(x+w/2-d.width(n.text,te)/2,y,te,'#fff',n.text)}})}
  put(o.m,mb,()=>num(o.m[0],o.m[1],me,'#fa0',mt));put(o.h,hb,()=>num(o.h[0],o.h[1],he,'#fff',ht,1))}
 const SKY={sun:'#fa0',cloud:'#aaa',rain:'#0af',snow:'#fff',storm:'#f0a'},FC=['cloud','cloud','rain','rain','rain','cloud','cloud','sun','sun','sun','cloud','cloud'];
-// Every hour lies between its mark and the next. Dry ones are thin; the white light is now.
+// Every hour lies between its mark and the next. Dry ones are thin; the white pointer is now.
 function weather(d,s){d.clear();const H=Math.floor(s.min/60)%24,now=H%12*30+s.min%60/2;FC.forEach((k,i)=>{const h=(H+i)%24,t=h*60+30,dark=t<SUNRISE||t>SUNSET,a=h%12*30;if(k=='rain'&&!s.rain)k='sun';
-  const dry=k=='sun'||k=='cloud';d.col(dark&&dry?'#555':SKY[k]);d.band(a+2,a+28,dry?.47:.41,.5)});d.col('#000');d.bar(now,.38,.5,.075);d.col('#fff');d.bar(now,.4,.5,.045);
+  const dry=k=='sun'||k=='cloud';d.col(dark&&dry?'#555':SKY[k]);d.band(a+2,a+28,dry?.47:.41,.5)});pointer(d,now,HERE,'#fff');
  const t='4',e=d.fit(t,.5,.31),q=d.width(t,e)/2;d.col('#fff');d.text(.5,.39,e,t);d.g.lineWidth=d.w/60;d.g.beginPath();d.g.arc((.545+q)*d.w,.275*d.w,.028*d.w,0,7);d.g.stroke();
  const p='994',pe=d.fit(p,.4,.16),pw=d.width(p,pe),up=s.hpa>0,big=Math.abs(s.hpa)>=3,some=Math.abs(s.hpa)>=1;d.col(big?'#fff':'#aaa');d.text(some?.58:.5,.71,pe,p);
  if(some)arrow(d,.58-pw/2-.09,.71,.14,up,big?(up?'#fa0':'#0af'):'#aaa')}
-// Pointers run from the inside out, on a black edge. Compass marks are lit only near the aim.
-const AIM=[[.38,.019],[.426,.034],[.5,0]],NORTH=[[.33,.025],[.395,.045],[.5,0]],WIND=[[.375,0],[.326,.075],[.49,0]];
-function compass(d,s){d.clear();const g=s.mark==null?null:((s.mark-s.head+540)%360)-180,on=g!=null&&Math.abs(g)<=3,to=(a,P,c)=>{d.col('#000');along(d,a,P,.012);d.col(c);along(d,a,P)};
+// Compass marks are lit only near the aim.
+const NORTH=[[.33,.025],[.395,.045],[.5,0]],WIND=[[.375,0],[.326,.075],[.49,0]];
+function compass(d,s){d.clear();const g=s.mark==null?null:((s.mark-s.head+540)%360)-180,on=g!=null&&Math.abs(g)<=3;
  if(!on)for(let i=0;i<360;i+=5){const a=((i-s.head+540)%360)-180,k=Math.abs(a);if(k>33)continue;d.col(k<=15?'#fff':k<=30?'#aaa':'#555');i%30?d.bar(a,.47,.5,.01):d.bar(a,.44,.5,.022)}
  if(g!=null){d.col('#0a0');on?d.band(0,360,.45,.5):d.band(g-9,g+9,.42,.5)}
  d.col('#fff');d.text(.5,.46,d.fit('000',.56,.25),String(s.head).padStart(3,'0'));
- const v=s.wind===undefined?5:s.wind;to(-s.head,NORTH,'#f00');if(v)to(270-s.head,WIND,'#0af');to(0,AIM,'#fff');d.col('#0af');d.text(.5,.73,d.fit('00',.26,.17),''+v)}
+ const v=s.wind===undefined?5:s.wind;pointer(d,-s.head,NORTH,'#f00');if(v)pointer(d,270-s.head,WIND,'#0af');pointer(d,0,HERE,'#fff');d.col('#0af');d.text(.5,.73,d.fit('00',.26,.17),''+v)}
 function position(d,s){d.clear();if(!s.fix){d.col('#fa0');d.text(.5,.5,d.fit('GPS',.6,.22),'GPS');const a=(s.sec||0)*30;d.band(a,a+30+(s.quality||0)*80,.44,.5);return}
  const f=d.fit('50.0000',.86,.18);d.col('#aaa');d.text(.5,.14,d.fit('N',.3,.13),'N');d.text(.5,.86,d.fit('E',.3,.13),'E');d.col('#fff');d.text(.5,.365,f,'50.0000');d.text(.5,.635,f,'20.0000')}
 // Outline of a heart around its middle: two arcs, two straight sides. p: width of the line.

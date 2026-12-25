@@ -161,11 +161,7 @@ class WeatherPage {
                 Dial.band(dc, angle + 2, angle + 28, 0.435, 0.475);
             }
         }
-        var now = hour % 12 * 30 + clock.min / 2.0;
-        Dial.color(dc, Graphics.COLOR_BLACK);
-        Dial.bar(dc, now, 0.38, 0.50, 0.075);
-        Dial.color(dc, Graphics.COLOR_WHITE);
-        Dial.bar(dc, now, 0.40, 0.50, 0.045);
+        Dial.pointer(dc, hour % 12 * 30 + clock.min / 2.0, Dial.HERE, Graphics.COLOR_WHITE);
     }
 
     // The degree and minus signs are drawn by hand because number fonts are
