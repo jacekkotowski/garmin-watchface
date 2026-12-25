@@ -5,9 +5,10 @@ import Toybox.System;
 import Toybox.Time;
 import Toybox.Weather;
 
-// The next 12 hours as colored blocks, each at its own place on the clock, around
-// two numbers: the temperature and the air pressure. No words: colors can be read
-// without glasses. The numbers are also what a ballistic app asks for.
+// The next 12 hours around the edge, each between its mark on the clock and the next,
+// and two numbers: the temperature and the air pressure. Dry hours are a thin line,
+// so rain, snow, a storm or fog stands out. No words: colors can be read without
+// glasses. The numbers are also what a ballistic app asks for.
 class WeatherPage {
     private enum Sky { CLEAR, CLOUD, RAIN, SNOW, STORM, FOG }
 
@@ -70,12 +71,13 @@ class WeatherPage {
         var font = Dial.fitNumber(dc, label, 0.40, 0.16, Dial.REGULAR);
         var change = _pressure.delta();
         var moving = change != null && change.abs() >= _pressure.STEADY_HPA;
-        Dial.color(dc, Graphics.COLOR_WHITE);
-        Dial.text(dc, moving ? 0.58 : 0.5, 0.70, font, label);
+        // Quiet until it changes fast enough to change the weather.
+        Dial.color(dc, _pressure.isChanging() ? Graphics.COLOR_WHITE : Graphics.COLOR_LT_GRAY);
+        Dial.text(dc, moving ? 0.58 : 0.5, 0.71, font, label);
         if (moving) {
             var w = dc.getWidth();
             _pressure.drawArrow(dc, w * 0.49 - dc.getTextWidthInPixels(label, font) / 2,
-                dc.getHeight() * 0.70, w * 0.14);
+                dc.getHeight() * 0.71, w * 0.14);
         }
     }
 
@@ -114,11 +116,13 @@ class WeatherPage {
         return (value + (value < 0 ? -0.5 : 0.5)).toNumber();
     }
 
-    // The block of the present hour is wider. Dry hours after dark are dark gray,
-    // so the edge also shows how long the daylight lasts.
+    // The white light is now: it stands where the hour has it on the time screen, and
+    // what is still to come lies ahead of it. Dry hours after dark are dark gray, so the
+    // edge also shows how long the daylight lasts.
     private function drawHours(dc as Dc, current as Sky) as Void {
         var skies = hourSkies();
-        var hour = System.getClockTime().hour;
+        var clock = System.getClockTime();
+        var hour = clock.hour;
         skies[hour % 12] = current;
         var sunrise = Daylight.sunrise();
         var sunset = Daylight.sunset();
@@ -131,15 +135,20 @@ class WeatherPage {
             }
             var middle = at * 3600 + 1800;
             var dark = sunrise != null && sunset != null && (middle < sunrise || middle > sunset);
-            Dial.color(dc, dark && (sky == CLEAR || sky == CLOUD) ? NIGHT_COLOR : colorOf(sky));
-            var inner = i == 0 ? 0.35 : 0.42;
-            Dial.band(dc, angle - 13, angle + 13, inner, 0.50);
+            var dry = sky == CLEAR || sky == CLOUD;
+            Dial.color(dc, dark && dry ? NIGHT_COLOR : colorOf(sky));
+            Dial.band(dc, angle + 2, angle + 28, dry ? 0.47 : 0.41, 0.50);
             if (sky == FOG) {
                 // Hollow, like something you cannot quite see.
                 Dial.color(dc, Graphics.COLOR_BLACK);
-                Dial.band(dc, angle - 13, angle + 13, inner + 0.025, 0.475);
+                Dial.band(dc, angle + 2, angle + 28, 0.435, 0.475);
             }
         }
+        var now = hour % 12 * 30 + clock.min / 2.0;
+        Dial.color(dc, Graphics.COLOR_BLACK);
+        Dial.bar(dc, now, 0.38, 0.50, 0.075);
+        Dial.color(dc, Graphics.COLOR_WHITE);
+        Dial.bar(dc, now, 0.40, 0.50, 0.045);
     }
 
     // The degree and minus signs are drawn by hand because number fonts are
@@ -147,10 +156,10 @@ class WeatherPage {
     private function drawTemperature(dc as Dc, celsius as Numeric) as Void {
         var degrees = localDegrees(celsius);
         var label = degrees.abs().toString();
-        var font = Dial.fitNumber(dc, label, 0.50, 0.29, Dial.REGULAR);
+        var font = Dial.fitNumber(dc, label, 0.50, 0.31, Dial.REGULAR);
         var w = dc.getWidth();
         var half = dc.getTextWidthInPixels(label, font) / 2;
-        var y = dc.getHeight() * 0.38;
+        var y = dc.getHeight() * 0.39;
 
         Dial.color(dc, Graphics.COLOR_WHITE);
         dc.drawText(w / 2, y, font, label, Dial.CENTERED);
