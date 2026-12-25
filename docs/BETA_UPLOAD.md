@@ -74,8 +74,9 @@ folder. If Garmin wants another picture size, tell Claude which.
 
 Title: **Calm Dial (beta)** · Icon: `icon-calm-dial.png` · Pictures: `screen-time.png`, `screen-weather.png`
 
-> A calm, large-print watch face. Two short hands with the hour and the minutes at their
-> tips. When all is well, that is all. A third hand comes when your heart is fast: green up
+> A calm watch face with the hands of a sport watch: a short white one for the hour, a long
+> orange one for the minutes, each with its number beside it, and only the marks near them
+> lit. When all is well, that is all. A third hand comes when your heart is fast: green up
 > to your limit, red above. A symbol warns of rain, snow, storm and nightfall. Hold the
 > bottom for weather. Hold the top for the compass or the centre for the pulse timer
 > (both need Calm Tools).

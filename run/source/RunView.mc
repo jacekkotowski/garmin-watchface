@@ -146,10 +146,10 @@ class RunView extends WatchUi.View {
         Dial.text(dc, 0.5, 0.46, Dial.fitNumber(dc, value, 0.70, 0.32, Dial.REGULAR), value);
     }
 
-    // As on the watch face: white hour, orange minutes.
+    // As on the watch face: twelve hours, white hour, orange minutes.
     private function drawClock(dc as Dc) as Void {
         var now = System.getClockTime();
-        var hour = System.getDeviceSettings().is24Hour ? now.hour : (now.hour + 11) % 12 + 1;
+        var hour = now.hour % 12 == 0 ? 12 : now.hour % 12;
         var left = hour + ":";
         var right = now.min.format("%02d");
         var font = Dial.fitNumber(dc, "00:00", 0.74, 0.32, Dial.REGULAR);

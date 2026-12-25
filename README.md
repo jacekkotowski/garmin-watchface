@@ -1,6 +1,6 @@
 # Calm Dial
 
-A Garmin watch face for people who want to relax and need everything **big**,
+A calm Garmin watch face with the hands of a sport watch, made for weak eyes,
 plus two small apps: **Calm Tools**, which it opens for you, and **Calm Run**, for
 running with walking breaks.
 
@@ -38,17 +38,20 @@ apps.
 
 ## Time
 
-White = hour, orange = minutes. Two short hands, and at the tip of each one its number, big,
-at the edge. Only the marks beside the numbers are lit, long ones every 5 minutes and short
-ones every minute; the rest stays black. A number never lies under a hand: where one passes,
-the number moves aside.
+White = hour, orange = minutes. The hands lead, and they are those of a sport watch: a
+short one for the hour, a long one that reaches the marks. Beside each stands its number,
+small, on a clock of 12 hours. Only the marks near the hands are lit, long ones every 5
+minutes and short ones every minute; the rest stays black.
+
+No hand ever covers a number. The minutes stand ahead of their hand. About ten minutes
+before the hands pass each other they change to the free side, and after that back again.
 
 When all is well, that is all. Two things come only when you need them:
 
-**The heart hand** is long, and passes behind the time. It comes when your heart reaches 100
-and leaves when it is calm again, below 95. One beat is one minute mark. It climbs on the left, **green**, to 120 at the top. Above
-120 it is **red**, and so are the marks on the edge: 150 is at the bottom, 180 at the top
-again.
+**The heart hand** is the third one, and passes behind the time. It comes when your heart
+reaches 100 and leaves when it is calm again, below 95. One beat is one minute mark. It
+climbs on the left, **green**, to 120 at the top. Above 120 it is **red**, and so are the
+marks on the edge: 150 is at the bottom, 180 at the top again.
 
 **One sign**, the most urgent. *2h* is hours, a bare number is minutes:
 
@@ -183,12 +186,12 @@ Every screen was tested through simulated optical blur, at reading distance:
 - **One big thing on each screen**, and no running numbers where you have to count, aim or
   breathe.
 - **No words where a color, a shape or one number will do.** The smallest letters are 4.2 mm
-  high on a fēnix 7; most numbers are 5 to 14 mm.
+  high on a fēnix 7, the time is 4 to 5 mm, and in the tools the numbers go up to 14 mm.
 - **Thin digits beat bold ones.** When blurred, the holes in bold 0, 6, 8 and 9 close up.
   Regular weight kept them 3 to 18% easier to tell apart at the same size. Only
-  the hour is bold: it is big enough, and it should be seen first.
-- **Hands and marks are for style and direction.** Nothing has to be read from them: the
-  number beside them says it.
+  the hour is bold: it should be seen first, and its hand says the same.
+- **The hands say it first, the numbers exactly.** The hands are so long and bright that
+  they show the time even when the numbers are too blurred to read.
 - **What matters most is an area, not a sign:** the whole screen turns yellow, the
   whole edge turns green.
 

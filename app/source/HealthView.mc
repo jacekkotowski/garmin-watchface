@@ -16,6 +16,7 @@ import Toybox.WatchUi;
 class HealthView extends ToolView {
     private const YELLOW = 0xFFFF00;
     private const DIM_YELLOW = 0xAAAA00;
+    private const SECONDS_HAND = [0.11, 0.44, 0.045] as Array<Float>; // See Dial.hand().
     private const CUE_SECONDS = 2;
     private const MARKS = [15, 30, 60] as Array<Number>;
     // Gaps between two beats that can be real: 240 to 6 per minute.
@@ -248,7 +249,7 @@ class HealthView extends ToolView {
         for (var i = 0; i < 3; i++) {
             Dial.bar(dc, i * 90, 0.42, 0.50, 0.05);
         }
-        Dial.hand(dc, seconds * 6, 0.11, 0.44, 0.05, YELLOW);
+        Dial.hand(dc, seconds * 6, SECONDS_HAND, YELLOW);
         Dial.hub(dc, YELLOW);
     }
 

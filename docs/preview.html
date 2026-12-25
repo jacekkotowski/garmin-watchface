@@ -49,46 +49,51 @@ const ICON={
  battery(d,x,y,s){d.rect(x-.44*s,y-.28*s,.8*s,.56*s);d.rect(x+.36*s,y-.12*s,.1*s,.24*s);d.col('#000');d.rect(x-.24*s,y-.18*s,.5*s,.36*s)}};
 const ICOL={rain:'#0af',snow:'#fff',storm:'#f0a',dusk:'#aaa',battery:'#f00'};
 function arrow(d,x,y,z,up,c){d.col(c);const s=up?-1:1;d.at(x,y,z,[[-.5,-.4*s],[.5,-.4*s],[0,.45*s]])}
-const place=(a,b,L)=>{const t=a*Math.PI/180,x=Math.sin(t),y=-Math.cos(t),B=(Math.abs(x)*b[0]+Math.abs(y)*b[1])/2,r=Math.sqrt(B*B-(b[0]**2+b[1]**2)/4+L*L)-B;return[.5+r*x,.5+r*y]};
+// Everything written stays inside this radius, so that the marks at the edge stay free.
+const EDGE=.43,place=(a,b)=>{const t=a*Math.PI/180,x=Math.sin(t),y=-Math.cos(t),B=(Math.abs(x)*b[0]+Math.abs(y)*b[1])/2,r=Math.sqrt(B*B-(b[0]**2+b[1]**2)/4+EDGE*EDGE)-B;return[.5+r*x,.5+r*y]};
 const over=(p,a,q,b)=>Math.abs(p[0]-q[0])<(a[0]+b[0])/2+.02&&Math.abs(p[1]-q[1])<(a[1]+b[1])/2+.014,apart=(a,b)=>{a=Math.abs(a-b)%360;return a>180?360-a:a};
-const toHand=(c,a)=>{if(a==null)return 9;const t=a*Math.PI/180,x=Math.sin(t),y=-Math.cos(t),u=c[0]-.5,v=c[1]-.5,k=Math.max(0,Math.min(.49,u*x+v*y));return(u-k*x)**2+2.5*(v-k*y)**2};
-// Does a hand of this length run into the box? Five points of it, from the tip inwards.
-const HOUR=.18,MINUTE=.235,hits=(p,b,a,L)=>{const t=a*Math.PI/180;for(let i=5;i;i--){const r=(L-.014)*i/5;if(Math.abs(.5+r*Math.sin(t)-p[0])<b[0]/2+.022&&Math.abs(.5-r*Math.cos(t)-p[1])<b[1]/2+.022)return true}return false};
-// Each number stands at the edge, at the tip of its hand. Where a hand or the other number needs the room, both move along the edge, as little as possible.
-function arrange(ha,ma,hb,mb){const places=(a,b)=>{const L=[];for(let i=0;i<=48;i+=4)for(const k of i?[-i,i]:[0]){const p=place(a+k,b,.485);L.push([p,i*i+(hits(p,b,ha,HOUR)?9999:0)+(hits(p,b,ma,MINUTE)?9999:0)])}return L};
- const A=places(ha,hb),B=places(ma,mb);let best=1e9,o={h:A[0][0],m:B[0][0]};for(const[h,x]of A)for(const[m,y]of B)if(x+y<best&&!over(h,hb,m,mb)){best=x+y;o={h,m}}return o}
+const toHand=(c,a)=>{if(a==null)return 9;const t=a*Math.PI/180,x=Math.sin(t),y=-Math.cos(t),u=c[0]-.5,v=c[1]-.5,k=Math.max(0,Math.min(HEART[1],u*x+v*y));return(u-k*x)**2+2.5*(v-k*y)**2};
+// Hands of a sport watch: [stem, length, half the greatest width]. They widen from the middle to the shoulder and end in a sharp point.
+const HOUR=[.078,.237,.042],MINUTE=[.10,.42,.041],HEART=[.098,.30,.044],SHOULDER=.63,halfAt=([,L,w],r)=>{const q=SHOULDER*L;return w*(r<q?.55+.45*r/q:(L-r)/(L-q))};
+// Five points along a hand, from the tip inwards, and the room it needs there. Only the sharp point may come close to a number.
+const pointsOf=(a,h)=>[5,4,3,2,1].map(i=>{const t=a*Math.PI/180,r=h[1]*i/5;return[.5+r*Math.sin(t),.5-r*Math.cos(t),i>4?.012:halfAt(h,r)+.02]});
+const hits=(p,b,L)=>L.some(([x,y,m])=>Math.abs(x-p[0])<b[0]/2+m&&Math.abs(y-p[1])<b[1]/2+m);
+// Each number stands near the tip of its hand, the minutes ahead of it. When the hands are close to each other, nothing stands between them: the number of the hand in front goes further ahead, the other one behind. Where a hand or the other number still needs the room, both move aside, as little as possible.
+const CLOSE=66;
+function arrange(ha,ma,hb,mb,hands){const places=(a,b,wrong)=>{const L=[];for(let i=0;i<=48;i+=4)for(const k of i?[-i,i]:[0]){const p=place(a+k,b);L.push([p,i*i+(k*wrong>0?4000:0)+(hits(p,b,hands)?9999:0)])}return L},
+ lead=((ma-ha+540)%360)-180,close=Math.abs(lead)<CLOSE,A=places(ha,hb,close?(lead<0?-1:1):0),B=places(ma,mb,close&&lead<0?1:-1);let best=1e9,o;
+ for(const[h,x]of A)for(const[m,y]of B)if(x+y<best&&!over(h,hb,m,mb)){best=x+y;o={h,m,c:best}}return o}
 // Clock angle of the note: where it was, as long as that is free, else the farthest free place.
-function noteAt(o,hb,mb,nb,ha,ma,hand,old){const free=a=>{const c=place(a,nb,.47);return apart(a,ha)>35&&apart(a,ma)>35&&!over(c,nb,o.h,hb)&&!over(c,nb,o.m,mb)&&!hits(c,nb,ha,HOUR)&&!hits(c,nb,ma,MINUTE)};if(old!=null&&free(old))return old;let t=null,best=0;
- for(let a=0;a<360;a+=5){if(!free(a))continue;const c=place(a,nb,.47),q=p=>(c[0]-p[0])**2+2.5*(c[1]-p[1])**2,n=Math.min(q(o.h),q(o.m),3*toHand(c,hand));if(n>best){best=n;t=a}}return t}
+function noteAt(o,hb,mb,nb,hands,hand,old){const free=a=>{const c=place(a,nb);return!over(c,nb,o.h,hb)&&!over(c,nb,o.m,mb)&&!hits(c,nb,hands)};if(old!=null&&free(old))return old;let t=null,best=0;
+ for(let a=0;a<360;a+=5){if(!free(a))continue;const c=place(a,nb),q=p=>(c[0]-p[0])**2+2.5*(c[1]-p[1])**2,n=Math.min(q(o.h),q(o.m),3*toHand(c,hand));if(n>best){best=n;t=a}}return t}
 // One note in the free space, the most urgent one first, or none. Size: [width, height].
-const NOTE=.14;
+const NOTE=.13;
 function note(s){const left=SUNSET-s.min;
  if(s.batt<10)return{icon:'battery',text:s.batt+'%'};
  if(s.rain)return{icon:s.sky||'rain',text:'2h'};
  if(left>0&&left<=60)return{icon:'dusk',text:left>=60?'1h':''+Math.ceil(left/5)*5};
  return Math.abs(s.hpa)>=3?{arrow:s.hpa,size:[.2,.17]}:null}
-// Hand of a sport watch: gray stem, blade with a shoulder and a sharp point, on a black edge. half: half its width at the shoulder.
 function along(d,a,P,g=0){const t=a*Math.PI/180,L=[],R=[];P.forEach(([r,h])=>{const p=d.pt(a,r),x=(h+g)*d.w*Math.cos(t),y=(h+g)*d.w*Math.sin(t);L.push([p[0]-x,p[1]-y]);R.unshift([p[0]+x,p[1]+y])});d.poly(L.concat(R))}
-function hand(d,a,stem,L,half,c){const n=half*.6,q=stem+(L-stem)*.42,blade=[[stem,n],[q,half],[L,0]];d.col('#000');along(d,a,[[0,n],...blade],.01);d.col('#555');along(d,a,[[0,n],[stem+.01,n]]);d.col(c);along(d,a,blade)}
+// Gray stem and colored blade on a black edge.
+function hand(d,a,h,c){const P=r=>[r,halfAt(h,r)],blade=[P(h[0]),P(SHOULDER*h[1]),P(h[1])];d.col('#000');along(d,a,[P(0),...blade],.01);d.col('#555');along(d,a,[P(0),P(h[0]+.01)]);d.col(c);along(d,a,blade)}
 // The white pointer at the edge is where you aim, or the present hour. All pointers run from the inside out and have a black edge.
 const HERE=[[.38,.022],[.43,.04],[.5,0]],pointer=(d,a,P,c)=>{d.col('#000');along(d,a,P,.012);d.col(c);along(d,a,P)};
 function hub(d,c){d.col('#000');d.disc(.5,.5,.048);d.col(c);d.disc(.5,.5,.036);d.col('#000');d.disc(.5,.5,.02)}
-function home(d,s){d.clear();const m=s.min%60,H=Math.floor(s.min/60)%24,ma=m*6,ha=H%12*30+m/2,ht=''+H,mt=String(m).padStart(2,'0'),n=note(s),
- hh=H<10?.265:.23,he=d.fit(H<10?'0':'00',.45,hh,1),me=d.fit('00',.3,.165),te=n&&n.icon?d.fit(n.text,.2,NOTE):0,hb=[d.width(ht,he,1),hh],mb=[d.width(mt,me),.165],o=arrange(ha,ma,hb,mb),
+function home(d,s){d.clear();const m=s.min%60,h12=Math.floor(s.min/60)%12||12,ma=m*6,ha=h12%12*30+m/2,ht=''+h12,mt=String(m).padStart(2,'0'),n=note(s),hands=[...pointsOf(ha,HOUR),...pointsOf(ma,MINUTE)],
+ hh=h12<10?.16:.14,he=d.fit(h12<10?'0':'00',.45,hh,1),me=d.fit('00',.3,.13),te=n&&n.icon?d.fit(n.text,.2,NOTE):0,hb=[d.width(ht,he,1),hh],mb=[d.width(mt,me),.13],o=arrange(ha,ma,hb,mb,hands),
  up=s.up=s.hr>=LIMIT-(s.up?25:20),hi=s.hr>LIMIT,a=Math.max(-360,Math.min(360,(s.hr-LIMIT)*6));
- // Marks beside the hands, brighter the nearer they are, none where a number stands.
- const under=(a,r)=>{const t=a*Math.PI/180;return[[o.h,hb],[o.m,mb]].some(([p,b])=>Math.abs(.5+r*Math.sin(t)-p[0])<b[0]/2+.012&&Math.abs(.5-r*Math.cos(t)-p[1])<b[1]/2+.022)};
- for(let i=0;i<60;i++){const x=apart(i*6,ma),y=apart(i*6,ha),k=Math.min(x,y),r=i%5?.47:.44;if(k>27||under(i*6,r+.01)||under(i*6,.49))continue;d.col((hi?['#f00','#a00','#500']:x<=y?['#fa0','#a50','#555']:['#fff','#aaa','#555'])[k<=9?0:k<=18?1:2]);d.bar(i*6,r,.5,i%5?.01:.022)}
- if(up){hand(d,a,.09,.42,.044,hi?'#f00':'#0a0');if(!hi){d.col('#050');along(d,a,[[.102,.016],[.23,.03],[.37,0]])}}
- hand(d,ha,.055,HOUR,.032,'#fff');hand(d,ma,.065,MINUTE,.027,'#fa0');
+ // Marks beside the hands, brighter the nearer they are.
+ for(let i=0;i<60;i++){const x=apart(i*6,ma),y=apart(i*6,ha),k=Math.min(x,y);if(k>27)continue;d.col((hi?['#f00','#a00','#500']:x<=y?['#fa0','#a50','#555']:['#fff','#aaa','#555'])[k<=9?0:k<=18?1:2]);i%5?d.bar(i*6,.465,.5,.01):d.bar(i*6,.44,.5,.02)}
+ if(up){hand(d,a,HEART,hi?'#f00':'#0a0');if(!hi){d.col('#050');along(d,a,[[.11,.02],[.19,.031],[.268,0]])}}
+ hand(d,ha,HOUR,'#fff');hand(d,ma,MINUTE,'#fa0');
  hub(d,up?(hi?'#f00':'#0a0'):'#aaa');
  // The heart hand passes behind everything that is written.
  const put=(p,b,f)=>{if(up){d.col('#000');d.rect(p[0]-b[0]/2-.004,p[1]-b[1]/2-.01,b[0]+.008,b[1]+.02)}f()},num=(x,y,e,c,v,b)=>{d.col(c);d.text(x,y,e,v,b)};
- if(n&&n.icon)n.size=[NOTE+.01+d.width(n.text,te),NOTE];s.at=n?noteAt(o,hb,mb,n.size,ha,ma,up?a:null,s.at):null;
- if(s.at!=null){const[w,h]=n.size,[x,y]=place(s.at,n.size,.47);put([x,y],n.size,()=>{
+ if(n&&n.icon)n.size=[NOTE+.01+d.width(n.text,te),NOTE];s.at=n?noteAt(o,hb,mb,n.size,hands,up?a:null,s.at):null;
+ if(s.at!=null){const[w,h]=n.size,[x,y]=place(s.at,n.size);put([x,y],n.size,()=>{
   if(n.arrow)arrow(d,x,y,h*1.2,n.arrow>0,n.arrow>0?'#fa0':'#0af');
   else{const ix=x-w/2+NOTE/2;d.col(ICOL[n.icon]);ICON[n.icon](d,ix,y,h);num(x+w/2-d.width(n.text,te)/2,y,te,'#fff',n.text)}})}
- put(o.m,mb,()=>num(o.m[0],o.m[1],me,'#fa0',mt));put(o.h,hb,()=>num(o.h[0],o.h[1],he,'#fff',ht,1))}
+ put(o.m,mb,()=>num(o.m[0],o.m[1],me,'#fa0',mt));put(o.h,hb,()=>num(o.h[0],o.h[1],he,'#fff',ht,1));s.lay={...o,hb,mb,ha,ma,size:n&&n.size}}
 const SKY={sun:'#fa0',cloud:'#aaa',rain:'#0af',snow:'#fff',storm:'#f0a'},FC=['cloud','cloud','rain','rain','rain','cloud','cloud','sun','sun','sun','cloud','cloud'];
 // Every hour lies between its mark and the next. Dry ones are thin; the white pointer is now.
 function weather(d,s){d.clear();const H=Math.floor(s.min/60)%24,now=H%12*30+s.min%60/2;FC.forEach((k,i)=>{const h=(H+i)%24,t=h*60+30,dark=t<SUNRISE||t>SUNSET,a=h%12*30;if(k=='rain'&&!s.rain)k='sun';
@@ -113,7 +118,7 @@ function pulse(d,s){d.clear();const ms=s.ms||0,sec=Math.floor(ms/1000),hit=[15,3
  if(s.rate){const t=''+s.rate,num=(y,q,W,H)=>{d.col('#ff0');d.text(.5,y,d.fit(q,W,H),t)};if(s.rate<40){num(.5,'00',.78,.38);return}d.col(s.beating?'#ff0':'#aa0');heart(d,.5,.52,.86,s.beating?.05:.03);s.rate<100?num(.46,'00',.48,.33):num(.44,'000',.56,.275);return}
  if(hit){d.col('#ff0');d.disc(.5,.5,.5);d.col('#000');d.text(.5,.5,d.fit('x4',.8,.42,1),'x'+60/hit,1);return}
  if(!s.run&&!ms){d.col('#fff');d.at(.52,.5,.34,[[-.42,-.5],[.5,0],[-.42,.5]]);return}
- const P=[d.pt(0,0)];for(let i=0;i<=sec;i++)P.push(d.pt(i*6,.5));d.col('#05a');d.poly(P);d.col('#aa0');for(const a of[0,90,180])d.bar(a,.42,.5,.05);hand(d,sec*6,.11,.44,.05,'#ff0');hub(d,'#ff0');
+ const P=[d.pt(0,0)];for(let i=0;i<=sec;i++)P.push(d.pt(i*6,.5));d.col('#05a');d.poly(P);d.col('#aa0');for(const a of[0,90,180])d.bar(a,.42,.5,.05);hand(d,sec*6,[.11,.44,.045],'#ff0');hub(d,'#ff0');
  for(let i=0;i<n;i++){d.col('#000');d.disc(.31+i*.19,.5,.085);d.col('#fff');d.disc(.31+i*.19,.5,.07)}}
 const EASE=x=>(1-Math.cos(Math.PI*x))/2;
 function breathe(d,s){d.clear();const t=(s.phase||0)%10000,r=.13+.35*(t<4000?EASE(t/4000):1-EASE((t-4000)/6000));d.col(s.hr>LIMIT?'#f00':'#0a0');d.disc(.5,.5,r)}
@@ -128,12 +133,12 @@ function run(d,s){const q=s.q,c=q.walk?WALK:RUN,name=q.walk?'Walk':'Run',word=(t
  else if(q.screen=='saved'){fill(RUN);d.at(.5,.52,.6,[[-.5,.02],[-.36,-.12],[-.12,.12],[.36,-.38],[.5,-.24],[-.12,.4]])}
  else if(q.flash){fill(c);d.text(.5,.5,d.fit('Walk',.8,.42,1),name,1)}
  else{const L=q.times[+q.walk];d.col(c);d.band(Math.floor(360*(L-q.left)/L),360,.44,.5);
-  if(q.clock){const H=Math.floor(s.min/60)+':',M=String(s.min%60).padStart(2,'0'),e=d.fit('00:00',.74,.32);d.col('#fff');d.text(.5-d.width(M,e)/2,.5,e,H);d.col(WALK);d.text(.5+d.width(H,e)/2,.5,e,M)}
+  if(q.clock){const H=(Math.floor(s.min/60)%12||12)+':',M=String(s.min%60).padStart(2,'0'),e=d.fit('00:00',.74,.32);d.col('#fff');d.text(.5-d.width(M,e)/2,.5,e,H);d.col(WALK);d.text(.5+d.width(H,e)/2,.5,e,M)}
   else if(q.page==1){number(q.km.toFixed(2));word('km','#aaa')}else if(q.page==2){number(''+s.hr);const y=.77,z=.17;d.col(s.hr>LIMIT?'#f00':'#0a0');d.disc(.5-.235*z,y-.17*z,.27*z);d.disc(.5+.235*z,y-.17*z,.27*z);d.at(.5,y,z,[[-.3,-.17],[.3,-.17],[.465,-.03],[0,.5],[-.465,-.03]])}else if(q.page==3){number(time(q.t));word('total','#aaa')}
   else number(time(q.left),.5,.5,.76,.38)}}
 const VIEWS={home,weather,compass,position,pulse,breathe,run};window.render=(cv,v,s)=>VIEWS[v](dial(cv),s);
 const $=i=>document.getElementById(i),now=new Date(),st={v:'home',hr:72,min:now.getHours()*60+now.getMinutes(),head:30,mark:null,hpa:0,batt:60,ms:0,run:0,beats:[]};
-const T={home:['Time','White: hour. Orange: minutes. Each number stands at the tip of its hand. When all is well, that is all. From a pulse of 100 your own heart comes as a long hand: green, above 120 red. A sign comes when rain, the dark or a change of air pressure is near, or the battery is almost empty.<br>Hold the top: Tactical. Hold the middle: Pulse. Hold the bottom: Weather.'],
+const T={home:['Time','White: hour. Orange: minutes. Each hand has its number beside it. When all is well, that is all. From a pulse of 100 your own heart comes as a third hand: green, above 120 red. A sign comes when rain, the dark or a change of air pressure is near, or the battery is almost empty.<br>Hold the top: Tactical. Hold the middle: Pulse. Hold the bottom: Weather.'],
  weather:['Weather','The edge is the next 12 hours, the white pointer is now. Thick blue: rain. Thin lines are dry: orange sun, light grey cloud, dark grey dark outside. Below: air pressure, with an arrow when it changes. Hold to return.'],
  pulse:['Pulse','For another person. Count the beats in your head and multiply when the screen turns yellow. Or press START on every beat: after four presses their heart appears with its rate. It beats like your presses, so you can compare it with the pulse under your finger. Yellow is always the other person.'],
  breathe:['Breathe','In while the circle grows, out while it shrinks. Red: your heart is above 120. Green: calm. START begins with a breath in.'],

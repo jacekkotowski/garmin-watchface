@@ -46,17 +46,31 @@ module Dial {
         ] as Array<Graphics.Point2D>);
     }
 
-    // Hand of a sport watch: gray stem, blade with a shoulder and a sharp point. A
-    // black edge keeps it apart from what it covers. half: half its width at the shoulder.
-    function hand(dc as Dc, angle as Numeric, stem as Float, length as Float, half as Float, value as Number) as Void {
-        var neck = half * 0.6;
-        var shoulder = stem + (length - stem) * 0.42;
+    // Hands of a sport watch are given as [length of the stem, whole length, half the
+    // greatest width]. They widen from the middle to the shoulder, this far out, and
+    // end in a sharp point.
+    const SHOULDER = 0.63;
+
+    // Gray stem and colored blade. A black edge keeps them apart from what they cover.
+    function hand(dc as Dc, angle as Numeric, form as Array<Float>, value as Number) as Void {
+        var root = [0.0, halfWidth(form, 0.0)] as Array<Float>;
+        var neck = [form[0], halfWidth(form, form[0])] as Array<Float>;
+        var stemEnd = [form[0] + 0.01, halfWidth(form, form[0] + 0.01)] as Array<Float>;
+        var shoulder = [form[1] * SHOULDER, form[2]] as Array<Float>;
+        var tip = [form[1], 0.0] as Array<Float>;
         color(dc, Graphics.COLOR_BLACK);
-        along(dc, angle, [[0.0, neck], [stem, neck], [shoulder, half], [length, 0.0]] as Array<Array<Float> >, 0.01);
+        along(dc, angle, [root, neck, shoulder, tip] as Array<Array<Float> >, 0.01);
         color(dc, Graphics.COLOR_DK_GRAY);
-        along(dc, angle, [[0.0, neck], [stem + 0.01, neck]] as Array<Array<Float> >, 0.0);
+        along(dc, angle, [root, stemEnd] as Array<Array<Float> >, 0.0);
         color(dc, value);
-        along(dc, angle, [[stem, neck], [shoulder, half], [length, 0.0]] as Array<Array<Float> >, 0.0);
+        along(dc, angle, [neck, shoulder, tip] as Array<Array<Float> >, 0.0);
+    }
+
+    // Half the width of a hand at a distance from the middle.
+    function halfWidth(form as Array<Float>, radius as Float) as Float {
+        var shoulder = form[1] * SHOULDER;
+        return form[2] * (radius < shoulder ? 0.55 + 0.45 * radius / shoulder
+            : (form[1] - radius) / (form[1] - shoulder));
     }
 
     // The ring in the middle that holds the hands.
@@ -158,8 +172,8 @@ module Dial {
     }
 
     // For an eye that is out of focus the regular weight is easier to read than
-    // bold: the holes in 0, 6, 8 and 9 stay open. Bold is for the hour, which is
-    // huge, and for black on a bright background.
+    // bold: the holes in 0, 6, 8 and 9 stay open. Bold is for the hour, which comes
+    // first and which its hand shows as well, and for black on a bright background.
     enum Weight { REGULAR, BOLD }
 
     const REFERENCE_SIZE = 100;
