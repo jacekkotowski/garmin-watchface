@@ -76,7 +76,7 @@ folder. If Garmin wants another picture size, tell Claude which.
 
 Title: **Calm Dial (beta)** · Icon: `icon-calm-dial.png` · Pictures: `screen-time.png`, `screen-time-night.png`, `screen-weather.png`
 
-> A calm watch face with the hands and numerals of a sport watch, white by day and black by
+> A calm watch face with the hands of a sport watch and one big numeral, the hour, white by day and black by
 > night. Only what is near a hand is lit. The free part of the dial shows one thing: the sky
 > and the temperature, or a warning of rain, snow, storm, nightfall or an empty battery. A
 > third hand comes when your heart is fast: green up to your limit, red above. Hold the bottom

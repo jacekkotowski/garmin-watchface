@@ -9,7 +9,7 @@ import Toybox.Time;
 import Toybox.WatchUi;
 
 // Home screen: the dial of a sport watch that is there only where its hands are. Near a
-// hand the big numeral and the marks light up; the rest of the dial is not needed to read
+// hand the marks light up, and one big numeral says the nearest hour; the rest of the dial is not needed to read
 // the time, so it is free for something else: the sky and the temperature, or whatever is
 // more urgent. The third hand, the heart, comes only when it has something to say.
 class CalmFaceView extends WatchUi.WatchFace {
@@ -17,15 +17,14 @@ class CalmFaceView extends WatchUi.WatchFace {
     private const HIGH_COLOR = 0xFF0000;
 
     // Sizes and distances are fractions of the screen. Hands: see Dial.hand().
-    private const HOUR_HAND = [0.07, 0.275, 0.052] as Array<Float>;
+    private const HOUR_HAND = [0.07, 0.235, 0.052] as Array<Float>;
     private const MINUTE_HAND = [0.07, 0.425, 0.043] as Array<Float>;
     private const HEART_HAND = [0.098, 0.30, 0.044] as Array<Float>;
-    private const NUMERAL_HEIGHT = 0.15;
+    private const NUMERAL_HEIGHT = 0.17;
     private const NOTE_HEIGHT = 0.15;
     // Everything written stays inside this radius, so that the marks at the edge stay free.
     private const EDGE = 0.415;
-    // How far a hand lights up the dial, in degrees. With a numeral at every quarter each
-    // hand always has one beside it.
+    // How far a hand lights up the dial, in degrees.
     private const REACH = 46;
     // Colors of the marks, by the number in the settings.
     private const ACCENTS = [
@@ -52,7 +51,7 @@ class CalmFaceView extends WatchUi.WatchFace {
     private var _mode as Number = Theme.AUTO;
     private var _accent as Array<Number> = ACCENTS[0];
     private var _numeralFont as Graphics.FontType = Graphics.FONT_NUMBER_MILD;
-    // What is lit is worked out once a minute: the numerals as [x, y, width, height, number].
+    // What is lit is worked out once a minute: the numeral as [x, y, width, height, number].
     private var _layoutKey as Number = -1;
     private var _numerals as Array<Array<Float> > = [] as Array<Array<Float> >;
     // Points along both hands that the note keeps away from: [x, y, room around it].
@@ -88,7 +87,7 @@ class CalmFaceView extends WatchUi.WatchFace {
     }
 
     function onLayout(dc as Dc) as Void {
-        _numeralFont = Dial.fitNumber(dc, "12", 0.28, NUMERAL_HEIGHT, Dial.WIDE);
+        _numeralFont = Dial.fitNumber(dc, "12", 0.30, NUMERAL_HEIGHT, Dial.BOLD);
     }
 
     function isWeatherOpen() as Boolean {
@@ -152,7 +151,7 @@ class CalmFaceView extends WatchUi.WatchFace {
             _hands = [] as Array<Array<Float> >;
             keepAway(hourAngle, HOUR_HAND);
             keepAway(minuteAngle, MINUTE_HAND);
-            lightNumerals(dc, hourAngle, minuteAngle);
+            lightNumeral(dc, clock.hour, clock.min);
             _noteSize = chooseNote(dc);
             placeNote(rate == null ? null : handAngle(rate));
         }
@@ -177,32 +176,28 @@ class CalmFaceView extends WatchUi.WatchFace {
         var at = [numeral[0], numeral[1]] as [Float, Float];
         var size = [numeral[2], numeral[3]] as [Float, Float];
         var value = numeral[4].toNumber().toString();
-        if (Dial.apart(numeral[4] * 30, minuteAngle) < 10) {
+        if (Dial.apart(numeral[4] * 30, minuteAngle) < 12) {
             cover(dc, at, size); // Right behind it: nothing may shine through its holes.
         } else if (isHit(at, size)) {
             Dial.color(dc, Graphics.COLOR_BLACK);
             for (var i = 0; i < 8; i++) {
                 var a = i * Math.PI / 4;
-                Dial.text(dc, (at[0] + 0.016 * Math.sin(a)).toFloat(), (at[1] + 0.016 * Math.cos(a)).toFloat(),
+                Dial.text(dc, (at[0] + 0.02 * Math.sin(a)).toFloat(), (at[1] + 0.02 * Math.cos(a)).toFloat(),
                     _numeralFont, value);
             }
         }
-        drawNumber(dc, at, Graphics.COLOR_WHITE, _numeralFont, value);
+        // In the color of the marks: the hands are white, and nobody takes one for the other.
+        drawNumber(dc, at, _accent[0], _numeralFont, value);
     }
 
-    // 12, 3, 6 and 9 stand upright at their places, but only those near a hand are there.
-    private function lightNumerals(dc as Dc, hourAngle as Float, minuteAngle as Float) as Void {
-        _numerals = [] as Array<Array<Float> >;
-        for (var i = 0; i < 4; i++) {
-            var angle = i * 90;
-            if (Dial.apart(angle, hourAngle) > REACH && Dial.apart(angle, minuteAngle) > REACH) {
-                continue;
-            }
-            var number = i == 0 ? 12 : i * 3;
-            var size = [widthOf(dc, number.toString(), _numeralFont), NUMERAL_HEIGHT] as [Float, Float];
-            var at = place(angle, size);
-            _numerals.add([at[0], at[1], size[0], size[1], number.toFloat()] as Array<Float>);
-        }
+    // Only the hour that the short hand is nearest to, upright at its own place on the dial.
+    // It stays there for an hour: from half past to half past.
+    private function lightNumeral(dc as Dc, hour as Number, minute as Number) as Void {
+        var number = (hour + (minute > 30 ? 1 : 0)) % 12;
+        number = number == 0 ? 12 : number;
+        var size = [widthOf(dc, number.toString(), _numeralFont), NUMERAL_HEIGHT] as [Float, Float];
+        var at = place(number * 30, size);
+        _numerals = [[at[0], at[1], size[0], size[1], number.toFloat()] as Array<Float>] as Array<Array<Float> >;
     }
 
     // Empty below whatever is written, so that a hand passes behind it.

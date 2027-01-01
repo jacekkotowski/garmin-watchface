@@ -536,10 +536,10 @@ return false;}}});
 }},function(){with($G)with(this){this._view=null;}},"CalmFaceDelegate");
 $G.CalmFaceView=$class(()=>WatchUi.WatchFace,function($P){with($G){$def($P,"CALM_COLOR",null);with($P){$P.CALM_COLOR=0x00AA00;}
 $def($P,"HIGH_COLOR",null);with($P){$P.HIGH_COLOR=0xFF0000;}
-$def($P,"HOUR_HAND",null);with($P){$P.HOUR_HAND=[$f(0.07),$f(0.275),$f(0.052)];}
+$def($P,"HOUR_HAND",null);with($P){$P.HOUR_HAND=[$f(0.07),$f(0.235),$f(0.052)];}
 $def($P,"MINUTE_HAND",null);with($P){$P.MINUTE_HAND=[$f(0.07),$f(0.425),$f(0.043)];}
 $def($P,"HEART_HAND",null);with($P){$P.HEART_HAND=[$f(0.098),$f(0.3),$f(0.044)];}
-$def($P,"NUMERAL_HEIGHT",null);with($P){$P.NUMERAL_HEIGHT=$f(0.15);}
+$def($P,"NUMERAL_HEIGHT",null);with($P){$P.NUMERAL_HEIGHT=$f(0.17);}
 $def($P,"NOTE_HEIGHT",null);with($P){$P.NOTE_HEIGHT=$f(0.15);}
 $def($P,"EDGE",null);with($P){$P.EDGE=$f(0.415);}
 $def($P,"REACH",null);with($P){$P.REACH=46;}
@@ -559,7 +559,7 @@ if($is(limit,Number)){_limit=limit;}
 _mode=$call(Theme,"mode",[]);
 _accent=$get(ACCENTS,$mod($call(Theme,"accent",[]),$call(ACCENTS,"size",[])));
 _layoutKey=$neg(1);}}});
-$def($P,"onLayout",function($p0){with(this){let dc=$p0;{_numeralFont=$call(Dial,"fitNumber",[dc,"12",$f(0.28),NUMERAL_HEIGHT,Dial.WIDE]);}}});
+$def($P,"onLayout",function($p0){with(this){let dc=$p0;{_numeralFont=$call(Dial,"fitNumber",[dc,"12",$f(0.3),NUMERAL_HEIGHT,Dial.BOLD]);}}});
 $def($P,"isWeatherOpen",function(){with(this){{return !$eq(_weatherSince,null);}}});
 $def($P,"toggleWeather",function(){with(this){{_weatherSince=($eq(_weatherSince,null)?$call(System,"getTimer",[]):null);
 $call(WatchUi,"requestUpdate",[]);}}});
@@ -586,7 +586,7 @@ if(!$eq(key,_layoutKey)){_layoutKey=key;
 _hands=[];
 keepAway(hourAngle,HOUR_HAND);
 keepAway(minuteAngle,MINUTE_HAND);
-lightNumerals(dc,hourAngle,minuteAngle);
+lightNumeral(dc,clock.hour,clock.min);
 _noteSize=chooseNote(dc);
 placeNote(($eq(rate,null)?null:handAngle(rate)));}
 let high=(!$eq(rate,null)&&($n(rate)>$n(_limit)));
@@ -600,17 +600,15 @@ $call(Dial,"hub",[dc,($eq(rate,null)?$get(_accent,0):(high?HIGH_COLOR:CALM_COLOR
 $def($P,"drawNumeral",function($p0,$p1,$p2){with(this){let dc=$p0;let numeral=$p1;let minuteAngle=$p2;{let at=[$get(numeral,0),$get(numeral,1)];
 let size=[$get(numeral,2),$get(numeral,3)];
 let value=$call($call($get(numeral,4),"toNumber",[]),"toString",[]);
-if(($n($call(Dial,"apart",[$mul($get(numeral,4),30),minuteAngle]))<$n(10))){cover(dc,at,size);} else if(isHit(at,size)){$call(Dial,"color",[dc,Graphics.COLOR_BLACK]);
+if(($n($call(Dial,"apart",[$mul($get(numeral,4),30),minuteAngle]))<$n(12))){cover(dc,at,size);} else if(isHit(at,size)){$call(Dial,"color",[dc,Graphics.COLOR_BLACK]);
 for(let i=0;($n(i)<$n(8));i=$add(i,1)){let a=$div($mul(i,Math.PI),4);
-$call(Dial,"text",[dc,$call($add($get(at,0),$mul($f(0.016),$call(Math,"sin",[a]))),"toFloat",[]),$call($add($get(at,1),$mul($f(0.016),$call(Math,"cos",[a]))),"toFloat",[]),_numeralFont,value]);}}
-drawNumber(dc,at,Graphics.COLOR_WHITE,_numeralFont,value);}}});
-$def($P,"lightNumerals",function($p0,$p1,$p2){with(this){let dc=$p0;let hourAngle=$p1;let minuteAngle=$p2;{_numerals=[];
-for(let i=0;($n(i)<$n(4));i=$add(i,1)){let angle=$mul(i,90);
-if((($n($call(Dial,"apart",[angle,hourAngle]))>$n(REACH))&&($n($call(Dial,"apart",[angle,minuteAngle]))>$n(REACH)))){continue;}
-let number=($eq(i,0)?12:$mul(i,3));
+$call(Dial,"text",[dc,$call($add($get(at,0),$mul($f(0.02),$call(Math,"sin",[a]))),"toFloat",[]),$call($add($get(at,1),$mul($f(0.02),$call(Math,"cos",[a]))),"toFloat",[]),_numeralFont,value]);}}
+drawNumber(dc,at,$get(_accent,0),_numeralFont,value);}}});
+$def($P,"lightNumeral",function($p0,$p1,$p2){with(this){let dc=$p0;let hour=$p1;let minute=$p2;{let number=$mod($add(hour,(($n(minute)>$n(30))?1:0)),12);
+number=($eq(number,0)?12:number);
 let size=[widthOf(dc,$call(number,"toString",[]),_numeralFont),NUMERAL_HEIGHT];
-let at=place(angle,size);
-$call(_numerals,"add",[[$get(at,0),$get(at,1),$get(size,0),$get(size,1),$call(number,"toFloat",[])]]);}}}});
+let at=place($mul(number,30),size);
+_numerals=[[$get(at,0),$get(at,1),$get(size,0),$get(size,1),$call(number,"toFloat",[])]];}}});
 $def($P,"cover",function($p0,$p1,$p2){with(this){let dc=$p0;let at=$p1;let size=$p2;{let w=$call(dc,"getWidth",[]);
 $call(Dial,"color",[dc,Graphics.COLOR_BLACK]);
 $call(dc,"fillRectangle",[$mul($sub($sub($get(at,0),$div($get(size,0),2)),$f(0.004)),w),$mul($sub($sub($get(at,1),$div($get(size,1),2)),$f(0.01)),w),$mul($add($get(size,0),$f(0.008)),w),$mul($add($get(size,1),$f(0.02)),w)]);}}});

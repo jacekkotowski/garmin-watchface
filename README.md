@@ -1,6 +1,6 @@
 # Calm Dial
 
-A calm Garmin watch face with the hands and numerals of a sport watch, white by day and black
+A calm Garmin watch face with the hands of a sport watch, white by day and black
 by night, plus three small apps: **Calm Tools**, which it opens for you, **Calm Run** for
 running with walking breaks, and **Calm Strength** for push-ups and squats. Together with a
 phone they also start a recording there and share the training plan. Without one they work too.
@@ -9,7 +9,7 @@ phone they also start a recording there and share the training plan. Without one
 
 *Drawn by the code of the watch itself on a computer, not on a watch. Open `docs/preview.html` in a browser to try the face, and `docs/tools.html` for the tools.*
 
-**Only what is near a hand is lit.** The marks and numerals light up where the hands are. The
+**Only what is near a hand is lit.** The marks light up where the hands are, and one big numeral says the hour. The
 rest of the dial is free, and there stands the one thing worth knowing now.
 
 ## The rules
@@ -49,8 +49,10 @@ apps.
 ## Time
 
 Two white hands, on a white dial two black ones: the short one is the hour, the long one
-reaches the marks. The numerals 12, 3, 6 and 9 and the marks light up when a hand comes near
-and fade when it leaves. When a hand stands on a numeral, the numeral stays in front.
+reaches the marks. **One numeral** stands on the dial: the hour the short hand is nearest to, at
+its own place, in the color of the marks. At 10:20 it is 10, at 10:40 it is 11 (*20 to 11*). The
+minutes have no number: read them from the long hand. The marks light up when a hand comes
+near. A hand passes behind the numeral.
 
 **Day and night, and the color of the marks:** hold UP > *Watch Face* > Calm Dial > settings.
 Each press of START takes the next one.
@@ -297,7 +299,7 @@ Without Prisoner 15 both apps go by their own numbers.
   breathe. In Calm Strength the number is a quarter to a third of the screen high.
 - **No words where a color, a shape or one number will do.**
 - **The time screen is the exception.** It follows the faces that are legible without glasses
-  by their shape: wide hands, big numerals, nothing around them.
+  by their shape: wide hands, one big numeral, nothing around them.
 - **What matters most is an area, not a sign:** the whole screen turns yellow, the
   whole edge and the ring turn green.
 
