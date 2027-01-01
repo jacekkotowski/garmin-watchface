@@ -34,7 +34,7 @@ Install the one from **Garmin**, then restart Visual Studio Code.
 > somewhere safe. Do not put it in the project folder and do not send it to anyone.
 
 **6.** Download the project and unzip it:
-https://github.com/jacekkotowski/garmin-watchface/archive/refs/heads/claude/epic-lamport-9hnlew.zip
+https://github.com/jacekkotowski/garmin-watchface/archive/refs/heads/main.zip
 
 ---
 
