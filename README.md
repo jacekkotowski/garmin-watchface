@@ -328,6 +328,12 @@ Without Prisoner 15 both apps go by their own numbers.
 
 ## Build and install
 
+**For a fēnix 7 (47 mm) it is all built.** Download from `dist/` and copy the files to `GARMIN/Apps` on the watch:
+[CalmDial.prg](dist/CalmDial.prg), [CalmTools.prg](dist/CalmTools.prg), [CalmRun.prg](dist/CalmRun.prg),
+[CalmStrength.prg](dist/CalmStrength.prg). Take all from there: they are signed with the same key.
+
+For another watch, or to change something:
+
 Install the [Connect IQ SDK Manager](https://developer.garmin.com/connect-iq/sdk/), and with
 it an SDK and the files for your watch. Make a developer key (VS Code, Monkey C
 extension: *Generate a Developer Key*) and keep it out of git.
