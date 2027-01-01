@@ -1,20 +1,16 @@
 # Calm Dial
 
-A calm Garmin watch face with the hands of a sport watch, made for weak eyes,
-plus two small apps: **Calm Tools**, which it opens for you, and **Calm Run**, for
-running with walking breaks.
+A calm Garmin watch face with the hands and numerals of a sport watch, white by day and black
+by night, plus three small apps: **Calm Tools**, which it opens for you, **Calm Run** for
+running with walking breaks, and **Calm Strength** for push-ups and squats. Together with a
+phone they also start a recording there and share the training plan. Without one they work too.
 
 ![Preview](docs/preview.png)
 
-*Drawn preview, not simulator screenshots, in the font a fēnix 7 uses. Open `docs/preview.html` in a browser to try it.*
+*Drawn by the code of the watch itself on a computer, not on a watch. Open `docs/preview.html` in a browser to try the face, and `docs/tools.html` for the tools.*
 
-**One thing leads. Everything else waits until it has something to say.** When all is well
-you see only the time.
-
-**The edge says where or when. The middle says how much.** On the time screen each number
-stands beside its hand. On the others the numbers stand in the middle, mostly inside one thin
-ring, and hands and marks stay outside it: nothing ever covers a number. Only the marks near
-a hand are lit, and the ring takes a color when something happens.
+**Only what is near a hand is lit.** The marks and numerals light up where the hands are. The
+rest of the dial is free, and there stands the one thing worth knowing now.
 
 ## The rules
 
@@ -22,7 +18,7 @@ For the time and the tools. [Run](#run) has its own.
 
 | | |
 | --- | --- |
-| **Hold the screen** | From the time: top = Tactical, middle = Pulse, bottom = Weather. Anywhere else: back to the time, but not while something is counting. |
+| **Hold the screen** | From the time: top = Tactical, middle = Pulse, **at the 3 = [the phone records](#record)**, bottom = Weather. Anywhere else: back to the time, but not while something is counting. |
 | **UP / DOWN** | In the tools: previous and next tool, and around again. |
 | **START** | Does what the tool is for. |
 | **BACK** | Back to the time. While a long timer or CPR runs, the first press shows the time of day for a few seconds, the second one leaves. |
@@ -52,22 +48,20 @@ apps.
 
 ## Time
 
-White = hour, orange = minutes. The hands lead, and they are those of a sport watch: a
-short one for the hour, a long one that reaches the marks. Beside each stands its number,
-small, on a clock of 12 hours. Only the marks near the hands are lit, long ones every 5
-minutes and short ones every minute; the rest stays black.
+Two white hands, on a white dial two black ones: the short one is the hour, the long one
+reaches the marks. The numerals 12, 3, 6 and 9 and the marks light up when a hand comes near
+and fade when it leaves. When a hand stands on a numeral, the numeral stays in front.
 
-No hand ever covers a number. The minutes stand ahead of their hand. About ten minutes
-before the hands pass each other they change to the free side, and after that back again.
+**Day and night, and the color of the marks:** hold UP > *Watch Face* > Calm Dial > settings.
+Each press of START takes the next one.
 
-When all is well, that is all. Two things come only when you need them:
+| | |
+| --- | --- |
+| **Day or night** | By the sun (white between sunrise and sunset), always white, always black |
+| **Color** | Teal, lime, orange, purple |
 
-**The heart hand** is the third one, and passes behind the time. It comes when your heart
-reaches 100 and leaves when it is calm again, below 95. One beat is one minute mark. It
-climbs on the left, **green**, to 120 at the top. Above 120 it is **red**, and so are the
-marks on the edge: 150 is at the bottom, 180 at the top again.
-
-**One sign**, the most urgent. *2h* is hours, a bare number is minutes:
+**In the free part of the dial** stands one thing, the most urgent. *2h* is hours, a bare
+number is minutes:
 
 | You see | It means |
 | --- | --- |
@@ -75,34 +69,54 @@ marks on the edge: 150 is at the bottom, 180 at the top again.
 | Drop, snow star or lightning, 2h | Rain, snow or a storm is likely in 2 hours (warns 3 hours ahead) |
 | Moon, 35 | Dark in 35 minutes (shown for the last hour before sunset) |
 | Arrow | Air pressure changed by 3 hPa or more in 3 hours. Blue down: falling, bad weather is likely. Orange up: rising |
-| Green ring | Your stress was high for the last quarter of an hour, by the value the watch takes all day. [Breathe](#breathe): hold the middle, DOWN, DOWN |
-| Nothing | Nothing to report |
+| Green ring | Your stress was high for the last quarter of an hour. [Breathe](#breathe): hold the middle, DOWN, DOWN |
+| Sun or cloud, 4° | Nothing to warn about: the sky and the temperature now |
+| Nothing | No weather from the phone |
+
+**The heart hand** is the third one. It comes when your heart reaches 100 and leaves when it
+is calm again, below 95. One beat is one minute mark. It climbs on the left, **green**, to 120
+at the top. Above 120 it is **red**, and so are the marks: 150 is at the bottom, 180 at the
+top again.
+
+On a watch whose screen stays on, the sleeping screen shows the time in gray digits.
 
 ## Weather
 
-The white hand is now, where the hour hand is on the time screen. Ahead of it lie the next 12
-hours, each between its long mark and the next. What comes soon is bright, what comes later
-is dimmer.
+Twelve pictures stand where the hours stand. The pointer is now; follow them around for the
+next 12 hours: sun, sun with clouds, cloud, a small drop (rain is possible), a big blue drop
+(rain is likely), snow, storm, fog, moon.
 
-- **Thick marks are wet:** blue rain, white snow, pink storm, each with its symbol. Broken
-  marks: fog.
-- **Thin orange marks: sun.** They end where it gets dark.
-- **Nothing: clouds or night.** Only near the hand a few marks are lit.
-- **Very thin blue, white or pink: perhaps.** Rain or snow below 50%, a storm below 30%.
-  These give no sign on the time screen.
-- **No marks at all, not even the long ones:** the forecast ends there.
-
-In the ring: temperature, and below it the air pressure. **Blue temperature: frost**, now or in
-one of these hours. The ring says when the weather will change:
+In the ring: temperature, and below it the air pressure. The ring says when the weather will
+change:
 
 | The ring | It means |
 | --- | --- |
-| Grey | Steady. A small grey arrow at its edge: a slow change |
+| Gray | Steady. A small arrow at its edge: a slow change |
 | **Blue**, arrow down | Falling by 3 hPa or more in 3 hours: bad weather is likely |
 | **Orange**, arrow up | Rising by 3 hPa or more |
 
 The pressure is measured by the watch and is the real pressure where you stand (station
 pressure), not the sea-level value from weather reports. Tell your ballistic app so.
+
+## Record
+
+Hold the watch face at the **3**. The phone starts recording, as if you had pressed the widget
+of [Codec2 Recorder](https://github.com/jacekkotowski/apk-codec2-recorder). Nothing else to do.
+
+| You feel | You see | It means |
+| --- | --- | --- |
+| One buzz | Red light, then the time again | It records: sound is arriving |
+| Two buzzes | White square | It stopped |
+| Four short ones | Phone with a cross | The phone did not answer |
+
+**To stop:** hold the 3 again, then START. Or stop it on the phone.
+
+**Once, on the phone:** Codec2 Recorder 2.18 or later > SETTINGS > **Watch** on. Android lets
+an app use the microphone only after you have opened it, so after a restart of the phone open
+the recorder once. *Pair again* on the watch: another watch was first. Switch **Watch** off and on.
+
+The watch asks through Garmin Connect, which must be running on the phone. The request stays
+on the phone: nothing goes to the internet.
 
 ## Tactical
 
@@ -229,7 +243,8 @@ it with START from the watch's own app list, where you can move it up like Calm 
 1. **Run 4:00.** UP: longer. DOWN: shorter. START.
 2. **Walk 1:00.** The same. START, and you are off.
 
-The watch remembers both times: next time START, START is enough. The ▶ on the second
+The watch remembers both times: next time START, START is enough. With [the phone](#with-the-phone)
+the times come from its plan, and a brisk walk of 3 minutes comes first. The ▶ on the second
 screen turns green, with a vibration, when the satellites are found. You can go before
 that, but the first part of the distance may be missing.
 
@@ -252,23 +267,39 @@ The run is saved in Garmin Connect, with a lap for every run and every walk. Les
 minute is not kept. If you forget to end it, a pause of one hour saves the run and closes
 the app. Touch does nothing here: sweat, rain or a sleeve cannot change anything.
 
+## Strength
+
+Push-ups and squats, never more than 15 minutes: the training of
+[Prisoner 15](https://github.com/jacekkotowski/apk-prisoner-15) without touching a phone. A
+separate app, **Calm Strength**. The first time it asks how many push-ups and squats you can do
+in one clean set (UP, DOWN, START). After that it knows what to do today.
+
+1. **Warm-up**, 90 seconds. One buzz for every next joint. START: skip it.
+2. **The number to do.** No clock. START when you have done them. Fewer or more? UP or DOWN
+   first, until the number is right.
+3. **Rest.** The marks run out, and you see what comes next. Three buzzes: go. START: go now.
+4. **How was it?** UP: easy. START: OK. DOWN: hard.
+
+BACK asks *End?*, and BACK again ends: what you did counts. The numbers grow after good
+sessions and shrink after hard ones, a day after a full one is lighter, Sunday is easy, and
+after a break you start lower. The session is saved in Garmin Connect as strength training.
+
+## With the phone
+
+Prisoner 15 version 1.5.0 or later > *Setup* > **Garmin watch** on. Then Calm Strength and Calm
+Run take today's plan from the phone when you open them, and what you did goes into the history
+there. The phone does not have to be near: the watch keeps what you did until the phone answers.
+Without Prisoner 15 both apps go by their own numbers.
+
 ## Made for weak eyes
 
-Every screen was tested through simulated optical blur, at reading distance:
-
 - **One big thing on each screen**, and no running numbers where you have to count, aim or
-  breathe.
-- **No words where a color, a shape or one number will do.** On a fēnix 7 the number that
-  leads is 5 to 10 mm high (on the time screen 4 to 5 mm, with the hands), the one below it 4 mm,
-  and the smallest letters 3.3 mm.
-- **Thin digits beat bold ones.** When blurred, the holes in bold 0, 6, 8 and 9 close up.
-  Regular weight kept them 3 to 18% easier to tell apart at the same size. Only
-  the hour is bold: it should be seen first, and its hand says the same.
-- **The hands say it first, the numbers exactly.** The hands are so long and bright that
-  they show the time even when the numbers are too blurred to read. The same shape is north,
-  the wind and the present hour on the other screens.
+  breathe. In Calm Strength the number is a quarter to a third of the screen high.
+- **No words where a color, a shape or one number will do.**
+- **The time screen is the exception.** It follows the faces that are legible without glasses
+  by their shape: wide hands, big numerals, nothing around them.
 - **What matters most is an area, not a sign:** the whole screen turns yellow, the
-  whole edge and the ring turn green. The arrow that leads you is 11 mm wide.
+  whole edge and the ring turn green.
 
 ## Limits to know about
 
@@ -284,12 +315,14 @@ Every screen was tested through simulated optical blur, at reading distance:
   training status.
 - **The timer runs only while Calm Tools is open.** An added app cannot count when it is
   closed. The watch's own timer can.
-- The limit of 120 on the time screen is a setting. The heart hand comes 20 beats below it.
+- The limit of 120 on the time screen is a setting on the phone, if the face came from the store or
+  as a beta. The heart hand comes 20 beats below it.
   In Breathe and Run it is fixed.
 - There is no date on the time screen.
 - Forerunner 255/255S have no touch screen: open Calm Tools from the app list.
   vívoactive 5 reports no pressure history. The green ring needs a watch that measures stress.
   Calm Run needs the UP and DOWN buttons, so there is no version for Venu and vívoactive.
+  The same is true of Calm Strength.
 
 ## Build and install
 
@@ -303,6 +336,7 @@ Build all projects with the **same key**, or the face cannot open the tools:
 (cd face && monkeyc -f monkey.jungle -d fenix7 -y /path/to/developer_key -o ../bin/CalmDial.prg)
 (cd app  && monkeyc -f monkey.jungle -d fenix7 -y /path/to/developer_key -o ../bin/CalmTools.prg)
 (cd run  && monkeyc -f monkey.jungle -d fenix7 -y /path/to/developer_key -o ../bin/CalmRun.prg)
+(cd strength && monkeyc -f monkey.jungle -d fenix7 -y /path/to/developer_key -o ../bin/CalmStrength.prg)
 ```
 
 For another watch replace `fenix7` (IDs are in each `manifest.xml`; the 7S, 7X and Pro
@@ -319,6 +353,10 @@ project are for that: separate app ids, fēnix 7 only. VS Code uses them by defa
 ## Layout of the code
 
 - `face/` – watch face: time, heart rate, Weather
-- `app/` – Calm Tools: Pulse, CPR, Breathe, Position, Tactical
+- `app/` – Calm Tools: Pulse, CPR, Breathe, Position, Tactical, Record
 - `run/` – Calm Run: running with walking breaks
+- `strength/` – Calm Strength: push-ups and squats. `Rules.mc` is a copy of the rules in Prisoner 15
+- `sport/` – what Run and Strength share: buttons, vibration, the plan on the phone
+- `link/` – asking a program on the phone
+- `test/` – [checks on a computer](test/README.md)
 - `shared/` – drawing helpers and weather used by more than one of them

@@ -1,3 +1,5 @@
 <properties>
+    <property id="Mode" type="number">0</property>
+    <property id="Accent" type="number">0</property>
     <property id="HeartLimit" type="number">120</property>
 </properties>

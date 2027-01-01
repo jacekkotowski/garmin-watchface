@@ -15,7 +15,12 @@ class CalmFaceApp extends Application.AppBase {
         return [view, new CalmFaceDelegate(view)];
     }
 
-    // Called when settings are changed from the phone.
+    // On the watch: hold UP, Watch Face, this face, its settings.
+    function getSettingsView() as [Views] or [Views, InputDelegates] or Null {
+        return [new LookMenu(), new LookMenuDelegate(self)];
+    }
+
+    // Called when settings are changed from the phone, or from the menu on the watch.
     function onSettingsChanged() as Void {
         var view = _view;
         if (view != null) {

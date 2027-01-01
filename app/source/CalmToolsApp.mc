@@ -3,9 +3,10 @@ import Toybox.Lang;
 import Toybox.WatchUi;
 
 class CalmToolsApp extends Application.AppBase {
-    // Complication ids from resources/complications/complications.xml. The other
-    // one opens the pulse count, which is also what every other way in does.
+    // Complication ids from resources/complications/complications.xml. Number 1
+    // opens the pulse count, which is also what every other way in does.
     private const TACTICAL_ID = 0;
+    private const RECORD_ID = 2;
 
     private var _tool as Tools.Tool = Tools.PULSE;
 
@@ -18,6 +19,8 @@ class CalmToolsApp extends Application.AppBase {
             var id = state[:launchedFromComplication];
             if (id instanceof Number && id == TACTICAL_ID) {
                 _tool = Tools.TACTICAL;
+            } else if (id instanceof Number && id == RECORD_ID) {
+                _tool = Tools.RECORD;
             }
         }
     }

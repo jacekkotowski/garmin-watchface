@@ -282,7 +282,15 @@ module Dial {
     // For an eye that is out of focus the regular weight is easier to read than
     // bold: the holes in 0, 6, 8 and 9 stay open. Bold is for the hour, which comes
     // first and which its hand shows as well, and for black on a bright background.
-    enum Weight { REGULAR, BOLD }
+    // Wide is for the numerals of the dial: upright and broad, like on a dashboard.
+    enum Weight { REGULAR, BOLD, WIDE }
+
+    // By weight. The watch takes the first one it has.
+    const FACES = [
+        ["RobotoCondensedRegular", "RobotoRegular"],
+        ["RobotoCondensedBold", "RobotoRegular"],
+        ["Swiss721Bold", "RobotoCondensedBold", "RobotoRegular"]
+    ] as Array<Array<String> >;
 
     const REFERENCE_SIZE = 100;
     const CAP_RATIO = 0.71; // Capital height of both weights relative to their size.
@@ -306,11 +314,11 @@ module Dial {
         if (!(Graphics has :getVectorFont)) {
             return null;
         }
-        var key = size * 2 + (weight == BOLD ? 1 : 0);
+        var key = size * 3 + (weight as Number);
         var font = fonts[key];
         if (font == null) {
             font = Graphics.getVectorFont({
-                :face => weight == BOLD ? "RobotoCondensedBold" : "RobotoCondensedRegular",
+                :face => FACES[weight as Number],
                 :size => size
             });
             if (font != null) {
@@ -336,12 +344,43 @@ module Dial {
         dc.drawText(dc.getWidth() * x, dc.getHeight() * y, font, value, CENTERED);
     }
 
+    // By day the watch face is black on white. Everything is drawn in the colors of the
+    // night, and this turns them around. The apps never switch it on: they stay black.
+    var day as Boolean = false;
+
     function color(dc as Dc, value as Number) as Void {
-        dc.setColor(value, Graphics.COLOR_TRANSPARENT);
+        dc.setColor(day ? byDay(value) : value, Graphics.COLOR_TRANSPARENT);
+    }
+
+    // Black and white change places. Of the colors, those that vanish on white get darker,
+    // and the darkest shades, which only hint at something, get lighter.
+    function byDay(value as Number) as Number {
+        switch (value) {
+            case 0x000000: return 0xFFFFFF;
+            case 0xFFFFFF: return 0x000000;
+            case 0xAAAAAA: return 0x555555;
+            case 0x555555: return 0xAAAAAA;
+            case 0x00FFFF: return 0x0055AA; // teal
+            case 0x00AAAA: return 0x00AAAA;
+            case 0x005555: return 0xAAFFFF;
+            case 0xAAFF00: return 0x00AA00; // lime
+            case 0x55AA00: return 0x55AA55;
+            case 0x555500: return 0xAAFFAA;
+            case 0xFFAA00: return 0xFF5500; // orange
+            case 0xAA5500: return 0xFFAA55;
+            case 0xFF55FF: return 0xAA00AA; // purple
+            case 0xAA00FF: return 0xAA55FF;
+            case 0x5500AA: return 0xFFAAFF;
+            case 0xAA0000: return 0xFF5555; // red
+            case 0x550000: return 0xFFAAAA;
+            case 0x00AAFF: return 0x0055FF; // blue
+            case 0x0055AA: return 0x55AAFF;
+            default: return value;
+        }
     }
 
     function clear(dc as Dc) as Void {
-        dc.setColor(Graphics.COLOR_WHITE, Graphics.COLOR_BLACK);
+        dc.setColor(Graphics.COLOR_WHITE, day ? Graphics.COLOR_WHITE : Graphics.COLOR_BLACK);
         dc.clear();
         if (dc has :setAntiAlias) {
             dc.setAntiAlias(true);

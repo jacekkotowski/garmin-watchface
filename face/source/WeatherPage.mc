@@ -6,23 +6,14 @@ import Toybox.System;
 import Toybox.Time;
 import Toybox.Weather;
 
-// The next 12 hours around the edge, each between its mark on the clock and the next, and
-// in the ring two numbers: the temperature and the air pressure. The white hand is now,
-// and the light goes ahead of it: what comes soon is bright, what comes later is dimmer.
-// Only what matters lights up. Clouds and the night stay black, the sun is a thin line of
-// marks, and rain, snow or a storm a thick one with its symbol. A very thin line in the
-// color of rain: perhaps.
-// No words: colors can be read without glasses. The numbers are also what a ballistic
-// app asks for.
+// The next 12 hours around the edge, a picture of the sky at the place of each hour, and in
+// the ring two numbers: the temperature and the air pressure. The pointer at the ring is now.
+// No words: pictures and colors can be read without glasses. The numbers are also what a
+// ballistic app asks for.
 class WeatherPage {
-    private enum Sky { CLEAR, CLOUD, RAIN, SNOW, STORM, FOG }
+    private enum Sky { CLEAR, PARTLY, CLOUD, RAIN, SNOW, STORM, FOG }
     typedef Conditions as Weather.CurrentConditions or Weather.HourlyForecast;
 
-    private const HOURS_BRIGHT = 6; // What comes later is dimmer.
-    private const MARK = 6; // Degrees between two marks: five in every hour.
-    // How near a symbol may come to the hand, and to the symbol before it, in degrees.
-    private const FROM_HAND = 22;
-    private const FROM_SYMBOL = 20;
     // Rain and snow count from an even chance on, in percent. A storm is dangerous
     // and counts earlier.
     private const LIKELY = 50;
@@ -39,8 +30,8 @@ class WeatherPage {
         var temperature = now == null ? null : now.temperature;
         var hours = now == null || temperature == null ? new Array<Conditions?>[12] : nextHours(now);
         drawHours(dc, hours);
-        drawSymbols(dc, hours);
-        Dial.outerHand(dc, handAngle(), Graphics.COLOR_WHITE);
+        Dial.color(dc, Graphics.COLOR_WHITE);
+        Dial.along(dc, handAngle(), [[0.25, 0.044], [0.34, 0.0]] as Array<Array<Float> >, 0.0);
         // The ring lights up when the pressure changes fast enough to change the weather.
         var isChanging = _pressure.isChanging();
         Dial.ring(dc, isChanging ? _pressure.color() : Graphics.COLOR_DK_GRAY as Number,
@@ -48,13 +39,24 @@ class WeatherPage {
         var pascals = stationPressure();
         var y = pascals == null ? 0.5 : Dial.UPPER;
         if (temperature == null) {
-            drawNoPhone(dc, y);
+            Signs.noPhone(dc, y); // The weather comes from there.
         } else {
             drawTemperature(dc, temperature, y, freezes(hours));
         }
         if (pascals != null) {
             drawPressure(dc, pascals);
         }
+    }
+
+    // The sky now and the temperature, null without the phone.
+    function present() as [Symbols.Symbol, String]? {
+        var now = WeatherNow.read();
+        var temperature = now == null ? null : now.temperature;
+        if (now == null || temperature == null) {
+            return null;
+        }
+        return [pictureOf(now, isDark(System.getClockTime().hour)), localDegrees(temperature) + "°"]
+            as [Symbols.Symbol, String];
     }
 
     // Rain, snow or a storm that starts within three hours: its symbol and the
@@ -162,121 +164,33 @@ class WeatherPage {
         return (value + (value < 0 ? -0.5 : 0.5)).toNumber();
     }
 
+    // An hour that is not known is only a mark.
     private function drawHours(dc as Dc, hours as Array<Conditions?>) as Void {
         var present = System.getClockTime().hour;
-        var sunrise = Daylight.sunrise();
-        var sunset = Daylight.sunset();
         for (var i = 0; i < hours.size(); i++) {
             var hour = (present + i) % 24;
-            var middle = hour * 3600 + 1800;
-            var isDark = sunrise != null && sunset != null && (middle < sunrise || middle > sunset);
-            drawHour(dc, i, hour % 12 * 30, hours[i], isDark);
+            var weather = hours[i];
+            if (weather == null) {
+                Dial.color(dc, Graphics.COLOR_DK_GRAY);
+                Dial.mark(dc, hour % 12 * 30, true);
+                continue;
+            }
+            var place = Dial.point(dc, hour % 12 * 30, 0.41);
+            Symbols.draw(dc, pictureOf(weather, isDark(hour)), place[0], place[1], dc.getWidth() * 0.135);
         }
     }
 
-    // One hour of the dial, some hours ahead (0 = now): its long mark, brighter the sooner
-    // it comes, and four short ones for the weather. An hour that is not known stays black.
-    // Only the light of the hand falls on the marks beside it, whatever is known.
-    private function drawHour(dc as Dc, ahead as Number, angle as Number, weather as Conditions?,
-            isDark as Boolean) as Void {
-        if (weather == null && ahead > 1) {
-            return;
-        }
-        Dial.color(dc, Dial.WHITE[ahead <= 2 ? 0 : (ahead <= 6 ? 1 : 2)]);
-        Dial.mark(dc, angle, true);
-
-        var sky = weather == null ? CLOUD : skyOf(weather.condition);
-        if (weather == null || sky == CLOUD || (sky == CLEAR && isDark)) {
-            // Nothing to say.
-            if (ahead < 2) {
-                Dial.color(dc, Dial.WHITE[ahead + 1]);
-                for (var i = 1; i < 5; i++) {
-                    Dial.mark(dc, angle + i * MARK, false);
-                }
-            }
-            return;
-        }
-        var isWet = isWet(weather);
-        Dial.color(dc, shadesOf(sky)[ahead < HOURS_BRIGHT ? 0 : 1]);
-        for (var i = 1; i < 5; i++) {
-            drawWeather(dc, angle + i * MARK, sky, isWet);
-        }
-    }
-
-    // One symbol for every rain, snow or storm: in the middle of it, but never under the
-    // hand or on another symbol.
-    private function drawSymbols(dc as Dc, hours as Array<Conditions?>) as Void {
-        var clock = System.getClockTime();
-        var last = -360.0;
-        var most = 360.0 - FROM_HAND;
-        var end = 0;
-        while (end < hours.size()) {
-            var start = end;
-            var sky = wetSky(hours[start]);
-            do {
-                end++;
-            } while (end < hours.size() && wetSky(hours[end]) == sky);
-            // Degrees ahead of the hand.
-            var ahead = (start + end) * 15 - clock.min / 2.0;
-            if (ahead.abs() < FROM_HAND) {
-                ahead = ahead < 0 ? -FROM_HAND : FROM_HAND;
-            }
-            if (ahead < last + FROM_SYMBOL) {
-                ahead = last + FROM_SYMBOL;
-            }
-            if (ahead > most) {
-                ahead = most;
-            }
-            if (sky != null && ahead >= last + FROM_SYMBOL) {
-                if (ahead < 0) {
-                    most = 360.0 + ahead - FROM_SYMBOL; // The circle ends where it began.
-                }
-                last = ahead.toFloat();
-                var place = Dial.point(dc, handAngle() + ahead, 0.355);
-                Symbols.draw(dc, symbolOf(sky), place[0], place[1], dc.getWidth() * 0.11);
-            }
-        }
-    }
-
-    // Rain, snow or storm, null for anything dry, unlikely or not known.
-    private function wetSky(weather as Conditions?) as Sky? {
-        return weather != null && isWet(weather) ? skyOf(weather.condition) : null;
+    // Is the sun down in the middle of this hour?
+    private function isDark(hour as Number) as Boolean {
+        var middle = hour * 3600 + 1800;
+        var sunrise = Daylight.sunrise();
+        var sunset = Daylight.sunset();
+        return sunrise != null && sunset != null && (middle < sunrise || middle > sunset);
     }
 
     private function handAngle() as Float {
         var clock = System.getClockTime();
         return clock.hour % 12 * 30 + clock.min / 2.0;
-    }
-
-    // One mark of the weather. Fog is hollow, like something you cannot quite see.
-    private function drawWeather(dc as Dc, angle as Number, sky as Sky, isWet as Boolean) as Void {
-        if (sky == FOG) {
-            Dial.bar(dc, angle, 0.43, 0.445, 0.026);
-            Dial.bar(dc, angle, 0.485, 0.50, 0.026);
-        } else if (isWet) {
-            Dial.bar(dc, angle, 0.43, 0.50, 0.026);
-        } else if (sky == CLEAR) {
-            Dial.bar(dc, angle, 0.455, 0.50, 0.014);
-        } else {
-            Dial.mark(dc, angle, false);
-        }
-    }
-
-    // A phone with a cross on its screen: the weather comes from there.
-    private function drawNoPhone(dc as Dc, y as Float) as Void {
-        var w = dc.getWidth();
-        var x = w * 0.5;
-        var middle = dc.getHeight() * y;
-        Dial.color(dc, Graphics.COLOR_LT_GRAY);
-        dc.fillRoundedRectangle(x - w * 0.063, middle - w * 0.098, w * 0.126, w * 0.196, w * 0.028);
-        Dial.color(dc, Graphics.COLOR_BLACK);
-        dc.fillRoundedRectangle(x - w * 0.047, middle - w * 0.082, w * 0.094, w * 0.164, w * 0.014);
-        Dial.color(dc, Graphics.COLOR_LT_GRAY);
-        dc.setPenWidth(Math.round(w * 0.016).toNumber());
-        var arm = w * 0.024;
-        dc.drawLine(x - arm, middle - arm, x + arm, middle + arm);
-        dc.drawLine(x - arm, middle + arm, x + arm, middle - arm);
-        dc.setPenWidth(1);
     }
 
     // Digits, and the signs around them. Those are drawn by hand, because number fonts are
@@ -301,14 +215,14 @@ class WeatherPage {
         }
     }
 
-    // Bright and dim.
-    private function shadesOf(sky as Sky) as Array<Number> {
+    private function pictureOf(weather as Conditions, isDark as Boolean) as Symbols.Symbol {
+        var sky = skyOf(weather.condition);
         switch (sky) {
-            case CLEAR: return Dial.ORANGE;
-            case RAIN: return Dial.BLUE;
-            case STORM: return [0xFF00AA, 0xAA0055] as Array<Number>;
-            case SNOW: return Dial.WHITE;
-            default: return [0xAAAAAA, 0x555555] as Array<Number>;
+            case CLEAR: return isDark ? Symbols.DUSK : Symbols.SUN;
+            case PARTLY: return isDark ? Symbols.DUSK : Symbols.PARTLY;
+            case CLOUD: return Symbols.CLOUD;
+            case FOG: return Symbols.FOG;
+            default: return isWet(weather) ? symbolOf(sky) : Symbols.DRIZZLE;
         }
     }
 
@@ -322,12 +236,13 @@ class WeatherPage {
         }
         switch (condition) {
             case Weather.CONDITION_CLEAR:
-            case Weather.CONDITION_PARTLY_CLOUDY:
-            case Weather.CONDITION_PARTLY_CLEAR:
             case Weather.CONDITION_MOSTLY_CLEAR:
             case Weather.CONDITION_FAIR:
-            case Weather.CONDITION_THIN_CLOUDS:
                 return CLEAR;
+            case Weather.CONDITION_PARTLY_CLOUDY:
+            case Weather.CONDITION_PARTLY_CLEAR:
+            case Weather.CONDITION_THIN_CLOUDS:
+                return PARTLY;
             case Weather.CONDITION_RAIN:
             case Weather.CONDITION_LIGHT_RAIN:
             case Weather.CONDITION_HEAVY_RAIN:

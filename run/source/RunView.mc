@@ -24,6 +24,7 @@ class RunView extends WatchUi.View {
     private var _clockSince as Number?;
     private var _asked as Boolean = false; // Is the question "End?" on the screen?
     private var _saved as Boolean?;
+    private var _waits as Number = 0;
     private var _closing as Timer.Timer = new Timer.Timer();
 
     function initialize(workout as Workout) {
@@ -85,6 +86,12 @@ class RunView extends WatchUi.View {
     }
 
     function onClosing() as Void {
+        var phone = _workout.phone;
+        _waits++;
+        if (phone != null && phone.isBusy() && _waits < 4) {
+            _closing.start(method(:onClosing), RESULT_MS, false); // It is taking the result.
+            return;
+        }
         System.exit();
     }
 
@@ -105,7 +112,7 @@ class RunView extends WatchUi.View {
         } else if (_workout.justChanged()) {
             Dial.shout(dc, Screen.partName(walk), "Walk", 0.72, Screen.partColor(walk));
         } else {
-            var part = _workout.times[walk ? 1 : 0];
+            var part = _workout.part();
             Dial.marks(dc, 360 * (part - _workout.left()) / part, 360, Screen.partColor(walk));
             if (isClock()) {
                 Dial.clock(dc);

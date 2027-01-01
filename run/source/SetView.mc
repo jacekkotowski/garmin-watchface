@@ -15,6 +15,7 @@ class SetView extends WatchUi.View {
 
     private var _workout as Workout;
     private var _times as Array<Number>;
+    private var _isTouched as Boolean = false;
     private var _walk as Boolean = false; // Which question is on the screen?
     private var _timer as Timer.Timer = new Timer.Timer();
 
@@ -34,6 +35,7 @@ class SetView extends WatchUi.View {
 
     function change(longer as Boolean) as Void {
         var which = _walk ? 1 : 0;
+        _isTouched = true;
         _times[which] = Plan.step(_times[which], longer);
         waitForButton();
     }
@@ -84,6 +86,10 @@ class SetView extends WatchUi.View {
 
     function onUpdate(dc as Dc) as Void {
         Dial.clear(dc);
+        // The plan of the phone may come while you look at the old times.
+        if (!_isTouched && !_workout.isOpen()) {
+            _times = _workout.times.slice(0, null) as Array<Number>;
+        }
         var color = Screen.partColor(_walk);
         // The marks leave room for the signs beside the buttons.
         Dial.marks(dc, 78, 228, color);

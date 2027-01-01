@@ -1,4 +1,13 @@
 <strings>
     <string id="AppName">Calm Dial</string>
+    <string id="ModeTitle">Day or night</string>
+    <string id="ModeAuto">By the sun</string>
+    <string id="ModeDay">White</string>
+    <string id="ModeNight">Black</string>
+    <string id="AccentTitle">Color</string>
+    <string id="Teal">Teal</string>
+    <string id="Lime">Lime</string>
+    <string id="Orange">Orange</string>
+    <string id="Purple">Purple</string>
     <string id="HeartLimitTitle">Heart hand turns red above (bpm)</string>
 </strings>

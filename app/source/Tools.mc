@@ -5,9 +5,10 @@ import Toybox.Timer;
 import Toybox.WatchUi;
 
 // The tools, in the order in which UP and DOWN walk through them, and what they
-// remember while the app is open. The way back is behind Position and not in the row.
+// remember while the app is open. The way back is behind Position and the
+// recorder behind its own place on the watch face; they are not in the row.
 module Tools {
-    enum Tool { PULSE, CPR, BREATHE, POSITION, TACTICAL, WAY }
+    enum Tool { PULSE, CPR, BREATHE, POSITION, TACTICAL, WAY, RECORD }
     const COUNT = 5;
 
     var current as Tool = PULSE;
@@ -65,6 +66,9 @@ module Tools {
                 }
                 var way = new WayView(place);
                 return [way, new WayDelegate(way)];
+            case RECORD:
+                var record = new RecordView();
+                return [record, new RecordDelegate(record)];
             default:
                 var health = new HealthView(count);
                 return [health, new HealthDelegate(health)];

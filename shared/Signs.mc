@@ -1,5 +1,6 @@
 import Toybox.Graphics;
 import Toybox.Lang;
+import Toybox.Math;
 
 // Signs right beside the buttons: what a press does now. And the arrow, which is also
 // drawn large in the middle.
@@ -50,5 +51,22 @@ module Signs {
     function arrow(dc as Dc, x as Float, y as Float, size as Float, toRight as Boolean) as Void {
         var length = dc.getWidth() * size;
         Dial.shape(dc, dc.getWidth() * x, dc.getHeight() * y, toRight ? length : -length, ARROW);
+    }
+
+    // A phone with a cross on its screen: it does not answer.
+    function noPhone(dc as Dc, height as Float) as Void {
+        var w = dc.getWidth();
+        var x = w * 0.5;
+        var y = dc.getHeight() * height;
+        Dial.color(dc, Graphics.COLOR_LT_GRAY);
+        dc.fillRoundedRectangle(x - w * 0.063, y - w * 0.098, w * 0.126, w * 0.196, w * 0.028);
+        Dial.color(dc, Graphics.COLOR_BLACK);
+        dc.fillRoundedRectangle(x - w * 0.047, y - w * 0.082, w * 0.094, w * 0.164, w * 0.014);
+        Dial.color(dc, Graphics.COLOR_LT_GRAY);
+        dc.setPenWidth(Math.round(w * 0.016).toNumber());
+        var arm = w * 0.024;
+        dc.drawLine(x - arm, y - arm, x + arm, y + arm);
+        dc.drawLine(x - arm, y + arm, x + arm, y - arm);
+        dc.setPenWidth(1);
     }
 }

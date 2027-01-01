@@ -5,3 +5,12 @@ gen/
 *.der
 *.pem
 developer_key*
+
+# output of test/
+test/*.png
+test/face.js
+test/strength.js
+test/run.js
+test/rec.js
+test/app.js
+test/node_modules/

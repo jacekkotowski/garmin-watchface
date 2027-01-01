@@ -24,6 +24,16 @@ module Plan {
         Application.Storage.setValue(KEY, times as Array<Application.Storage.ValueType>);
     }
 
+    // The walk before the first run, in seconds.
+    function warm() as Number {
+        var saved = Application.Storage.getValue("warm");
+        return saved instanceof Number ? saved : 0;
+    }
+
+    function saveWarm(seconds as Number) as Void {
+        Application.Storage.setValue("warm", seconds);
+    }
+
     // The next longer or the next shorter time. Stops at both ends.
     function step(seconds as Number, longer as Boolean) as Number {
         for (var i = 0; i < STEPS.size(); i++) {
