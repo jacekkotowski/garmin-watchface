@@ -158,36 +158,19 @@ class CalmFaceView extends WatchUi.WatchFace {
 
         var high = rate != null && rate > _limit;
         drawRim(dc, hourAngle, minuteAngle, high);
+        // Printed on the dial, in the color of the marks: the hands pass over it.
+        for (var i = 0; i < _numerals.size(); i++) {
+            var numeral = _numerals[i];
+            drawNumber(dc, [numeral[0], numeral[1]] as [Float, Float], _accent[0], _numeralFont,
+                numeral[4].toNumber().toString());
+        }
+        drawNote(dc);
         if (rate != null) {
             drawHeartHand(dc, handAngle(rate), high);
         }
-        drawNote(dc, rate != null);
         Dial.hand(dc, hourAngle, HOUR_HAND, Graphics.COLOR_WHITE);
         Dial.hand(dc, minuteAngle, MINUTE_HAND, Graphics.COLOR_WHITE);
-        for (var i = 0; i < _numerals.size(); i++) {
-            drawNumeral(dc, _numerals[i], minuteAngle);
-        }
         Dial.hub(dc, rate == null ? _accent[0] : (high ? HIGH_COLOR : CALM_COLOR));
-    }
-
-    // A hand passes behind it, with a dark edge between them: the numeral stays readable, and
-    // the tip of the minute hand comes out beyond it.
-    private function drawNumeral(dc as Dc, numeral as Array<Float>, minuteAngle as Float) as Void {
-        var at = [numeral[0], numeral[1]] as [Float, Float];
-        var size = [numeral[2], numeral[3]] as [Float, Float];
-        var value = numeral[4].toNumber().toString();
-        if (Dial.apart(numeral[4] * 30, minuteAngle) < 12) {
-            cover(dc, at, size); // Right behind it: nothing may shine through its holes.
-        } else if (isHit(at, size)) {
-            Dial.color(dc, Graphics.COLOR_BLACK);
-            for (var i = 0; i < 8; i++) {
-                var a = i * Math.PI / 4;
-                Dial.text(dc, (at[0] + 0.02 * Math.sin(a)).toFloat(), (at[1] + 0.02 * Math.cos(a)).toFloat(),
-                    _numeralFont, value);
-            }
-        }
-        // In the color of the marks: the hands are white, and nobody takes one for the other.
-        drawNumber(dc, at, _accent[0], _numeralFont, value);
     }
 
     // Only the hour that the short hand is nearest to, upright at its own place on the dial.
@@ -198,14 +181,6 @@ class CalmFaceView extends WatchUi.WatchFace {
         var size = [widthOf(dc, number.toString(), _numeralFont), NUMERAL_HEIGHT] as [Float, Float];
         var at = place(number * 30, size);
         _numerals = [[at[0], at[1], size[0], size[1], number.toFloat()] as Array<Float>] as Array<Array<Float> >;
-    }
-
-    // Empty below whatever is written, so that a hand passes behind it.
-    private function cover(dc as Dc, at as [Float, Float], size as [Float, Float]) as Void {
-        var w = dc.getWidth();
-        Dial.color(dc, Graphics.COLOR_BLACK);
-        dc.fillRectangle((at[0] - size[0] / 2 - 0.004) * w, (at[1] - size[1] / 2 - 0.01) * w,
-            (size[0] + 0.008) * w, (size[1] + 0.02) * w);
     }
 
     // Decides what the free space says, the most urgent first. Returns its size, or
@@ -249,16 +224,13 @@ class CalmFaceView extends WatchUi.WatchFace {
         return seconds >= 3600 ? (seconds + 1800) / 3600 + "h" : ((seconds + 299) / 300 * 5).toString();
     }
 
-    private function drawNote(dc as Dc, handOut as Boolean) as Void {
+    private function drawNote(dc as Dc) as Void {
         var size = _noteSize;
         var angle = _noteAngle;
         if (size == null || angle == null) {
             return;
         }
         var at = place(angle, size);
-        if (handOut) {
-            cover(dc, at, size);
-        }
         var w = dc.getWidth();
         var y = at[1] * dc.getHeight();
         var symbol = _noteSymbol;

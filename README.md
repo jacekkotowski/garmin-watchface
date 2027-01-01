@@ -52,7 +52,7 @@ Two white hands, on a white dial two black ones: the short one is the hour, the 
 reaches the marks. **One numeral** stands on the dial: the hour the short hand is nearest to, at
 its own place, in the color of the marks. At 10:20 it is 10, at 10:40 it is 11 (*20 to 11*). The
 minutes have no number: read them from the long hand. The marks light up when a hand comes
-near. A hand passes behind the numeral.
+near. All hands pass over the numeral.
 
 **Day and night, and the color of the marks:** hold UP > *Watch Face* > Calm Dial > settings.
 Each press of START takes the next one.

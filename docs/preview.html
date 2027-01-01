@@ -591,27 +591,18 @@ _noteSize=chooseNote(dc);
 placeNote(($eq(rate,null)?null:handAngle(rate)));}
 let high=(!$eq(rate,null)&&($n(rate)>$n(_limit)));
 drawRim(dc,hourAngle,minuteAngle,high);
+for(let i=0;($n(i)<$n($call(_numerals,"size",[])));i=$add(i,1)){let numeral=$get(_numerals,i);
+drawNumber(dc,[$get(numeral,0),$get(numeral,1)],$get(_accent,0),_numeralFont,$call($call($get(numeral,4),"toNumber",[]),"toString",[]));}
+drawNote(dc);
 if(!$eq(rate,null)){drawHeartHand(dc,handAngle(rate),high);}
-drawNote(dc,!$eq(rate,null));
 $call(Dial,"hand",[dc,hourAngle,HOUR_HAND,Graphics.COLOR_WHITE]);
 $call(Dial,"hand",[dc,minuteAngle,MINUTE_HAND,Graphics.COLOR_WHITE]);
-for(let i=0;($n(i)<$n($call(_numerals,"size",[])));i=$add(i,1)){drawNumeral(dc,$get(_numerals,i),minuteAngle);}
 $call(Dial,"hub",[dc,($eq(rate,null)?$get(_accent,0):(high?HIGH_COLOR:CALM_COLOR))]);}}});
-$def($P,"drawNumeral",function($p0,$p1,$p2){with(this){let dc=$p0;let numeral=$p1;let minuteAngle=$p2;{let at=[$get(numeral,0),$get(numeral,1)];
-let size=[$get(numeral,2),$get(numeral,3)];
-let value=$call($call($get(numeral,4),"toNumber",[]),"toString",[]);
-if(($n($call(Dial,"apart",[$mul($get(numeral,4),30),minuteAngle]))<$n(12))){cover(dc,at,size);} else if(isHit(at,size)){$call(Dial,"color",[dc,Graphics.COLOR_BLACK]);
-for(let i=0;($n(i)<$n(8));i=$add(i,1)){let a=$div($mul(i,Math.PI),4);
-$call(Dial,"text",[dc,$call($add($get(at,0),$mul($f(0.02),$call(Math,"sin",[a]))),"toFloat",[]),$call($add($get(at,1),$mul($f(0.02),$call(Math,"cos",[a]))),"toFloat",[]),_numeralFont,value]);}}
-drawNumber(dc,at,$get(_accent,0),_numeralFont,value);}}});
 $def($P,"lightNumeral",function($p0,$p1,$p2){with(this){let dc=$p0;let hour=$p1;let minute=$p2;{let number=$mod($add(hour,(($n(minute)>$n(30))?1:0)),12);
 number=($eq(number,0)?12:number);
 let size=[widthOf(dc,$call(number,"toString",[]),_numeralFont),NUMERAL_HEIGHT];
 let at=place($mul(number,30),size);
 _numerals=[[$get(at,0),$get(at,1),$get(size,0),$get(size,1),$call(number,"toFloat",[])]];}}});
-$def($P,"cover",function($p0,$p1,$p2){with(this){let dc=$p0;let at=$p1;let size=$p2;{let w=$call(dc,"getWidth",[]);
-$call(Dial,"color",[dc,Graphics.COLOR_BLACK]);
-$call(dc,"fillRectangle",[$mul($sub($sub($get(at,0),$div($get(size,0),2)),$f(0.004)),w),$mul($sub($sub($get(at,1),$div($get(size,1),2)),$f(0.01)),w),$mul($add($get(size,0),$f(0.008)),w),$mul($add($get(size,1),$f(0.02)),w)]);}}});
 $def($P,"chooseNote",function($p0){with(this){let dc=$p0;{_noteSymbol=null;
 _noteText=null;
 let stats=$call(System,"getSystemStats",[]);
@@ -630,11 +621,10 @@ _noteText=text;
 _noteFont=$call(Dial,"fitText",[dc,text,$f(0.22),NOTE_HEIGHT,Dial.BOLD]);
 return [$add($add(NOTE_HEIGHT,$f(0.01)),widthOf(dc,text,_noteFont)),NOTE_HEIGHT];}}});
 $def($P,"timeLeft",function($p0){with(this){let seconds=$p0;{return (($n(seconds)>=$n(3600))?$add($div($add(seconds,1800),3600),"h"):$call($mul($div($add(seconds,299),300),5),"toString",[]));}}});
-$def($P,"drawNote",function($p0,$p1){with(this){let dc=$p0;let handOut=$p1;{let size=_noteSize;
+$def($P,"drawNote",function($p0){with(this){let dc=$p0;{let size=_noteSize;
 let angle=_noteAngle;
 if(($eq(size,null)||$eq(angle,null))){return ;}
 let at=place(angle,size);
-if(handOut){cover(dc,at,size);}
 let w=$call(dc,"getWidth",[]);
 let y=$mul($get(at,1),$call(dc,"getHeight",[]));
 let symbol=_noteSymbol;
