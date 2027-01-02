@@ -12,6 +12,25 @@ phone they also start a recording there and share the training plan. Without one
 **Only what is near a hand is lit.** The marks light up where the hands are, and one big numeral says the hour. The
 rest of the dial is free, and there stands the one thing worth knowing now.
 
+## Download
+
+For the **fēnix 7, 47 mm**. These links never change and always give the newest version.
+
+| App | For Garmin's store | For the private beta | For the cable |
+| --- | --- | --- | --- |
+| **Calm Dial**: the watch face | [CalmDial.iq](https://github.com/jacekkotowski/garmin-watchface/raw/main/dist/store/CalmDial.iq) | [CalmDial.iq](https://github.com/jacekkotowski/garmin-watchface/raw/main/dist/beta/CalmDial.iq) | [CalmDial.prg](https://github.com/jacekkotowski/garmin-watchface/raw/main/dist/CalmDial.prg) |
+| **Calm Tools**: pulse, compass, recording; the face needs it | [CalmTools.iq](https://github.com/jacekkotowski/garmin-watchface/raw/main/dist/store/CalmTools.iq) | [CalmTools.iq](https://github.com/jacekkotowski/garmin-watchface/raw/main/dist/beta/CalmTools.iq) | [CalmTools.prg](https://github.com/jacekkotowski/garmin-watchface/raw/main/dist/CalmTools.prg) |
+| **Calm Run**: running with walking breaks | [CalmRun.iq](https://github.com/jacekkotowski/garmin-watchface/raw/main/dist/store/CalmRun.iq) | [CalmRun.iq](https://github.com/jacekkotowski/garmin-watchface/raw/main/dist/beta/CalmRun.iq) | [CalmRun.prg](https://github.com/jacekkotowski/garmin-watchface/raw/main/dist/CalmRun.prg) |
+| **Calm Strength**: push-ups and squats | [CalmStrength.iq](https://github.com/jacekkotowski/garmin-watchface/raw/main/dist/store/CalmStrength.iq) | [CalmStrength.iq](https://github.com/jacekkotowski/garmin-watchface/raw/main/dist/beta/CalmStrength.iq) | [CalmStrength.prg](https://github.com/jacekkotowski/garmin-watchface/raw/main/dist/CalmStrength.prg) |
+
+The two .iq files of an app have the same name but are not the same: take them from the right column.
+
+How to: [Garmin's store](docs/STORE_UPLOAD.md) · [private beta](docs/BETA_UPLOAD.md) ·
+cable: copy the .prg files to `GARMIN/Apps` on the watch · [where we stopped](docs/INSTALL_LATER.md)
+
+For the phone: [Codec2 Recorder](https://github.com/jacekkotowski/apk-codec2-recorder/tree/main/dist) ·
+[Prisoner 15](https://github.com/jacekkotowski/apk-prisoner-15/releases/latest)
+
 ## The rules
 
 For the time and the tools. [Run](#run) has its own.
@@ -328,13 +347,8 @@ Without Prisoner 15 both apps go by their own numbers.
 
 ## Build and install
 
-**For a fēnix 7 (47 mm) it is all built.** Download from `dist/` and copy the files to `GARMIN/Apps` on the watch:
-[CalmDial.prg](dist/CalmDial.prg), [CalmTools.prg](dist/CalmTools.prg), [CalmRun.prg](dist/CalmRun.prg),
-[CalmStrength.prg](dist/CalmStrength.prg). Take all from there: they are signed with the same key.
-
-No cable? See [where we stopped](docs/INSTALL_LATER.md).
-
-For another watch, or to change something:
+For a fēnix 7 (47 mm) it is all built, see [Download](#download). `./build.sh` makes those files
+again after a change. For another watch:
 
 Install the [Connect IQ SDK Manager](https://developer.garmin.com/connect-iq/sdk/), and with
 it an SDK and the files for your watch. Make a developer key (VS Code, Monkey C
