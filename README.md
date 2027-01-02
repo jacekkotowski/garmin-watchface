@@ -332,6 +332,8 @@ Without Prisoner 15 both apps go by their own numbers.
 [CalmDial.prg](dist/CalmDial.prg), [CalmTools.prg](dist/CalmTools.prg), [CalmRun.prg](dist/CalmRun.prg),
 [CalmStrength.prg](dist/CalmStrength.prg). Take all from there: they are signed with the same key.
 
+No cable? See [where we stopped](docs/INSTALL_LATER.md).
+
 For another watch, or to change something:
 
 Install the [Connect IQ SDK Manager](https://developer.garmin.com/connect-iq/sdk/), and with
