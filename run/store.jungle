@@ -1,0 +1,3 @@
+# Normal store app: public app id, only the fenix 7. See docs/STORE_UPLOAD.md.
+project.manifest = manifest-store.xml
+base.sourcePath = source;../shared;../link;../sport
