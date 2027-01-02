@@ -2,7 +2,9 @@
 
 Only you can see a beta. For the standard **fēnix 7** (47 mm).
 
-You need: a computer, your phone with the **Connect IQ** app, and your Garmin login.
+**No cable and no programming tools needed:** the watch gets the apps through your phone.
+
+You need: a browser, your phone with the **Connect IQ** app, and your Garmin login.
 Use the **same Garmin account** everywhere.
 
 There are **four** uploads: **Calm Dial** (the watch face), **Calm Tools** (pulse,
@@ -12,57 +14,22 @@ alone: skip what you do not need.
 
 ---
 
-## Part 1. Prepare the computer (once)
+## Part 1. Download the four upload files
 
-**1.** Install **Java 11 or newer**: https://adoptium.net
+[CalmTools.iq](../dist/beta/CalmTools.iq) · [CalmDial.iq](../dist/beta/CalmDial.iq) ·
+[CalmStrength.iq](../dist/beta/CalmStrength.iq) · [CalmRun.iq](../dist/beta/CalmRun.iq)
 
-**2.** Install **Visual Studio Code**: https://code.visualstudio.com
-
-**3.** Install Garmin's **SDK Manager**: https://developer.garmin.com/connect-iq/sdk
-
-- Open it and log in with your Garmin account.
-- Tab **SDK**: download the newest one, then choose **Use as SDK**.
-- Tab **Devices**: download **fēnix 7**.
-
-**4.** In Visual Studio Code open **View > Extensions**. Search **Monkey C**.
-Install the one from **Garmin**, then restart Visual Studio Code.
-
-**5.** Make your key. Press **Ctrl+Shift+P** (Mac: **Cmd+Shift+P**), type
-**Generate a Developer Key**, press Enter, and choose a folder.
-
-> **Keep this key.** Without it you can never update your app. Save a copy
-> somewhere safe. Do not put it in the project folder and do not send it to anyone.
-
-**6.** Download the project and unzip it:
-https://github.com/jacekkotowski/garmin-watchface/archive/refs/heads/main.zip
+They are all signed with the same key. Every later version must be signed with that key too.
+To build them yourself, with your own key, see the end of this page.
 
 ---
 
-## Part 2. Make the four upload files
-
-**1.** In Visual Studio Code: **File > Open Folder**. Open the folder **face**
-(not the whole project).
-
-**2.** Open **source > CalmFaceApp.mc**, so that Monkey C starts.
-
-**3.** Press **Ctrl+Shift+P**, type **Export Project**, choose
-**Monkey C: Export Project**, and pick a folder. You get a file ending in **.iq**.
-
-**4.** Do the same with the folder **app** (open **source > CalmToolsApp.mc**).
-
-**5.** And with the folders **run** (open **source > CalmRunApp.mc**) and **strength** (open
-**source > StrengthApp.mc**).
-
-Now you have four .iq files. The beta settings are already in the project.
-
----
-
-## Part 3. Upload
+## Part 2. Upload
 
 **1.** Open https://apps.garmin.com/developer/dashboard and log in. The first time,
 Garmin may ask you to accept its developer agreement.
 
-**2.** Choose to upload or submit an app, and pick the .iq file made from **face**.
+**2.** Choose to upload or submit an app, and pick **CalmDial.iq**.
 
 **3.** **Tick "Beta App".** This is what keeps it private. If you cannot find the
 box, stop and do not submit.
@@ -70,7 +37,7 @@ box, stop and do not submit.
 **4.** Fill in the form with the text below. Pictures are in the project's **store**
 folder. If Garmin wants another picture size, tell Claude which.
 
-**5.** Submit. Then do it all again with the .iq files made from **app**, **run** and **strength**.
+**5.** Submit. Then do it all again with **CalmTools.iq**, **CalmStrength.iq** and **CalmRun.iq**.
 
 ### Text for Calm Dial
 
@@ -121,7 +88,7 @@ if it is there, and nobody else.
 
 ---
 
-## Part 4. Install
+## Part 3. Install
 
 **1.** If you copied test files by USB before, connect the watch and delete
 **CalmDial.prg**, **CalmTools.prg**, **CalmRun.prg** and **CalmStrength.prg** from **GARMIN / Apps**. Otherwise
@@ -130,8 +97,8 @@ them, remove the apps on the watch itself.
 
 **2.** On your **phone**, open https://apps.garmin.com/developer/dashboard and log in.
 
-**3.** Open **Calm Tools**. If there is a **Download** button, use it. If not, open the
-app's own page; the phone should pass you to the Connect IQ app. Press **Install**.
+**3.** Open **Calm Tools** and then its own page in the store. The phone passes you to the
+Connect IQ app, or shows a button for it. Press **Install**.
 
 **4.** Do the same with **Calm Dial**, **Calm Run** and **Calm Strength**.
 
@@ -141,7 +108,7 @@ A beta says **pending** forever. That is normal.
 
 ---
 
-## Part 5. Check it
+## Part 4. Check it
 
 | Hold | You should see |
 | --- | --- |
@@ -177,5 +144,50 @@ To change the heart limit: Connect IQ app on the phone > Calm Dial > **Settings*
 
 ## Later: a new version
 
-Download the project again, repeat Part 2 with the **same key**, then open each app in
-the dashboard and choose **Upload new version**. Do not make a new app.
+Download the new files, open each app in the dashboard and choose **Upload new version**.
+Do not make a new app.
+
+---
+
+## Only if you want to build the files yourself
+
+**1.** Install **Java 11 or newer**: https://adoptium.net
+
+**2.** Install **Visual Studio Code**: https://code.visualstudio.com
+
+**3.** Install Garmin's **SDK Manager**: https://developer.garmin.com/connect-iq/sdk
+
+- Open it and log in with your Garmin account.
+- Tab **SDK**: download the newest one, then choose **Use as SDK**.
+- Tab **Devices**: download **fēnix 7**.
+
+**4.** In Visual Studio Code open **View > Extensions**. Search **Monkey C**.
+Install the one from **Garmin**, then restart Visual Studio Code.
+
+**5.** Make your key. Press **Ctrl+Shift+P** (Mac: **Cmd+Shift+P**), type
+**Generate a Developer Key**, press Enter, and choose a folder.
+
+> **Keep this key.** Without it you can never update your app. Save a copy
+> somewhere safe. Do not put it in the project folder and do not send it to anyone.
+
+**6.** Download the project and unzip it:
+https://github.com/jacekkotowski/garmin-watchface/archive/refs/heads/main.zip
+
+---
+
+### Make the four upload files
+
+**1.** In Visual Studio Code: **File > Open Folder**. Open the folder **face**
+(not the whole project).
+
+**2.** Open **source > CalmFaceApp.mc**, so that Monkey C starts.
+
+**3.** Press **Ctrl+Shift+P**, type **Export Project**, choose
+**Monkey C: Export Project**, and pick a folder. You get a file ending in **.iq**.
+
+**4.** Do the same with the folder **app** (open **source > CalmToolsApp.mc**).
+
+**5.** And with the folders **run** (open **source > CalmRunApp.mc**) and **strength** (open
+**source > StrengthApp.mc**).
+
+Now you have four .iq files. The beta settings are already in the project.

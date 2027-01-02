@@ -17,3 +17,4 @@ test/node_modules/
 
 # the built files for a fenix 7 (47 mm), ready to copy to the watch
 !dist/*.prg
+!dist/beta/*.iq
